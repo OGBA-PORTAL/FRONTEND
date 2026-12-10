@@ -319,7 +319,7 @@ export default function StudentExamsPage() {
                                                         disabled={startMutation.isPending}
                                                         className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl text-white text-sm font-semibold transition-all hover:opacity-90 disabled:opacity-60"
                                                         style={{
-                                                            background: 'linear-gradient(135deg, #1e3a8a, #3b82f6)',
+                                                            background: 'linear-gradient(135deg, #0b1b4a, #1f3a8a)',
                                                         }}
                                                     >
                                                         {startMutation.isPending ? (

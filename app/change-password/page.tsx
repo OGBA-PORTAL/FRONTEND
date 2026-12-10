@@ -79,7 +79,7 @@ export default function ChangePasswordPage() {
                 <button
                     disabled={busy}
                     className="w-full py-3.5 rounded-xl text-white font-semibold flex items-center justify-center gap-2 disabled:opacity-60"
-                    style={{ background: 'linear-gradient(135deg, #1e3a8a, #3b82f6)' }}
+                    style={{ background: 'linear-gradient(135deg, #0b1b4a, #1f3a8a)' }}
                 >
                     {busy && <Loader2 className="w-5 h-5 animate-spin" />} Save and continue
                 </button>

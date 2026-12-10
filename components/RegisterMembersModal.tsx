@@ -479,7 +479,7 @@ export default function RegisterMembersModal({
                                 }}
                                 disabled={!created.length}
                                 className="px-4 py-2.5 rounded-xl text-white text-sm flex items-center gap-2 disabled:opacity-50"
-                                style={{ background: 'linear-gradient(135deg, #1e3a8a, #3b82f6)' }}
+                                style={{ background: 'linear-gradient(135deg, #0b1b4a, #1f3a8a)' }}
                             >
                                 <Printer className="w-4 h-4" /> Print slips
                             </button>
@@ -503,7 +503,7 @@ export default function RegisterMembersModal({
                                     onClick={() => submit(false)}
                                     disabled={busy}
                                     className="px-5 py-2.5 rounded-xl text-white text-sm font-semibold flex items-center gap-2 disabled:opacity-60"
-                                    style={{ background: 'linear-gradient(135deg, #1e3a8a, #3b82f6)' }}
+                                    style={{ background: 'linear-gradient(135deg, #0b1b4a, #1f3a8a)' }}
                                 >
                                     {busy && <Loader2 className="w-4 h-4 animate-spin" />} Register {preview.summary.ok}
                                 </button>
@@ -512,7 +512,7 @@ export default function RegisterMembersModal({
                                     onClick={() => submit(true)}
                                     disabled={busy || filled.length === 0 || incomplete}
                                     className="px-5 py-2.5 rounded-xl text-white text-sm font-semibold flex items-center gap-2 disabled:opacity-60"
-                                    style={{ background: 'linear-gradient(135deg, #1e3a8a, #3b82f6)' }}
+                                    style={{ background: 'linear-gradient(135deg, #0b1b4a, #1f3a8a)' }}
                                 >
                                     {busy && <Loader2 className="w-4 h-4 animate-spin" />} Check {filled.length || ''}{' '}
                                     {filled.length === 1 ? 'member' : 'members'}

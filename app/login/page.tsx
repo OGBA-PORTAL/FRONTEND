@@ -6,20 +6,29 @@ import Link from 'next/link';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Eye, EyeOff, Loader2, ArrowLeft, ShieldCheck } from 'lucide-react';
+import { AlertCircle, ArrowLeft, Eye, EyeOff, Loader2 } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
+import '@/components/landing/fonts';
 import { useAuth } from '@/context/AuthContext';
 import { useToast } from '@/context/ToastContext';
-import { motion, AnimatePresence } from 'motion/react';
-import logo from '../assets/ralogo.png';
-import background from '../assets/background.png';
 import { apiMessage } from '@/lib/errors';
+import logo from '../assets/ralogo.png';
+import hall from '../assets/background.png';
 
 const loginSchema = z.object({
-    raNumber: z.string().min(1, 'RA Number is required'),
-    password: z.string().min(1, 'Password is required'),
+    raNumber: z.string().min(1, 'Enter your RA number'),
+    password: z.string().min(1, 'Enter your password'),
 });
 
 type LoginFormData = z.infer<typeof loginSchema>;
+
+const EASE = [0.76, 0, 0.24, 1] as const;
+const LINES = ['Welcome back,', 'Ambassador.'];
+
+const input =
+    'w-full h-14 px-5 rounded-xl bg-white border text-parade font-body font-medium placeholder:font-normal placeholder:text-parade/35 outline-none transition-[border-color,box-shadow] duration-200';
+const ok = 'border-parade/15 hover:border-parade/30 focus:border-parade focus:ring-4 focus:ring-parade/10';
+const bad = 'border-red-400 focus:border-red-500 focus:ring-4 focus:ring-red-500/10';
 
 export default function LoginPage() {
     const [showPassword, setShowPassword] = useState(false);
@@ -31,9 +40,7 @@ export default function LoginPage() {
         register,
         handleSubmit,
         formState: { errors, isSubmitting },
-    } = useForm<LoginFormData>({
-        resolver: zodResolver(loginSchema),
-    });
+    } = useForm<LoginFormData>({ resolver: zodResolver(loginSchema) });
 
     const onSubmit = async (data: LoginFormData) => {
         setApiError(null);
@@ -47,247 +54,231 @@ export default function LoginPage() {
     };
 
     return (
-        <div className="min-h-screen w-full flex bg-white overflow-hidden">
-            {/* LEFT COLUMN: Hero Image (Hidden on mobile) */}
-            <div className="hidden lg:flex lg:w-1/2 relative flex-col justify-between p-12 overflow-hidden bg-blue-950">
-                {/* Background Image & Overlays */}
-                <div className="absolute inset-0 z-0">
-                    <div
-                        className="absolute inset-0 bg-cover bg-center opacity-40 mix-blend-luminosity"
-                        style={{ backgroundImage: `url("${background.src}")` }}
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-blue-950 via-blue-950/60 to-transparent" />
-                    <div className="absolute inset-0 bg-gradient-to-r from-blue-950/80 to-transparent" />
-                </div>
-
-                {/* Decorative Blobs */}
-                <div className="absolute -top-[20%] -left-[10%] w-[50%] h-[50%] bg-blue-500/20 rounded-full blur-[100px] pointer-events-none" />
-                <div className="absolute bottom-[10%] right-[-10%] w-[60%] h-[60%] bg-yellow-400/10 rounded-full blur-[120px] pointer-events-none" />
-
-                {/* Content Top */}
-                <div className="relative z-10 flex items-center justify-between">
-                    <Link
-                        href="/"
-                        className="flex items-center gap-2 px-5 py-2.5 bg-white/10 hover:bg-white/20 backdrop-blur-md rounded-full text-white text-sm font-semibold border border-white/20 transition-all group"
-                    >
-                        <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
-                        Back to Website
-                    </Link>
-                </div>
-
-                {/* Content Bottom */}
-                <div className="relative z-10 max-w-lg">
+        <div className="font-body min-h-[100svh] w-full flex bg-chalk text-parade">
+            {/* Left: the uniform, the hall, and the staircase of ranks */}
+            <aside className="hidden lg:flex lg:w-[52%] relative isolate overflow-hidden bg-ink text-white flex-col justify-between p-12 xl:p-16">
+                <div className="absolute inset-0 -z-10">
                     <motion.div
-                        initial={{ opacity: 0, y: 30 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.8, delay: 0.2 }}
+                        initial={{ scale: 1.15 }}
+                        animate={{ scale: 1.02 }}
+                        transition={{ duration: 2.4, ease: [0.16, 1, 0.3, 1] }}
+                        className="absolute inset-0"
                     >
-                        <div className="w-16 h-16 bg-white/10 backdrop-blur-xl rounded-2xl flex items-center justify-center border border-white/20 mb-8 shadow-2xl">
-                            <ShieldCheck className="w-8 h-8 text-yellow-400" />
-                        </div>
-
-                        <h1 className="text-4xl lg:text-5xl font-black text-white leading-tight tracking-tight mb-6">
-                            Access the <br />
-                            <span className="text-transparent bg-clip-text bg-gradient-to-r from-yellow-400 to-yellow-200">
-                                Royal Ambassadors
-                            </span>{' '}
-                            <br />
-                            Member Portal
-                        </h1>
-                        <p className="text-blue-200/80 text-lg leading-relaxed font-light">
-                            Manage your examinations, track your leadership training progress, and stay connected with
-                            the nationwide community.
-                        </p>
+                        <Image
+                            src={hall}
+                            alt=""
+                            fill
+                            priority
+                            sizes="52vw"
+                            className="object-cover grayscale contrast-110"
+                        />
                     </motion.div>
+                    <div className="absolute inset-0 bg-parade mix-blend-multiply opacity-80" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/55 to-ink/30" />
                 </div>
-            </div>
 
-            {/* RIGHT COLUMN: Login Form */}
-            <div className="w-full lg:w-1/2 flex flex-col justify-center items-center p-6 sm:p-12 md:p-24 relative bg-slate-100">
-                {/* Mobile Back Button */}
-                <div className="absolute top-6 left-6 lg:hidden z-20">
+                <div className="flex items-center justify-between">
                     <Link
                         href="/"
-                        className="flex items-center gap-2 px-4 py-2 bg-white rounded-full text-slate-700 text-sm font-semibold border border-slate-200 shadow-sm transition-all active:scale-95"
+                        className="group inline-flex items-center gap-2 rounded-full border border-white/20 hover:border-white/50 bg-white/5 backdrop-blur-sm px-5 py-2.5 text-sm font-semibold transition-colors"
                     >
-                        <ArrowLeft className="w-4 h-4" />
-                        Home
+                        <ArrowLeft className="w-4 h-4 transition-transform group-hover:-translate-x-1" aria-hidden />
+                        Back to website
                     </Link>
+                    <span className="relative w-12 h-12 rounded-full overflow-hidden ring-1 ring-braid/60">
+                        <Image src={logo} alt="Royal Ambassadors" fill sizes="48px" className="object-cover" />
+                    </span>
                 </div>
+
+                <div>
+                    <motion.p
+                        initial={{ opacity: 0, y: 12 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ delay: 0.3, duration: 0.8, ease: EASE }}
+                        className="font-label text-[11px] uppercase tracking-[0.3em] text-braid-bright flex items-center gap-3"
+                    >
+                        <span className="h-px w-8 bg-braid-bright/70" aria-hidden />
+                        Member portal
+                    </motion.p>
+                    <h1 className="mt-5 font-display font-black uppercase text-[clamp(3.4rem,6.6vw,6.6rem)] leading-[0.88]">
+                        {LINES.map((l, i) => (
+                            <span key={l} className="block overflow-hidden pb-[0.05em] -mb-[0.05em]">
+                                <motion.span
+                                    initial={{ y: '115%' }}
+                                    animate={{ y: 0 }}
+                                    transition={{ delay: 0.35 + i * 0.12, duration: 1.1, ease: EASE }}
+                                    className={`block ${i === 1 ? 'text-braid-bright' : ''}`}
+                                >
+                                    {l}
+                                </motion.span>
+                            </span>
+                        ))}
+                    </h1>
+                    <motion.p
+                        initial={{ opacity: 0, y: 16 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ delay: 0.8, duration: 0.8, ease: EASE }}
+                        className="mt-6 max-w-md text-lg text-white/70 leading-relaxed"
+                    >
+                        Sit your rank exams, follow your results and join programmes, all in one place.
+                    </motion.p>
+
+                    {/* ten ranks, rising */}
+                    <div className="mt-10 flex items-end gap-1.5 h-16" aria-hidden>
+                        {Array.from({ length: 10 }).map((_, i) => (
+                            <motion.span
+                                key={i}
+                                initial={{ height: 0 }}
+                                animate={{ height: `${24 + i * 8}%` }}
+                                transition={{ delay: 1 + i * 0.07, duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+                                className="w-6 rounded-t-md bg-gradient-to-b from-braid-bright to-braid"
+                            />
+                        ))}
+                    </div>
+                </div>
+            </aside>
+
+            {/* Right: sign in */}
+            <main className="flex-1 relative flex items-center justify-center px-6 py-16 sm:px-12">
+                <Link
+                    href="/"
+                    className="lg:hidden absolute top-5 left-5 inline-flex items-center gap-2 rounded-full bg-white border border-parade/10 px-4 py-2 text-sm font-semibold"
+                >
+                    <ArrowLeft className="w-4 h-4" aria-hidden /> Home
+                </Link>
 
                 <motion.div
-                    initial={{ opacity: 0, x: 20 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-                    className="w-full max-w-[420px]"
+                    initial={{ opacity: 0, y: 24 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.8, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
+                    className="w-full max-w-[26rem]"
                 >
-                    {/* Mobile Logo (only visible on small screens) */}
-                    <div className="flex justify-center mb-10 lg:hidden">
-                        <div className="w-20 h-20 relative rounded-full overflow-hidden shadow-xl border-4 border-white">
-                            <Image src={logo} alt="RA Logo" fill className="object-cover" />
-                        </div>
+                    <div className="lg:hidden flex justify-center mb-8">
+                        <span className="relative w-20 h-20 rounded-full overflow-hidden ring-2 ring-braid shadow-xl">
+                            <Image src={logo} alt="Royal Ambassadors" fill sizes="80px" className="object-cover" />
+                        </span>
                     </div>
 
-                    <div className="mb-10 text-center lg:text-left">
-                        <h2 className="text-3xl font-black text-slate-900 tracking-tight mb-3">Welcome Back</h2>
-                        <p className="text-slate-500 font-medium">Please enter your credentials to continue.</p>
-                    </div>
+                    <p className="font-label text-[11px] uppercase tracking-[0.28em] text-braid">Sign in</p>
+                    <h2 className="mt-3 font-display font-black uppercase text-5xl leading-[0.92]">Report for duty</h2>
+                    <p className="mt-3 text-parade/65">Use your RA number and password to continue.</p>
 
                     <AnimatePresence>
                         {apiError && (
                             <motion.div
-                                initial={{ opacity: 0, height: 0, marginBottom: 0 }}
-                                animate={{ opacity: 1, height: 'auto', marginBottom: 24 }}
-                                exit={{ opacity: 0, height: 0, marginBottom: 0 }}
+                                role="alert"
+                                initial={{ opacity: 0, height: 0 }}
+                                animate={{ opacity: 1, height: 'auto' }}
+                                exit={{ opacity: 0, height: 0 }}
                                 className="overflow-hidden"
                             >
-                                <div className="p-4 bg-red-50 border border-red-100 rounded-2xl text-red-600 text-sm font-medium flex items-start gap-3">
-                                    <div className="mt-0.5">
-                                        <svg
-                                            className="w-4 h-4 text-red-500"
-                                            fill="none"
-                                            viewBox="0 0 24 24"
-                                            stroke="currentColor"
-                                        >
-                                            <path
-                                                strokeLinecap="round"
-                                                strokeLinejoin="round"
-                                                strokeWidth="2"
-                                                d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
-                                            />
-                                        </svg>
-                                    </div>
+                                <div className="mt-6 flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-sm font-medium text-red-700">
+                                    <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" aria-hidden />
                                     <p>{apiError}</p>
                                 </div>
                             </motion.div>
                         )}
                     </AnimatePresence>
 
-                    <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-                        <div className="space-y-2 relative group">
+                    <form onSubmit={handleSubmit(onSubmit)} className="mt-8 space-y-5" noValidate>
+                        <div>
                             <label
                                 htmlFor="raNumber"
-                                className="text-xs font-bold text-slate-500 uppercase tracking-widest ml-1"
+                                className="font-label text-[11px] uppercase tracking-[0.22em] text-parade/60"
                             >
-                                RA Number
+                                RA number
                             </label>
                             <input
                                 id="raNumber"
                                 type="text"
+                                autoComplete="username"
+                                autoCapitalize="characters"
+                                spellCheck={false}
+                                aria-invalid={!!errors.raNumber}
+                                aria-describedby={errors.raNumber ? 'raNumber-err' : undefined}
                                 {...register('raNumber')}
                                 placeholder="RA/OGBA/GBC/2026/0001"
-                                className={`w-full h-14 px-5 bg-slate-50 hover:bg-slate-100/50 focus:bg-white border rounded-2xl outline-none transition-all duration-300 text-slate-900 font-medium placeholder:font-normal placeholder-slate-400 ${errors.raNumber ? 'border-red-300 focus:border-red-500 focus:ring-4 focus:ring-red-500/10' : 'border-slate-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10'}`}
+                                className={`${input} mt-2 ${errors.raNumber ? bad : ok}`}
                             />
                             {errors.raNumber && (
-                                <motion.p
-                                    initial={{ opacity: 0 }}
-                                    animate={{ opacity: 1 }}
-                                    className="absolute -bottom-5 left-1 text-xs text-red-500 font-medium"
-                                >
+                                <p id="raNumber-err" className="mt-1.5 text-sm text-red-600 font-medium">
                                     {errors.raNumber.message}
-                                </motion.p>
+                                </p>
                             )}
                         </div>
 
-                        <div className="space-y-2 relative group pt-2">
+                        <div>
                             <label
                                 htmlFor="password"
-                                className="text-xs font-bold text-slate-500 uppercase tracking-widest ml-1"
+                                className="font-label text-[11px] uppercase tracking-[0.22em] text-parade/60"
                             >
                                 Password
                             </label>
-                            <div className="relative">
+                            <div className="relative mt-2">
                                 <input
                                     id="password"
                                     type={showPassword ? 'text' : 'password'}
+                                    autoComplete="current-password"
+                                    aria-invalid={!!errors.password}
+                                    aria-describedby={errors.password ? 'password-err' : undefined}
                                     {...register('password')}
                                     placeholder="Enter your password"
-                                    className={`w-full h-14 pl-5 pr-14 bg-slate-50 hover:bg-slate-100/50 focus:bg-white border rounded-2xl outline-none transition-all duration-300 text-slate-900 font-medium placeholder:font-normal placeholder-slate-400 ${errors.password ? 'border-red-300 focus:border-red-500 focus:ring-4 focus:ring-red-500/10' : 'border-slate-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10'}`}
+                                    className={`${input} pr-14 ${errors.password ? bad : ok}`}
                                 />
                                 <button
                                     type="button"
                                     onClick={() => setShowPassword(!showPassword)}
-                                    className="absolute right-2 top-1/2 -translate-y-1/2 p-2 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-xl transition-all"
+                                    className="absolute right-2 top-1/2 -translate-y-1/2 p-2.5 rounded-lg text-parade/45 hover:text-parade hover:bg-parade/5 transition-colors"
                                     aria-label={showPassword ? 'Hide password' : 'Show password'}
                                 >
                                     {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
                                 </button>
                             </div>
                             {errors.password && (
-                                <motion.p
-                                    initial={{ opacity: 0 }}
-                                    animate={{ opacity: 1 }}
-                                    className="absolute -bottom-5 left-1 text-xs text-red-500 font-medium"
-                                >
+                                <p id="password-err" className="mt-1.5 text-sm text-red-600 font-medium">
                                     {errors.password.message}
-                                </motion.p>
+                                </p>
                             )}
                         </div>
 
-                        <div className="pt-6">
-                            <button
-                                type="submit"
-                                disabled={isSubmitting}
-                                className="w-full h-14 bg-blue-950 text-white font-bold rounded-2xl shadow-[0_8px_20px_rgb(30,58,138,0.2)] hover:shadow-[0_8px_25px_rgb(30,58,138,0.3)] hover:bg-blue-900 active:scale-[0.98] transition-all duration-200 flex items-center justify-center gap-2 group disabled:opacity-70 disabled:pointer-events-none overflow-hidden relative"
-                            >
-                                {/* Subtle shine effect */}
-                                <div className="absolute top-0 -inset-full h-full w-1/2 z-5 block transform -skew-x-12 bg-gradient-to-r from-transparent to-white opacity-20 group-hover:animate-shine" />
-
+                        <button
+                            type="submit"
+                            disabled={isSubmitting}
+                            className="group relative w-full h-14 mt-2 overflow-hidden rounded-xl bg-parade text-white font-bold disabled:opacity-70 disabled:pointer-events-none"
+                        >
+                            <span className="absolute inset-0 bg-braid translate-y-full group-hover:translate-y-0 transition-transform duration-500 ease-out" />
+                            <span className="relative flex items-center justify-center gap-2 group-hover:text-ink transition-colors duration-300">
                                 {isSubmitting ? (
                                     <>
-                                        <Loader2 className="w-5 h-5 animate-spin" />
-                                        <span>Authenticating...</span>
+                                        <Loader2 className="w-5 h-5 animate-spin" aria-hidden />
+                                        Signing in…
                                     </>
                                 ) : (
-                                    <span className="relative z-10 flex items-center gap-2">
-                                        Secure Sign In
-                                        <svg
-                                            className="w-4 h-4 transform group-hover:translate-x-1 transition-transform"
-                                            fill="none"
-                                            viewBox="0 0 24 24"
-                                            stroke="currentColor"
+                                    <>
+                                        Sign in
+                                        <span
+                                            className="transition-transform duration-300 group-hover:translate-x-1"
+                                            aria-hidden
                                         >
-                                            <path
-                                                strokeLinecap="round"
-                                                strokeLinejoin="round"
-                                                strokeWidth="2.5"
-                                                d="M14 5l7 7m0 0l-7 7m7-7H3"
-                                            />
-                                        </svg>
-                                    </span>
+                                            →
+                                        </span>
+                                    </>
                                 )}
-                            </button>
-                        </div>
+                            </span>
+                        </button>
                     </form>
 
-                    <div className="mt-12 text-center lg:text-left">
-                        <p className="text-slate-500 text-sm font-medium">
-                            Not registered yet?{' '}
-                            <Link
-                                href="/#contact"
-                                className="text-blue-600 font-bold hover:text-blue-700 hover:underline underline-offset-4 transition-all"
-                            >
-                                Contact Church Admin
-                            </Link>
-                        </p>
-                    </div>
+                    <p className="mt-10 text-sm text-parade/60">
+                        Not registered yet? Your church admin registers new members.{' '}
+                        <Link
+                            href="/#contact"
+                            className="font-bold text-parade underline underline-offset-4 decoration-braid decoration-2 hover:decoration-parade"
+                        >
+                            Contact the association
+                        </Link>
+                    </p>
                 </motion.div>
-            </div>
-
-            <style
-                dangerouslySetInnerHTML={{
-                    __html: `
-        @keyframes shine {
-          100% {
-            left: 200%;
-          }
-        }
-        .animate-shine {
-          animation: shine 1.5s;
-        }
-      `,
-                }}
-            />
+            </main>
         </div>
     );
 }

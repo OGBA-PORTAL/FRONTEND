@@ -5,6 +5,39 @@
 @theme {
     --color-background-light: #f0f4ff;
     --color-background-dark: #020617;
+
+    /* Landing page palette, taken from the uniform: parade navy, braid gold, chalk */
+    --color-ink: #060d26;
+    --color-parade: #0b1b4a;
+    --color-braid: #d4a93c;
+    --color-braid-bright: #f1c84b;
+    --color-chalk: #eceff6;
+}
+
+@theme inline {
+    --font-display: 'Big Shoulders Variable', 'Arial Narrow', sans-serif;
+    --font-body: 'Hanken Grotesk Variable', ui-sans-serif, system-ui, sans-serif;
+    --font-label: 'Spline Sans Mono Variable', ui-monospace, monospace;
+}
+
+@keyframes marquee {
+    from {
+        transform: translateX(0);
+    }
+    to {
+        transform: translateX(-50%);
+    }
+}
+@keyframes spin-slow {
+    to {
+        transform: rotate(360deg);
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .marquee-track,
+    .spin-slow {
+        animation: none !important;
+    }
 }
 
 @layer base {
@@ -151,4 +184,139 @@
         opacity: 1;
         transform: translateY(0);
     }
+}
+
+/* Smooth scrolling (Lenis) */
+html.lenis,
+html.lenis body {
+    height: auto;
+}
+.lenis.lenis-smooth {
+    scroll-behavior: auto !important;
+}
+.lenis.lenis-stopped {
+    overflow: hidden;
+}
+
+/*
+ * Dashboard colour scope. Older dashboard pages are written with Tailwind's default blue; inside the shell that blue
+ * becomes the association's uniform navy, so every page matches without being rewritten one by one.
+ */
+.dash-theme {
+    --color-blue-50: #eef1fa;
+    --color-blue-100: #dde3f4;
+    --color-blue-200: #bcc7e8;
+    --color-blue-300: #a3b3e2;
+    --color-blue-400: #7f95d6;
+    --color-blue-500: #3a529e;
+    --color-blue-600: #14296b;
+    --color-blue-700: #0b1b4a;
+    --color-blue-800: #081437;
+    --color-blue-900: #060d26;
+    --color-blue-950: #040a1c;
+}
+.dark .dash-theme,
+.dash-theme.dark {
+    --color-blue-500: #6f87d1;
+    --color-blue-600: #5a73c2;
+    --color-blue-700: #7f95d6;
+}
+
+/* Form controls inside the dashboard: one calm, consistent field style (unlayered, so it wins over page utilities). */
+.dash-theme
+    :is(input:not([type='checkbox'], [type='radio'], [type='range'], [type='file'], [type='color']), select, textarea) {
+    border: 1px solid color-mix(in srgb, #0b1b4a 18%, transparent);
+    border-radius: 0.75rem;
+    background-color: #fff;
+    color: #0b1b4a;
+    box-shadow: none;
+    transition:
+        border-color 0.2s,
+        box-shadow 0.2s,
+        background-color 0.2s;
+}
+.dash-theme :is(input, select, textarea)::placeholder {
+    color: color-mix(in srgb, #0b1b4a 38%, transparent);
+}
+.dash-theme :is(input:not([type='checkbox'], [type='radio'], [type='range'], [type='file']), select, textarea):hover {
+    border-color: color-mix(in srgb, #0b1b4a 35%, transparent);
+}
+.dash-theme :is(input:not([type='checkbox'], [type='radio'], [type='range'], [type='file']), select, textarea):focus {
+    outline: none;
+    border-color: #0b1b4a;
+    box-shadow: 0 0 0 4px color-mix(in srgb, #0b1b4a 12%, transparent);
+}
+.dash-theme :is(input[type='checkbox'], input[type='radio']) {
+    accent-color: #0b1b4a;
+}
+.dark
+    .dash-theme
+    :is(input:not([type='checkbox'], [type='radio'], [type='range'], [type='file'], [type='color']), select, textarea) {
+    border-color: rgb(255 255 255 / 0.16);
+    background-color: rgb(255 255 255 / 0.05);
+    color: #eceff6;
+}
+.dark .dash-theme :is(input, select, textarea)::placeholder {
+    color: rgb(255 255 255 / 0.35);
+}
+.dark
+    .dash-theme
+    :is(input:not([type='checkbox'], [type='radio'], [type='range'], [type='file']), select, textarea):focus {
+    border-color: #d4a93c;
+    box-shadow: 0 0 0 4px rgb(212 169 60 / 0.18);
+}
+.dark .dash-theme select option {
+    background: #0b1230;
+    color: #eceff6;
+}
+.dark .dash-theme :is(input[type='checkbox'], input[type='radio']) {
+    accent-color: #d4a93c;
+}
+
+/* Quiet, thin scrollbars in the dashboard instead of the browser default. */
+.dash-theme * {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, #0b1b4a 28%, transparent) transparent;
+}
+.dark .dash-theme * {
+    scrollbar-color: rgb(255 255 255 / 0.22) transparent;
+}
+.dash-theme *::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+.dash-theme *::-webkit-scrollbar-thumb {
+    background: color-mix(in srgb, #0b1b4a 28%, transparent);
+    border-radius: 999px;
+}
+.dark .dash-theme *::-webkit-scrollbar-thumb {
+    background: rgb(255 255 255 / 0.22);
+}
+.dash-theme *::-webkit-scrollbar-track,
+.dash-theme *::-webkit-scrollbar-corner {
+    background: transparent;
+}
+
+/* The same quiet scrollbars everywhere, including the page's own. */
+html {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, #0b1b4a 30%, transparent) transparent;
+}
+html.dark {
+    scrollbar-color: rgb(255 255 255 / 0.22) transparent;
+}
+html::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+html::-webkit-scrollbar-thumb {
+    background: color-mix(in srgb, #0b1b4a 30%, transparent);
+    border-radius: 999px;
+}
+html.dark::-webkit-scrollbar-thumb {
+    background: rgb(255 255 255 / 0.22);
+}
+html::-webkit-scrollbar-track,
+html::-webkit-scrollbar-corner {
+    background: transparent;
 }

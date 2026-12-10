@@ -1,89 +1,84 @@
 'use client';
 
-import React from 'react';
-import Link from 'next/link';
 import Image from 'next/image';
+import Link from 'next/link';
 import logo from '@/app/assets/ralogo.png';
+import { goTo } from './LenisProvider';
 
-export const Footer = () => {
-    const currentYear = new Date().getFullYear();
+const explore = [
+    ['vision', 'Vision'],
+    ['programs', 'Programmes'],
+    ['ranks', 'Ranks'],
+    ['officers', 'Leadership'],
+    ['heritage', 'Heritage'],
+    ['contact', 'Contact'],
+] as const;
 
-    return (
-        <footer className="bg-slate-950 text-slate-300 py-16 md:py-24 border-t border-slate-900 overflow-hidden relative">
-            {/* Decorative Blur behind logo */}
-            <div className="absolute top-1/2 left-10 w-[30%] h-full bg-blue-900/10 rounded-full blur-[150px] pointer-events-none -translate-y-1/2" />
-
-            <div className="max-w-7xl mx-auto px-6 md:px-10 relative z-10">
-                <div className="grid grid-cols-1 md:grid-cols-12 gap-12 md:gap-8 mb-16">
-                    {/* Brand Col */}
-                    <div className="md:col-span-5 lg:col-span-4 flex flex-col gap-6">
-                        <div className="flex items-center gap-3">
-                            <div className="relative w-12 h-12 rounded-full overflow-hidden border border-yellow-400/30">
-                                <Image src={logo} alt="RA OGBA Logo" fill className="object-cover" />
-                            </div>
-                            <h2 className="text-2xl font-bold tracking-tight text-white">
-                                RA <span className="text-yellow-400">OGBA</span>
-                            </h2>
-                        </div>
-                        <p className="text-slate-400 font-light leading-relaxed max-w-sm">
-                            Empowering young men through discipleship, missions, and leadership training to impact the
-                            world for Christ.
-                        </p>
+export const Footer = () => (
+    <footer className="relative bg-ink text-white overflow-hidden">
+        <div className="mx-auto max-w-7xl px-6 md:px-10 pt-20 pb-10">
+            <div className="grid md:grid-cols-12 gap-12">
+                <div className="md:col-span-5">
+                    <div className="flex items-center gap-3">
+                        <span className="relative w-12 h-12 rounded-full overflow-hidden ring-1 ring-braid/60">
+                            <Image src={logo} alt="" fill sizes="48px" className="object-cover" />
+                        </span>
+                        <span className="font-display font-extrabold uppercase text-2xl leading-none">
+                            Royal Ambassadors
+                            <span className="block font-label text-[10px] tracking-[0.25em] text-braid-bright mt-1.5 font-normal">
+                                Ogbomoso Goshen Baptist Association
+                            </span>
+                        </span>
                     </div>
-
-                    {/* Nav Col 1 */}
-                    <div className="md:col-span-3 lg:col-span-2 lg:col-start-7 flex flex-col gap-4">
-                        <h4 className="text-white font-bold tracking-wider uppercase text-sm mb-2">Explore</h4>
-                        {['Home', 'About', 'Programs', 'Officers'].map((link) => (
-                            <a
-                                key={link}
-                                href={`#${link.toLowerCase()}`}
-                                className="text-slate-400 hover:text-yellow-400 transition-colors inline-block w-fit"
-                            >
-                                {link}
-                            </a>
-                        ))}
-                    </div>
-
-                    {/* Nav Col 2 */}
-                    <div className="md:col-span-4 lg:col-span-3 lg:col-start-10 flex flex-col gap-4">
-                        <h4 className="text-white font-bold tracking-wider uppercase text-sm mb-2">Connect & Access</h4>
-                        <a
-                            href="#hymns"
-                            className="text-slate-400 hover:text-yellow-400 transition-colors inline-block w-fit"
-                        >
-                            Hymn & Pledge
-                        </a>
-                        <a
-                            href="#contact"
-                            className="text-slate-400 hover:text-yellow-400 transition-colors inline-block w-fit"
-                        >
-                            Contact Us
-                        </a>
-                        <Link
-                            href="/login"
-                            className="text-yellow-500 font-semibold hover:text-yellow-400 transition-colors inline-block w-fit mt-2"
-                        >
-                            Member Portal ↗
-                        </Link>
-                    </div>
-                </div>
-
-                {/* Bottom Bar */}
-                <div className="pt-8 border-t border-slate-900 flex flex-col md:flex-row items-center justify-between gap-6">
-                    <p className="text-sm text-slate-500">
-                        &copy; {currentYear} Royal Ambassadors. All rights reserved.
+                    <p className="mt-6 max-w-sm font-body text-white/55 leading-relaxed">
+                        Touching the lives of boys… impacting the eternity of men!
                     </p>
-                    <div className="flex items-center gap-6">
-                        <a href="#" className="text-sm text-slate-500 hover:text-slate-300 transition-colors">
-                            Privacy Policy
-                        </a>
-                        <a href="#" className="text-sm text-slate-500 hover:text-slate-300 transition-colors">
-                            Terms of Service
-                        </a>
-                    </div>
+                </div>
+                <nav className="md:col-span-4" aria-label="Footer">
+                    <p className="font-label text-[11px] uppercase tracking-[0.25em] text-white/40 mb-5">Explore</p>
+                    <ul className="grid grid-cols-2 gap-y-3">
+                        {explore.map(([id, label]) => (
+                            <li key={id}>
+                                <button
+                                    onClick={() => goTo(id)}
+                                    className="font-body text-white/75 hover:text-braid-bright transition-colors"
+                                >
+                                    {label}
+                                </button>
+                            </li>
+                        ))}
+                    </ul>
+                </nav>
+                <div className="md:col-span-3">
+                    <p className="font-label text-[11px] uppercase tracking-[0.25em] text-white/40 mb-5">Members</p>
+                    <ul className="space-y-3 font-body">
+                        <li>
+                            <Link href="/login" className="text-white/75 hover:text-braid-bright transition-colors">
+                                Sign in to the portal
+                            </Link>
+                        </li>
+                        <li>
+                            <a
+                                href="mailto:raogba012@gmail.com"
+                                className="text-white/75 hover:text-braid-bright transition-colors"
+                            >
+                                raogba012@gmail.com
+                            </a>
+                        </li>
+                    </ul>
                 </div>
             </div>
-        </footer>
-    );
-};
+
+            <p
+                aria-hidden
+                className="mt-20 font-display font-black uppercase text-center leading-[0.8] text-[clamp(5rem,27vw,26rem)] text-transparent select-none [-webkit-text-stroke:1.5px_rgba(255,255,255,0.3)] [mask-image:linear-gradient(to_bottom,black_25%,transparent_92%)]"
+            >
+                RA OGBA
+            </p>
+            <div className="mt-6 pt-6 border-t border-white/10 flex flex-col sm:flex-row justify-between gap-2 font-label text-[11px] text-white/35 uppercase tracking-[0.15em]">
+                <span>&copy; {new Date().getFullYear()} Royal Ambassadors, OGBA</span>
+                <span>For God and for country</span>
+            </div>
+        </div>
+    </footer>
+);

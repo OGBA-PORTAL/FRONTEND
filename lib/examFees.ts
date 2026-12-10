@@ -91,6 +91,7 @@ export function useRecordExamFees() {
             (await api.post('/exam-fees/record', { userIds })).data.data as { recorded: number; total: number },
         onSuccess: (d) => {
             qc.invalidateQueries({ queryKey: ['exam-fees'] });
+            qc.invalidateQueries({ queryKey: ['exam-fees-paid'] });
             toast.success('Payment recorded', `${d.recorded} member${d.recorded === 1 ? '' : 's'} marked as paid.`);
         },
         onError: (e) => toast.error('Could not record the payment', apiMessage(e, 'Please try again.')),
@@ -109,5 +110,43 @@ export function useUpdateRate() {
             toast.success('Fee updated', 'Unpaid exam fees now use the new amount.');
         },
         onError: (e) => toast.error('Could not change the fee', apiMessage(e, 'Please try again.')),
+    });
+}
+
+export interface PaidRow {
+    id: string;
+    userId: string;
+    firstName: string;
+    lastName: string;
+    raNumber: string;
+    rankLevel: number;
+    category: 'JUNIOR' | 'INTERMEDIATE' | 'SENIOR';
+    amount: number;
+    method: 'ONLINE' | 'MANUAL';
+    paidAt: string | null;
+    paymentId: string | null;
+    /** The member has already sat the exam this fee paid for. */
+    used: boolean;
+}
+export interface PaidPage {
+    rows: PaidRow[];
+    total: number;
+    page: number;
+    pageSize: number;
+    summary: { count: number; sum: number };
+}
+
+/** Everyone who has paid an exam fee for the church, whatever their state now. */
+export function usePaidFees(churchId: string | undefined, search: string, page: number, enabled = true) {
+    return useQuery<PaidPage>({
+        queryKey: ['exam-fees-paid', churchId ?? 'own', search, page],
+        queryFn: async () =>
+            (
+                await api.get('/exam-fees/paid', {
+                    params: { churchId, search: search || undefined, page, pageSize: FEES_PAGE_SIZE },
+                })
+            ).data.data,
+        enabled,
+        placeholderData: keepPreviousData,
     });
 }

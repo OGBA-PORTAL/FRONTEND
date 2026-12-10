@@ -1,24 +1,31 @@
-import React from 'react';
 import { Navbar } from '@/components/landing/Navbar';
 import { Hero } from '@/components/landing/Hero';
-import { About } from '@/components/landing/About';
+import { Vision } from '@/components/landing/Vision';
 import { Programs } from '@/components/landing/Programs';
+import { RankLadder } from '@/components/landing/RankLadder';
 import { Officers } from '@/components/landing/Officers';
 import { HymnAndPledge } from '@/components/landing/HymnAndPledge';
+import { PortalCta } from '@/components/landing/PortalCta';
 import { Contact } from '@/components/landing/Contact';
 import { Footer } from '@/components/landing/Footer';
+import { LenisProvider } from '@/components/landing/LenisProvider';
+import '@/components/landing/fonts';
 
 export default function Page() {
     return (
-        <main className="scroll-smooth bg-slate-50 antialiased selection:bg-yellow-400 selection:text-blue-950">
-            <Navbar />
-            <Hero />
-            <About />
-            <Programs />
-            <Officers />
-            <HymnAndPledge />
-            <Contact />
-            <Footer />
+        <main className="font-body antialiased bg-ink selection:bg-braid selection:text-ink">
+            <LenisProvider>
+                <Navbar />
+                <Hero />
+                <Vision />
+                <Programs />
+                <RankLadder />
+                <Officers />
+                <HymnAndPledge />
+                <PortalCta />
+                <Contact />
+                <Footer />
+            </LenisProvider>
         </main>
     );
 }

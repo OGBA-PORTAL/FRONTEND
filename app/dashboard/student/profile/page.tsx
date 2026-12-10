@@ -233,7 +233,7 @@ export default function StudentProfilePage() {
                             type="submit"
                             disabled={profileSubmitting || profileMutation.isPending}
                             className="px-6 py-2.5 rounded-xl text-white text-sm font-semibold flex items-center gap-2 transition-all hover:opacity-90 disabled:opacity-60"
-                            style={{ background: 'linear-gradient(135deg, #1e3a8a, #3b82f6)' }}
+                            style={{ background: 'linear-gradient(135deg, #0b1b4a, #1f3a8a)' }}
                         >
                             {profileSubmitting || profileMutation.isPending ? (
                                 <Loader2 className="w-4 h-4 animate-spin" />

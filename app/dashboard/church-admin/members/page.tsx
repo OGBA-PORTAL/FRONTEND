@@ -56,7 +56,7 @@ export default function ChurchMembersPage() {
             <div className="flex items-center gap-4">
                 <div
                     className="w-10 h-10 rounded-xl flex items-center justify-center text-white text-sm font-bold flex-shrink-0 shadow-sm"
-                    style={{ background: 'linear-gradient(135deg, #1e3a8a, #3b82f6)' }}
+                    style={{ background: 'linear-gradient(135deg, #0b1b4a, #1f3a8a)' }}
                 >
                     {user.firstName[0]}
                     {user.lastName[0]}
@@ -126,7 +126,7 @@ export default function ChurchMembersPage() {
                         <button
                             onClick={() => setShowRegister(true)}
                             className="flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-white text-sm font-bold transition-all hover:opacity-90 active:scale-95 shadow-lg shadow-blue-500/25 sm:w-auto w-full"
-                            style={{ background: 'linear-gradient(135deg, #1e3a8a, #3b82f6)' }}
+                            style={{ background: 'linear-gradient(135deg, #0b1b4a, #1f3a8a)' }}
                         >
                             <Plus className="w-4 h-4" />
                             Register Member

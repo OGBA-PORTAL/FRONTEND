@@ -1,120 +1,162 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
-import Link from 'next/link';
-import { Menu, X } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import Image from 'next/image';
+import Link from 'next/link';
+import { AnimatePresence, motion, useMotionValueEvent, useScroll } from 'motion/react';
 import logo from '@/app/assets/ralogo.png';
+import { goTo } from './LenisProvider';
+import { EASE } from './ui';
+
+const links = [
+    { id: 'vision', label: 'Vision' },
+    { id: 'programs', label: 'Programmes' },
+    { id: 'ranks', label: 'Ranks' },
+    { id: 'officers', label: 'Leadership' },
+    { id: 'heritage', label: 'Heritage' },
+    { id: 'contact', label: 'Contact' },
+];
 
 export const Navbar = () => {
-    const [isOpen, setIsOpen] = useState(false);
-    const [scrolled, setScrolled] = useState(false);
+    const [open, setOpen] = useState(false);
+    const [hidden, setHidden] = useState(false);
+    const [solid, setSolid] = useState(false);
+    const [active, setActive] = useState('');
+    const { scrollY } = useScroll();
+
+    useMotionValueEvent(scrollY, 'change', (y) => {
+        const prev = scrollY.getPrevious() ?? 0;
+        setSolid(y > 40);
+        setHidden(y > 240 && y > prev && !open);
+    });
 
     useEffect(() => {
-        const handleScroll = () => {
-            setScrolled(window.scrollY > 20);
-        };
-        window.addEventListener('scroll', handleScroll);
-        return () => window.removeEventListener('scroll', handleScroll);
+        const io = new IntersectionObserver(
+            (entries) => entries.forEach((e) => e.isIntersecting && setActive(e.target.id)),
+            { rootMargin: '-45% 0px -50% 0px' },
+        );
+        links.forEach((l) => {
+            const el = document.getElementById(l.id);
+            if (el) io.observe(el);
+        });
+        return () => io.disconnect();
     }, []);
 
-    const navLinks = ['Home', 'About', 'Programs', 'Officers', 'Hymns', 'Contact'];
+    useEffect(() => {
+        document.documentElement.style.overflow = open ? 'hidden' : '';
+        return () => {
+            document.documentElement.style.overflow = '';
+        };
+    }, [open]);
+
+    const go = (id: string) => {
+        setOpen(false);
+        setTimeout(() => goTo(id), open ? 350 : 0);
+    };
 
     return (
-        <header
-            className={`fixed top-0 w-full z-50 transition-all duration-300 ${
-                scrolled
-                    ? 'bg-blue-950/80 backdrop-blur-xl border-b border-white/10 py-3 shadow-lg'
-                    : 'bg-transparent py-5'
-            }`}
-        >
-            <div className="max-w-7xl mx-auto px-6 md:px-10 flex items-center justify-between">
-                {/* Brand */}
-                <div className="flex items-center gap-3">
-                    <div className="relative w-10 h-10 rounded-full overflow-hidden border-2 border-yellow-400/50 shadow-[0_0_15px_rgba(250,204,21,0.3)]">
-                        <Image src={logo} alt="RA OGBA Logo" fill className="object-cover" />
-                    </div>
-                    <h2 className="text-xl font-bold tracking-tight text-white drop-shadow-md">
-                        RA <span className="text-yellow-400">OGBA</span>
-                    </h2>
-                </div>
-
-                {/* Desktop Nav */}
-                <nav className="hidden md:flex flex-1 justify-end gap-8 items-center">
-                    <div className="flex items-center gap-8 bg-white/5 backdrop-blur-md px-6 py-2.5 rounded-full border border-white/10 shadow-sm">
-                        {navLinks.map((item) => (
-                            <a
-                                key={item}
-                                href={`#${item.toLowerCase()}`}
-                                className="text-slate-200 hover:text-yellow-400 transition-colors text-sm font-semibold tracking-wide relative group"
-                            >
-                                {item}
-                                <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-yellow-400 transition-all duration-300 group-hover:w-full rounded-full"></span>
-                            </a>
-                        ))}
-                    </div>
-                    <Link
-                        href="/login"
-                        className="group relative overflow-hidden rounded-full px-7 py-2.5 bg-yellow-500 text-blue-950 text-sm font-bold shadow-[0_0_20px_rgba(234,179,8,0.4)] hover:shadow-[0_0_25px_rgba(234,179,8,0.6)] transition-all transform hover:-translate-y-0.5"
-                    >
-                        <span className="relative z-10 flex items-center gap-2">
-                            Portal <span className="transition-transform group-hover:translate-x-1">→</span>
-                        </span>
-                        <div className="absolute inset-0 h-full w-full bg-gradient-to-r from-yellow-400 to-yellow-300 transform scale-x-0 origin-left transition-transform duration-300 ease-out group-hover:scale-x-100"></div>
-                    </Link>
-                </nav>
-
-                {/* Mobile Menu Toggle */}
-                <button
-                    className="md:hidden text-white p-2 hover:bg-white/10 rounded-full transition-colors"
-                    onClick={() => setIsOpen(!isOpen)}
+        <>
+            <motion.header
+                animate={{ y: hidden ? '-180%' : 0 }}
+                transition={{ duration: 0.5, ease: EASE }}
+                className="fixed top-4 inset-x-0 z-50 px-4"
+            >
+                <div
+                    className={`mx-auto max-w-6xl flex items-center justify-between gap-4 rounded-full pl-3 pr-2 py-2 border transition-all duration-500 ${
+                        solid
+                            ? 'bg-ink/75 backdrop-blur-xl border-white/10 shadow-[0_10px_40px_-12px_rgba(0,0,0,0.6)]'
+                            : 'bg-transparent border-transparent'
+                    }`}
                 >
-                    {isOpen ? <X size={24} /> : <Menu size={24} />}
-                </button>
+                    <button
+                        onClick={() => go('top')}
+                        className="flex items-center gap-3 group"
+                        aria-label="Back to top"
+                    >
+                        <span className="relative w-10 h-10 rounded-full overflow-hidden ring-1 ring-braid/60 group-hover:ring-braid-bright transition">
+                            <Image src={logo} alt="" fill sizes="40px" className="object-cover" />
+                        </span>
+                        <span className="font-display font-extrabold text-xl tracking-wide text-white uppercase leading-none">
+                            RA <span className="text-braid-bright">OGBA</span>
+                        </span>
+                    </button>
 
-                {/* Mobile Nav */}
-                <AnimatePresence>
-                    {isOpen && (
-                        <motion.div
-                            initial={{ opacity: 0, height: 0 }}
-                            animate={{ opacity: 1, height: 'auto' }}
-                            exit={{ opacity: 0, height: 0 }}
-                            transition={{ duration: 0.3, ease: 'easeInOut' }}
-                            className="absolute top-full left-0 w-full bg-blue-950/95 backdrop-blur-2xl border-b border-white/10 md:hidden overflow-hidden shadow-2xl"
+                    <nav className="hidden lg:flex items-center gap-1" aria-label="Sections">
+                        {links.map((l) => (
+                            <button
+                                key={l.id}
+                                onClick={() => go(l.id)}
+                                className="relative px-4 py-2 text-sm font-body font-medium text-white/75 hover:text-white transition-colors"
+                            >
+                                {active === l.id && (
+                                    <motion.span
+                                        layoutId="nav-active"
+                                        className="absolute inset-0 rounded-full bg-white/10 border border-white/10"
+                                        transition={{ type: 'spring', stiffness: 380, damping: 32 }}
+                                    />
+                                )}
+                                <span className="relative">{l.label}</span>
+                            </button>
+                        ))}
+                    </nav>
+
+                    <div className="flex items-center gap-2">
+                        <Link
+                            href="/login"
+                            className="group relative overflow-hidden rounded-full bg-braid text-ink px-5 py-2.5 text-sm font-body font-bold"
                         >
-                            <div className="p-6 flex flex-col gap-4">
-                                {navLinks.map((item, index) => (
-                                    <motion.a
-                                        initial={{ opacity: 0, x: -20 }}
-                                        animate={{ opacity: 1, x: 0 }}
-                                        transition={{ delay: index * 0.05 + 0.1 }}
-                                        key={item}
-                                        href={`#${item.toLowerCase()}`}
-                                        className="text-slate-200 text-lg font-medium py-2 border-b border-white/5 hover:text-yellow-400 hover:pl-2 transition-all"
-                                        onClick={() => setIsOpen(false)}
-                                    >
-                                        {item}
-                                    </motion.a>
-                                ))}
-                                <motion.div
-                                    initial={{ opacity: 0, scale: 0.95 }}
-                                    animate={{ opacity: 1, scale: 1 }}
-                                    transition={{ delay: 0.4 }}
-                                    className="pt-4"
+                            <span className="absolute inset-0 bg-braid-bright translate-y-full group-hover:translate-y-0 transition-transform duration-500 ease-out" />
+                            <span className="relative flex items-center gap-2">
+                                Portal
+                                <span className="transition-transform duration-300 group-hover:translate-x-1">→</span>
+                            </span>
+                        </Link>
+                        <button
+                            onClick={() => setOpen(!open)}
+                            aria-expanded={open}
+                            aria-label={open ? 'Close menu' : 'Open menu'}
+                            className="lg:hidden w-11 h-11 rounded-full bg-white/10 border border-white/10 flex flex-col items-center justify-center gap-1.5"
+                        >
+                            <span
+                                className={`h-0.5 w-5 bg-white transition-transform ${open ? 'translate-y-1 rotate-45' : ''}`}
+                            />
+                            <span
+                                className={`h-0.5 w-5 bg-white transition-transform ${open ? '-translate-y-1 -rotate-45' : ''}`}
+                            />
+                        </button>
+                    </div>
+                </div>
+            </motion.header>
+
+            <AnimatePresence>
+                {open && (
+                    <motion.div
+                        initial={{ clipPath: 'circle(0% at 92% 6%)' }}
+                        animate={{ clipPath: 'circle(150% at 92% 6%)' }}
+                        exit={{ clipPath: 'circle(0% at 92% 6%)' }}
+                        transition={{ duration: 0.7, ease: EASE }}
+                        className="fixed inset-0 z-40 bg-ink flex flex-col justify-center px-8"
+                    >
+                        <nav className="flex flex-col gap-1" aria-label="Sections">
+                            {links.map((l, i) => (
+                                <motion.button
+                                    key={l.id}
+                                    initial={{ y: 40, opacity: 0 }}
+                                    animate={{
+                                        y: 0,
+                                        opacity: 1,
+                                        transition: { delay: 0.25 + i * 0.06, duration: 0.6 },
+                                    }}
+                                    onClick={() => go(l.id)}
+                                    className="text-left font-display font-black uppercase text-6xl text-white py-1 hover:text-braid-bright transition-colors"
                                 >
-                                    <Link
-                                        href="/login"
-                                        className="flex justify-center w-full bg-yellow-500 text-blue-950 py-3.5 rounded-xl font-bold text-lg shadow-lg active:scale-95 transition-transform"
-                                    >
-                                        Access Portal
-                                    </Link>
-                                </motion.div>
-                            </div>
-                        </motion.div>
-                    )}
-                </AnimatePresence>
-            </div>
-        </header>
+                                    {l.label}
+                                </motion.button>
+                            ))}
+                        </nav>
+                    </motion.div>
+                )}
+            </AnimatePresence>
+        </>
     );
 };

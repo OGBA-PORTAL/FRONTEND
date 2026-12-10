@@ -193,7 +193,7 @@ export default function AdminChurchesPage() {
                             <div className="flex items-center gap-4">
                                 <div
                                     className="w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0"
-                                    style={{ background: 'linear-gradient(135deg, #1e3a8a, #3b82f6)' }}
+                                    style={{ background: 'linear-gradient(135deg, #0b1b4a, #1f3a8a)' }}
                                 >
                                     <ChurchIcon className="w-6 h-6 text-white" />
                                 </div>
