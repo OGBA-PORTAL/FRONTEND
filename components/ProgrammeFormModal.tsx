@@ -1,19 +1,23 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { CalendarDays, Flag, ImagePlus, Loader2, Mountain, Tent, Users, Utensils, X } from 'lucide-react';
+import { Award, CalendarDays, Flag, ImagePlus, Landmark, Loader2, Medal, Sun, Tent, Users, X } from 'lucide-react';
 import api from '@/lib/api';
 import { useToast } from '@/context/ToastContext';
 import ProgrammeTicket from '@/components/ProgrammeTicket';
 import DateTimeField from '@/components/DateTimeField';
-import { Programme, ProgrammeStatus, ProgrammeType, TYPE_LABELS, apiMessage, fromLocalInput, toLocalInput } from '@/lib/programmes';
+import QuestionBuilder from '@/components/QuestionBuilder';
+import RegistrationFields from '@/components/RegistrationFields';
+import { FormField, Programme, ProgrammeStatus, ProgrammeType, TYPE_LABELS, apiMessage, fromLocalInput, toLocalInput } from '@/lib/programmes';
 
 const TYPE_ICONS: Record<ProgrammeType, typeof Flag> = {
-    LTC: Flag,
-    CAMP: Tent,
-    HIKING: Mountain,
-    CONVENTION: Users,
-    LOVE_FEAST: Utensils,
+    RA_WEEK: Flag,
+    PARADE_COMPETITION: Medal,
+    ASVC: Sun,
+    CONFERENCE_IN_SESSION: Users,
+    CONFERENCE_CAMP: Tent,
+    CONVENTION_IN_SESSION: Landmark,
+    LEADERSHIP_TRAINING_CONFERENCE: Award,
     OTHER: CalendarDays,
 };
 
@@ -66,7 +70,7 @@ export default function ProgrammeFormModal({ programme, onClose, onSaved }: { pr
     const [busy, setBusy] = useState(false);
     const [file, setFile] = useState<File | null>(null);
     const [filePreview, setFilePreview] = useState<string | null>(null);
-    const [previewAs, setPreviewAs] = useState<'before' | 'after'>('before');
+    const [previewAs, setPreviewAs] = useState<'before' | 'after' | 'form'>('before');
     const [f, setF] = useState({
         title: programme?.title ?? '',
         type: (programme?.type ?? 'OTHER') as ProgrammeType,
@@ -81,6 +85,7 @@ export default function ProgrammeFormModal({ programme, onClose, onSaved }: { pr
         limited: !!programme?.capacity,
         capacity: programme?.capacity ? String(programme.capacity) : '',
         isJoint: programme?.isJoint ?? false,
+        formFields: (programme?.formFields ?? []) as FormField[],
         status: (programme?.status ?? 'DRAFT') as ProgrammeStatus,
     });
     const [initial] = useState(f);
@@ -109,7 +114,12 @@ export default function ProgrammeFormModal({ programme, onClose, onSaved }: { pr
     const deadlineProblem = f.startsAt && f.registrationDeadline && new Date(f.registrationDeadline) > new Date(f.startsAt) ? 'Registration should close before the programme starts.' : null;
     const feeProblem = f.paid && !(Number(f.fee) > 0) ? 'Enter the fee, or switch to Free.' : null;
     const capProblem = f.limited && !(Number(f.capacity) >= 1) ? 'Enter the number of places, or switch to Unlimited.' : null;
-    const problem = (f.title.trim().length < 2 && 'Give the programme a title.') || dateProblem || feeProblem || capProblem || null;
+    const questionProblem = f.formFields.some((q) => !q.label.trim())
+        ? 'Every question needs a wording.'
+        : f.formFields.some((q) => q.type === 'CHOICE' && (q.options ?? []).filter((o) => o.trim()).length < 2)
+          ? 'A "Pick one" question needs at least 2 options.'
+          : null;
+    const problem = (f.title.trim().length < 2 && 'Give the programme a title.') || dateProblem || feeProblem || capProblem || questionProblem || null;
 
     // What members will see — built from the form, so the preview can never drift from the real card.
     const preview: Programme = useMemo(
@@ -127,6 +137,7 @@ export default function ProgrammeFormModal({ programme, onClose, onSaved }: { pr
             capacity: f.limited && Number(f.capacity) > 0 ? Number(f.capacity) : null,
             fee: f.paid && Number(f.fee) > 0 ? Number(f.fee) : null,
             isJoint: f.isJoint,
+            formFields: f.formFields,
             status: f.status,
             registeredCount: programme?.registeredCount ?? 0,
             guestCount: programme?.guestCount ?? 0,
@@ -151,6 +162,7 @@ export default function ProgrammeFormModal({ programme, onClose, onSaved }: { pr
             capacity: preview.capacity,
             fee: preview.fee,
             isJoint: f.isJoint,
+            formFields: f.formFields.map((q) => ({ ...q, label: q.label.trim(), options: q.type === 'CHOICE' ? (q.options ?? []).map((o) => o.trim()).filter(Boolean) : undefined })),
             status: f.status,
         };
         try {
@@ -289,6 +301,13 @@ export default function ProgrammeFormModal({ programme, onClose, onSaved }: { pr
                         </section>
 
                         <section>
+                            <h3 className={sectionTitle}>Registration questions</h3>
+                            <p className="text-xs text-slate-500 dark:text-slate-400 -mt-1 mb-3">What each member must tell you when they register for this event. Their name and church are already known.</p>
+                            <QuestionBuilder fields={f.formFields} kind={f.type} onChange={(v) => set('formFields', v)} />
+                            {questionProblem && <p className="text-xs text-red-600 mt-2">{questionProblem}</p>}
+                        </section>
+
+                        <section>
                             <h3 className={sectionTitle}>Poster</h3>
                             <label className="flex items-center gap-4 rounded-xl border-2 border-dashed border-slate-300 dark:border-slate-700 p-4 cursor-pointer hover:border-amber-400 transition focus-within:border-amber-400">
                                 <ImagePlus className="w-6 h-6 text-slate-400" aria-hidden />
@@ -315,10 +334,18 @@ export default function ProgrammeFormModal({ programme, onClose, onSaved }: { pr
                                 <p className="text-[0.68rem] font-semibold tracking-[0.18em] uppercase text-slate-500 dark:text-slate-400">Live preview</p>
                                 <p className="text-xs text-slate-500 dark:text-slate-400">This is what members see.</p>
                             </div>
-                            <Segmented value={previewAs} onChange={setPreviewAs} options={[{ value: 'before', label: 'Before' }, { value: 'after', label: 'After registering' }]} />
+                            <Segmented value={previewAs} onChange={setPreviewAs} options={[{ value: 'before', label: 'Card' }, { value: 'after', label: 'After registering' }, { value: 'form', label: 'Form' }]} />
                         </div>
                         <div className="my-auto">
-                            <ProgrammeTicket p={preview} raNumber="RA/OGBA/XXX/2027/0001" busy={false} onRegister={() => undefined} onCancel={() => undefined} />
+                            {previewAs === 'form' ? (
+                                <div className="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 max-w-lg mx-auto shadow-xl">
+                                    <p className="text-[0.68rem] font-semibold tracking-[0.18em] uppercase text-amber-600 dark:text-amber-400">Register</p>
+                                    <h3 className="text-lg font-extrabold text-slate-900 dark:text-slate-100 mb-4">{preview.title}</h3>
+                                    {f.formFields.length === 0 ? <p className="text-sm text-slate-500">No questions: members just press Register.</p> : <RegistrationFields fields={f.formFields.filter((q) => q.label.trim())} values={{}} onChange={() => undefined} idPrefix="preview" />}
+                                </div>
+                            ) : (
+                                <ProgrammeTicket p={preview} raNumber="RA/OGBA/XXX/2027/0001" busy={false} onRegister={() => undefined} onCancel={() => undefined} />
+                            )}
                             {preview.status === 'DRAFT' && <p className="text-xs text-slate-500 dark:text-slate-400 mt-4 text-center">Draft: members will not see this until you set it to Open.</p>}
                         </div>
                     </aside>

@@ -7,7 +7,9 @@ import { Loader2 } from 'lucide-react';
 import api from '@/lib/api';
 import { useAuth } from '@/context/AuthContext';
 import { useToast } from '@/context/ToastContext';
-import { Programme, apiMessage, money } from '@/lib/programmes';
+import RegisterDialog from '@/components/RegisterDialog';
+import { Programme, Responses, apiMessage, money } from '@/lib/programmes';
+import { useState } from 'react';
 
 const isOver = (p: Programme) => !!(p.endsAt ?? p.startsAt) && new Date((p.endsAt ?? p.startsAt)!).getTime() < Date.now();
 
@@ -19,14 +21,25 @@ export default function MemberProgrammesPage() {
         queryKey: ['programmes'],
         queryFn: async () => (await api.get('/programmes')).data.data.programmes,
     });
+    const [dialog, setDialog] = useState<{ p: Programme; mode: 'register' | 'edit' } | null>(null);
     const register = useMutation({
-        mutationFn: (id: string) => api.post(`/programmes/${id}/register`, {}),
+        mutationFn: ({ id, responses }: { id: string; responses?: Responses }) => api.post(`/programmes/${id}/register`, { responses: responses ?? {} }),
         onSuccess: (res) => {
+            setDialog(null);
             qc.invalidateQueries({ queryKey: ['programmes'] });
             const due = res.data.data.feeDue;
             toast.success('Registered', due ? `Pay ${money(due)} to your church admin to confirm your place.` : 'Your pass is ready.');
         },
         onError: (e) => toast.error('Could not register', apiMessage(e, 'Please try again.')),
+    });
+    const saveDetails = useMutation({
+        mutationFn: ({ id, responses }: { id: string; responses: Responses }) => api.patch(`/programmes/${id}/registrations/${user?.id}/responses`, { responses }),
+        onSuccess: () => {
+            setDialog(null);
+            qc.invalidateQueries({ queryKey: ['programmes'] });
+            toast.success('Saved', 'Your details are updated.');
+        },
+        onError: (e) => toast.error('Could not save', apiMessage(e, 'Please try again.')),
     });
     const cancel = useMutation({
         mutationFn: (id: string) => api.delete(`/programmes/${id}/registrations/${user?.id}`),
@@ -51,8 +64,9 @@ export default function MemberProgrammesPage() {
                             key={p.id}
                             p={p}
                             raNumber={user?.raNumber ?? ''}
-                            busy={(register.isPending && register.variables === p.id) || (cancel.isPending && cancel.variables === p.id)}
-                            onRegister={() => register.mutate(p.id)}
+                            busy={(register.isPending && register.variables?.id === p.id) || (cancel.isPending && cancel.variables === p.id)}
+                            onRegister={() => ((p.formFields?.length ?? 0) > 0 ? setDialog({ p, mode: 'register' }) : register.mutate({ id: p.id }))}
+                            onEditDetails={() => setDialog({ p, mode: 'edit' })}
                             onCancel={() => cancel.mutate(p.id)}
                         />
                     ))}
@@ -80,6 +94,16 @@ export default function MemberProgrammesPage() {
                     </>
                 )}
             </div>
+            {dialog && (
+                <RegisterDialog
+                    programme={dialog.p}
+                    mode={dialog.mode}
+                    initial={dialog.p.myRegistration?.responses}
+                    busy={register.isPending || saveDetails.isPending}
+                    onClose={() => setDialog(null)}
+                    onSubmit={(responses) => (dialog.mode === 'edit' ? saveDetails.mutate({ id: dialog.p.id, responses }) : register.mutate({ id: dialog.p.id, responses }))}
+                />
+            )}
         </ProtectedRoute>
     );
 }

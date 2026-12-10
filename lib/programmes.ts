@@ -1,4 +1,22 @@
-export type ProgrammeType = 'LTC' | 'CAMP' | 'HIKING' | 'CONVENTION' | 'LOVE_FEAST' | 'OTHER';
+export type ProgrammeType =
+    | 'RA_WEEK'
+    | 'PARADE_COMPETITION'
+    | 'ASVC'
+    | 'CONFERENCE_IN_SESSION'
+    | 'CONFERENCE_CAMP'
+    | 'CONVENTION_IN_SESSION'
+    | 'LEADERSHIP_TRAINING_CONFERENCE'
+    | 'OTHER';
+export type FieldType = 'TEXT' | 'LONG_TEXT' | 'NUMBER' | 'YES_NO' | 'CHOICE' | 'DATE';
+export interface FormField {
+    id: string;
+    label: string;
+    type: FieldType;
+    required: boolean;
+    help?: string | null;
+    options?: string[];
+}
+export type Responses = Record<string, string | number | boolean>;
 export type ProgrammeStatus = 'DRAFT' | 'PUBLISHED' | 'CLOSED' | 'CANCELLED';
 export type PaymentStatus = 'NOT_REQUIRED' | 'PENDING' | 'PAID';
 
@@ -16,10 +34,11 @@ export interface Programme {
     capacity: number | null;
     fee: number | null;
     isJoint: boolean;
+    formFields?: FormField[];
     status: ProgrammeStatus;
     registeredCount?: number;
     guestCount?: number;
-    myRegistration?: { paymentStatus: PaymentStatus; checkedIn: boolean } | null;
+    myRegistration?: { paymentStatus: PaymentStatus; checkedIn: boolean; responses?: Responses } | null;
 }
 
 export interface RegistrationRow {
@@ -28,16 +47,19 @@ export interface RegistrationRow {
     paymentStatus: PaymentStatus;
     amountPaid: number;
     checkedInAt: string | null;
+    responses?: Responses;
     churchName: string;
     member: { id: string; firstName: string; lastName: string; raNumber: string; churchId: string | null } | null;
 }
 
 export const TYPE_LABELS: Record<ProgrammeType, string> = {
-    LTC: 'Leadership Training Camp',
-    CAMP: 'Camp',
-    HIKING: 'Hiking',
-    CONVENTION: 'Convention',
-    LOVE_FEAST: 'Love Feast',
+    RA_WEEK: 'RA Week',
+    PARADE_COMPETITION: 'Parade Competition',
+    ASVC: 'ASVC',
+    CONFERENCE_IN_SESSION: 'Conference in Session',
+    CONFERENCE_CAMP: 'Conference Camp',
+    CONVENTION_IN_SESSION: 'Convention in Session',
+    LEADERSHIP_TRAINING_CONFERENCE: 'Leadership Training Conference',
     OTHER: 'Other event',
 };
 
@@ -65,4 +87,53 @@ export const fromLocalInput = (v: string) => (v ? new Date(v).toISOString() : nu
 export function apiMessage(err: unknown, fallback: string): string {
     const r = (err as { response?: { data?: { message?: string; errors?: { path?: string; message: string }[] } } }).response?.data;
     return r?.errors?.[0] ? `${r.errors[0].path ? r.errors[0].path + ': ' : ''}${r.errors[0].message}` : (r?.message ?? fallback);
+}
+
+// ---------- registration questions ----------
+
+export const FIELD_TYPE_LABELS: Record<FieldType, string> = {
+    TEXT: 'Short answer',
+    LONG_TEXT: 'Long answer',
+    NUMBER: 'Number',
+    YES_NO: 'Yes / No',
+    CHOICE: 'Pick one',
+    DATE: 'Date',
+};
+
+export const newFieldId = () => `q_${Math.random().toString(36).slice(2, 8)}`;
+
+const q = (label: string, type: FieldType, required: boolean, extra: Partial<FormField> = {}): Omit<FormField, 'id'> => ({ label, type, required, ...extra });
+const EMERGENCY = [q('Emergency contact name', 'TEXT', true), q('Emergency contact phone', 'TEXT', true)];
+const HEALTH = q('Allergies or health needs', 'LONG_TEXT', false, { help: 'Anything the organisers should know' });
+const SHIRT = q('Shirt size', 'CHOICE', true, { options: ['S', 'M', 'L', 'XL', 'XXL'] });
+const BED = q('Needs accommodation', 'YES_NO', true);
+const ATTENDING = q('Attending as', 'CHOICE', true, { options: ['Delegate', 'Observer', 'Official'] });
+
+/** Starting points per kind of event. The admin edits freely: these only save typing. */
+export const SUGGESTED_QUESTIONS: Record<ProgrammeType, Omit<FormField, 'id'>[]> = {
+    RA_WEEK: [],
+    PARADE_COMPETITION: [q('Troop or team name', 'TEXT', true), q('Role in the parade', 'CHOICE', true, { options: ['Marcher', 'Drummer', 'Flag bearer', 'Commander', 'Reserve'] }), q('Uniform ready', 'YES_NO', true)],
+    ASVC: [q('Age', 'NUMBER', true), ...EMERGENCY, HEALTH],
+    CONFERENCE_IN_SESSION: [ATTENDING, BED],
+    CONFERENCE_CAMP: [SHIRT, BED, ...EMERGENCY, HEALTH],
+    CONVENTION_IN_SESSION: [ATTENDING, BED],
+    LEADERSHIP_TRAINING_CONFERENCE: [SHIRT, BED, ...EMERGENCY, HEALTH],
+    OTHER: [],
+};
+
+/** Which required questions are still unanswered (the server checks again; this just saves a round trip). */
+export function missingAnswers(fields: FormField[], values: Responses): Record<string, string> {
+    const errors: Record<string, string> = {};
+    for (const f of fields) {
+        const v = values[f.id];
+        const blank = v === undefined || v === null || (typeof v === 'string' && v.trim() === '');
+        if (f.required && blank) errors[f.id] = 'Required';
+    }
+    return errors;
+}
+
+/** An answer as readable text, for tables and exports. */
+export function answerText(f: FormField, v: Responses[string] | undefined): string {
+    if (v === undefined || v === '') return '';
+    return f.type === 'YES_NO' ? (v ? 'Yes' : 'No') : String(v);
 }

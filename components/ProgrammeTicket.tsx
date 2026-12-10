@@ -5,16 +5,18 @@ import QRCode from 'qrcode';
 import '@fontsource/big-shoulders/800.css';
 import '@fontsource/jetbrains-mono/400.css';
 import '@fontsource/jetbrains-mono/600.css';
-import { CalendarDays, Flag, HeartHandshake, Loader2, MapPin, Mountain, Tent, Users, Utensils, Wallet } from 'lucide-react';
+import { Award, CalendarDays, Flag, HeartHandshake, Landmark, Loader2, MapPin, Medal, Sun, Tent, Users, Wallet } from 'lucide-react';
 import { Programme, ProgrammeType, isPaidProgramme, kindName, money } from '@/lib/programmes';
 import s from './ProgrammeTicket.module.css';
 
 const GLYPHS: Record<ProgrammeType, typeof Flag> = {
-    LTC: Flag,
-    CAMP: Tent,
-    HIKING: Mountain,
-    CONVENTION: Users,
-    LOVE_FEAST: Utensils,
+    RA_WEEK: Flag,
+    PARADE_COMPETITION: Medal,
+    ASVC: Sun,
+    CONFERENCE_IN_SESSION: Users,
+    CONFERENCE_CAMP: Tent,
+    CONVENTION_IN_SESSION: Landmark,
+    LEADERSHIP_TRAINING_CONFERENCE: Award,
     OTHER: CalendarDays,
 };
 
@@ -37,9 +39,11 @@ interface Props {
     busy: boolean;
     onRegister: () => void;
     onCancel: () => void;
+    /** Shown on a registered pass when the event asks questions. */
+    onEditDetails?: () => void;
 }
 
-export default function ProgrammeTicket({ p, raNumber, busy, onRegister, onCancel }: Props) {
+export default function ProgrammeTicket({ p, raNumber, busy, onRegister, onCancel, onEditDetails }: Props) {
     const [qr, setQr] = useState<string | null>(null);
     const mine = p.myRegistration;
     const paid = isPaidProgramme(p);
@@ -124,6 +128,9 @@ export default function ProgrammeTicket({ p, raNumber, busy, onRegister, onCance
                                 {paid && (mine.paymentStatus === 'PAID'
                                     ? <div className={s.paid}>Paid in full</div>
                                     : <div className={s.owe}>Pay {money(p.fee!)} to your church admin to confirm your place.</div>)}
+                                {onEditDetails && (p.formFields?.length ?? 0) > 0 && !mine.checkedIn && (
+                                    <button className={s.link} onClick={onEditDetails}>Edit my details</button>
+                                )}
                                 {!mine.checkedIn && mine.paymentStatus !== 'PAID' && (
                                     <button className={s.link} onClick={onCancel} disabled={busy}>Cancel my registration</button>
                                 )}

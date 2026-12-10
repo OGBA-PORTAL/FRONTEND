@@ -8,7 +8,8 @@ import api from '@/lib/api';
 import { useToast } from '@/context/ToastContext';
 import ProgrammeCard from '@/components/ProgrammeCard';
 import CheckInPanel from '@/components/CheckInPanel';
-import { Programme, RegistrationRow, apiMessage, isPaidProgramme, money } from '@/lib/programmes';
+import RegistrationFields from '@/components/RegistrationFields';
+import { Programme, RegistrationRow, Responses, answerText, apiMessage, isPaidProgramme, missingAnswers, money } from '@/lib/programmes';
 import { User } from '@/lib/types';
 
 interface Report {
@@ -42,6 +43,11 @@ export default function ProgrammeManager({ id, scope }: { id: string; scope: 'as
     const [amount, setAmount] = useState('');
     const [adding, setAdding] = useState(false);
     const [picked, setPicked] = useState<string[]>([]);
+    const [step, setStep] = useState<'pick' | 'answers'>('pick');
+    const [same, setSame] = useState(true);
+    const [shared, setShared] = useState<Responses>({});
+    const [each, setEach] = useState<Record<string, Responses>>({});
+    const [formErrors, setFormErrors] = useState<Record<string, Record<string, string>>>({});
     const [guestText, setGuestText] = useState('');
 
     const members = useQuery<User[]>({
@@ -56,9 +62,22 @@ export default function ProgrammeManager({ id, scope }: { id: string; scope: 'as
         onError: fail,
     });
     const remove = useMutation({ mutationFn: (userId: string) => api.delete(`/programmes/${id}/registrations/${userId}`), onSuccess: refresh, onError: fail });
+    const closeAdd = () => {
+        setAdding(false);
+        setPicked([]);
+        setStep('pick');
+        setShared({});
+        setEach({});
+        setFormErrors({});
+        setSame(true);
+    };
     const addMembers = useMutation({
-        mutationFn: () => api.post(`/programmes/${id}/register`, { userIds: picked }),
-        onSuccess: (res) => { setAdding(false); setPicked([]); refresh(); toast.success('Registered', `${res.data.data.registered} member(s) added.`); },
+        mutationFn: (body: Record<string, unknown>) => api.post(`/programmes/${id}/register`, body),
+        onSuccess: (res) => {
+            closeAdd();
+            refresh();
+            toast.success('Registered', `${res.data.data.registered} member(s) added.`);
+        },
         onError: fail,
     });
     const addGuests = useMutation({
@@ -72,6 +91,7 @@ export default function ProgrammeManager({ id, scope }: { id: string; scope: 'as
     if (!programme || !report.data) return <p className="text-slate-500">Programme not found.</p>;
 
     const rows = regs.data ?? [];
+    const fields = programme.formFields ?? [];
     const paid = isPaidProgramme(programme);
     const registeredIds = new Set(rows.map((r) => r.userId));
     const candidates = (members.data ?? []).filter((m) => m.status === 'ACTIVE' && !registeredIds.has(m.id));
@@ -82,6 +102,7 @@ export default function ProgrammeManager({ id, scope }: { id: string; scope: 'as
             'RA number': r.member?.raNumber ?? '',
             Church: r.churchName,
             ...(paid ? { 'Amount paid': r.amountPaid, Payment: r.paymentStatus } : {}),
+            ...Object.fromEntries(fields.map((q) => [q.label, answerText(q, r.responses?.[q.id])])),
             Attended: r.checkedInAt ? 'Yes' : 'No',
         }));
         const wb = XLSX.utils.book_new();
@@ -128,7 +149,7 @@ export default function ProgrammeManager({ id, scope }: { id: string; scope: 'as
                             <tbody>
                                 {rows.map((r) => (
                                     <tr key={r.id} className="border-t border-slate-100 dark:border-slate-800 align-top">
-                                        <td className="py-2 dark:text-slate-200">{r.member?.firstName} {r.member?.lastName}<div className="text-xs text-slate-400 font-mono">{r.member?.raNumber}</div></td>
+                                        <td className="py-2 dark:text-slate-200">{r.member?.firstName} {r.member?.lastName}<div className="text-xs text-slate-400 font-mono">{r.member?.raNumber}</div>{fields.length > 0 && <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{fields.map((q) => [q.label, answerText(q, r.responses?.[q.id])]).filter(([, a]) => a).map(([l, a]) => `${l}: ${a}`).join(' · ')}</div>}</td>
                                         {scope === 'association' && <td className="dark:text-slate-300">{r.churchName}</td>}
                                         {paid && (
                                             <td>
@@ -180,22 +201,73 @@ export default function ProgrammeManager({ id, scope }: { id: string; scope: 'as
             )}
 
             {adding && (
-                <div className="fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
-                    <div className="bg-white dark:bg-slate-900 rounded-3xl w-full max-w-lg max-h-[85vh] flex flex-col">
-                        <div className="p-5 border-b border-slate-100 dark:border-slate-800 font-bold dark:text-slate-100">Add members to {programme.title}</div>
-                        <div className="p-5 overflow-y-auto flex-1 space-y-1">
-                            {members.isLoading ? <Loader2 className="w-5 h-5 animate-spin" /> : candidates.length === 0 ? <p className="text-sm text-slate-500">Everyone is already registered.</p> : candidates.map((m) => (
-                                <label key={m.id} className="flex items-center gap-3 p-2 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer dark:text-slate-200">
-                                    <input type="checkbox" checked={picked.includes(m.id)} onChange={(e) => setPicked((p) => (e.target.checked ? [...p, m.id] : p.filter((x) => x !== m.id)))} />
-                                    <span className="text-sm">{m.firstName} {m.lastName}</span><span className="text-xs text-slate-400 font-mono ml-auto">{m.raNumber}</span>
-                                </label>
-                            ))}
+                <div className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-3 sm:p-8" onMouseDown={(e) => e.target === e.currentTarget && closeAdd()} role="dialog" aria-modal="true" aria-label="Add members">
+                    <div className="bg-white dark:bg-slate-900 rounded-3xl w-full max-w-2xl max-h-[calc(100dvh-2rem)] flex flex-col overflow-hidden shadow-2xl">
+                        <div className="px-6 py-4 border-b border-slate-100 dark:border-slate-800">
+                            <p className="text-[0.68rem] font-semibold tracking-[0.18em] uppercase text-amber-600 dark:text-amber-400">{step === 'pick' ? 'Choose members' : 'Their details'}</p>
+                            <h2 className="font-extrabold text-lg text-slate-900 dark:text-slate-100">{programme.title}</h2>
                         </div>
-                        <div className="p-4 border-t border-slate-100 dark:border-slate-800 flex justify-between items-center">
-                            {candidates.length > 0 ? <button onClick={() => setPicked(picked.length === candidates.length ? [] : candidates.map((c) => c.id))} className="text-sm text-blue-600">{picked.length === candidates.length ? 'Clear' : 'Select all'}</button> : <span />}
+                        {step === 'pick' ? (
+                            <div className="p-5 overflow-y-auto flex-1 space-y-1">
+                                {members.isLoading ? <Loader2 className="w-5 h-5 animate-spin" /> : candidates.length === 0 ? <p className="text-sm text-slate-500">Everyone is already registered.</p> : candidates.map((m) => (
+                                    <label key={m.id} className="flex items-center gap-3 p-2 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer dark:text-slate-200">
+                                        <input type="checkbox" checked={picked.includes(m.id)} onChange={(e) => setPicked((p) => (e.target.checked ? [...p, m.id] : p.filter((x) => x !== m.id)))} />
+                                        <span className="text-sm">{m.firstName} {m.lastName}</span><span className="text-xs text-slate-400 font-mono ml-auto">{m.raNumber}</span>
+                                    </label>
+                                ))}
+                            </div>
+                        ) : (
+                            <div className="p-5 overflow-y-auto flex-1 space-y-4">
+                                <div role="radiogroup" className="inline-flex p-1 rounded-xl bg-slate-100 dark:bg-slate-800 gap-1">
+                                    {[{ k: true, t: 'Same answers for everyone' }, { k: false, t: 'Different for each member' }].map((o) => (
+                                        <button key={o.t} type="button" role="radio" aria-checked={same === o.k} onClick={() => setSame(o.k)} className={`px-3.5 py-1.5 rounded-lg text-sm font-medium transition ${same === o.k ? 'bg-[#0e1a45] text-white dark:bg-amber-400 dark:text-[#0e1a45]' : 'text-slate-600 dark:text-slate-300'}`}>{o.t}</button>
+                                    ))}
+                                </div>
+                                {same ? (
+                                    <RegistrationFields fields={fields} values={shared} errors={formErrors.all ?? {}} idPrefix="all" onChange={(fid, v) => setShared((x) => ({ ...x, [fid]: v as Responses[string] }))} />
+                                ) : (
+                                    picked.map((uid) => {
+                                        const m = candidates.find((c) => c.id === uid);
+                                        return (
+                                            <div key={uid} className="rounded-xl border border-slate-200 dark:border-slate-700 p-4">
+                                                <p className="text-sm font-bold text-slate-800 dark:text-slate-100 mb-3">{m?.firstName} {m?.lastName}</p>
+                                                <RegistrationFields fields={fields} values={each[uid] ?? {}} errors={formErrors[uid] ?? {}} idPrefix={uid} onChange={(fid, v) => setEach((x) => ({ ...x, [uid]: { ...(x[uid] ?? {}), [fid]: v as Responses[string] } }))} />
+                                            </div>
+                                        );
+                                    })
+                                )}
+                            </div>
+                        )}
+                        <div className="p-4 border-t border-slate-100 dark:border-slate-800 flex justify-between items-center gap-3">
+                            {step === 'pick' && candidates.length > 0 ? <button onClick={() => setPicked(picked.length === candidates.length ? [] : candidates.map((c) => c.id))} className="text-sm text-blue-600">{picked.length === candidates.length ? 'Clear' : 'Select all'}</button> : step === 'answers' ? <button onClick={() => setStep('pick')} className="text-sm text-blue-600">← Back</button> : <span />}
                             <div className="flex gap-2">
-                                <button onClick={() => { setAdding(false); setPicked([]); }} className="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-sm dark:text-slate-200">Cancel</button>
-                                <button onClick={() => addMembers.mutate()} disabled={!picked.length || addMembers.isPending} className="px-4 py-2 rounded-xl bg-blue-600 text-white text-sm disabled:opacity-60">Register {picked.length || ''}</button>
+                                <button onClick={closeAdd} className="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-sm dark:text-slate-200">Cancel</button>
+                                {step === 'pick' && fields.length > 0 ? (
+                                    <button onClick={() => setStep('answers')} disabled={!picked.length} className="px-4 py-2 rounded-xl bg-blue-600 text-white text-sm disabled:opacity-60">Next: details for {picked.length || ''}</button>
+                                ) : (
+                                    <button
+                                        disabled={!picked.length || addMembers.isPending}
+                                        onClick={() => {
+                                            if (fields.length === 0) return addMembers.mutate({ userIds: picked });
+                                            const errs: Record<string, Record<string, string>> = {};
+                                            if (same) {
+                                                const e = missingAnswers(fields, shared);
+                                                if (Object.keys(e).length) errs.all = e;
+                                            } else {
+                                                for (const uid of picked) {
+                                                    const e = missingAnswers(fields, each[uid] ?? {});
+                                                    if (Object.keys(e).length) errs[uid] = e;
+                                                }
+                                            }
+                                            setFormErrors(errs);
+                                            if (Object.keys(errs).length) return toast.error('Some answers are missing', 'Fill in the required questions.');
+                                            addMembers.mutate(same ? { userIds: picked, responses: shared } : { entries: picked.map((uid) => ({ userId: uid, responses: each[uid] ?? {} })) });
+                                        }}
+                                        className="px-4 py-2 rounded-xl bg-blue-600 text-white text-sm disabled:opacity-60"
+                                    >
+                                        Register {picked.length || ''}
+                                    </button>
+                                )}
                             </div>
                         </div>
                     </div>
