@@ -1,13 +1,15 @@
 'use client';
 
 import ProtectedRoute from '@/components/ProtectedRoute';
-import ProgrammeCard from '@/components/ProgrammeCard';
+import ProgrammeTicket from '@/components/ProgrammeTicket';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { CheckCircle, Loader2 } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import api from '@/lib/api';
 import { useAuth } from '@/context/AuthContext';
 import { useToast } from '@/context/ToastContext';
-import { Programme, apiMessage, isPaidProgramme, money } from '@/lib/programmes';
+import { Programme, apiMessage, money } from '@/lib/programmes';
+
+const isOver = (p: Programme) => !!(p.endsAt ?? p.startsAt) && new Date((p.endsAt ?? p.startsAt)!).getTime() < Date.now();
 
 export default function MemberProgrammesPage() {
     const { user } = useAuth();
@@ -22,53 +24,60 @@ export default function MemberProgrammesPage() {
         onSuccess: (res) => {
             qc.invalidateQueries({ queryKey: ['programmes'] });
             const due = res.data.data.feeDue;
-            toast.success('Registered', due ? `Pay ${money(due)} to your church admin to confirm your place.` : 'You are registered.');
+            toast.success('Registered', due ? `Pay ${money(due)} to your church admin to confirm your place.` : 'Your pass is ready.');
         },
         onError: (e) => toast.error('Could not register', apiMessage(e, 'Please try again.')),
     });
     const cancel = useMutation({
-        mutationFn: ({ id, userId }: { id: string; userId: string }) => api.delete(`/programmes/${id}/registrations/${userId}`),
+        mutationFn: (id: string) => api.delete(`/programmes/${id}/registrations/${user?.id}`),
         onSuccess: () => qc.invalidateQueries({ queryKey: ['programmes'] }),
         onError: (e) => toast.error('Could not cancel', apiMessage(e, 'Please try again.')),
     });
-    const meId = user?.id ?? '';
+
+    const passes = programmes.filter((p) => p.myRegistration && !isOver(p));
+    const open = programmes.filter((p) => !p.myRegistration && p.status === 'PUBLISHED' && !isOver(p));
+    const rest = programmes.filter((p) => !passes.includes(p) && !open.includes(p));
+
+    const section = (title: string, hint: string, list: Programme[]) =>
+        list.length === 0 ? null : (
+            <section className="space-y-4">
+                <div className="flex items-baseline gap-3">
+                    <h2 className="text-xs font-semibold tracking-[0.18em] uppercase text-slate-500 dark:text-slate-400">{title}</h2>
+                    <span className="text-xs text-slate-400">{hint}</span>
+                </div>
+                <div className="space-y-5">
+                    {list.map((p) => (
+                        <ProgrammeTicket
+                            key={p.id}
+                            p={p}
+                            raNumber={user?.raNumber ?? ''}
+                            busy={(register.isPending && register.variables === p.id) || (cancel.isPending && cancel.variables === p.id)}
+                            onRegister={() => register.mutate(p.id)}
+                            onCancel={() => cancel.mutate(p.id)}
+                        />
+                    ))}
+                </div>
+            </section>
+        );
 
     return (
         <ProtectedRoute allowedRoles={['RA', 'CHURCH_ADMIN']}>
-            <div className="space-y-6">
-                <div>
-                    <h1 className="text-3xl font-extrabold text-slate-900 dark:text-slate-100">Programmes</h1>
-                    <p className="text-slate-500 text-sm mt-1">Camps, hiking, dues and other association events.</p>
-                </div>
+            <div className="max-w-4xl space-y-10">
+                <header>
+                    <p className="text-xs font-semibold tracking-[0.18em] uppercase text-amber-600 dark:text-amber-400">OGBA Royal Ambassadors</p>
+                    <h1 className="text-3xl font-extrabold text-slate-900 dark:text-slate-100 mt-1">Programmes</h1>
+                    <p className="text-slate-500 dark:text-slate-400 text-sm mt-1">Register once. Your pass carries your RA number for the gate.</p>
+                </header>
                 {isLoading ? (
                     <Loader2 className="w-6 h-6 animate-spin text-slate-400" />
                 ) : programmes.length === 0 ? (
-                    <p className="text-slate-500">No programmes yet. Check back soon.</p>
+                    <p className="text-slate-500">No programmes yet. When one opens, it will show up here.</p>
                 ) : (
-                    <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
-                        {programmes.map((p) => (
-                            <ProgrammeCard
-                                key={p.id}
-                                p={p}
-                                actions={
-                                    p.myRegistration ? (
-                                        <div className="flex items-center gap-2 text-sm">
-                                            <span className="flex items-center gap-1 text-emerald-600 font-semibold"><CheckCircle className="w-4 h-4" /> Registered</span>
-                                            {isPaidProgramme(p) && <span className={p.myRegistration.paymentStatus === 'PAID' ? 'text-emerald-600' : 'text-amber-600'}>{p.myRegistration.paymentStatus === 'PAID' ? 'Paid' : 'Payment pending'}</span>}
-                                            {p.myRegistration.checkedIn && <span className="text-blue-600">Attended</span>}
-                                            {!p.myRegistration.checkedIn && p.myRegistration.paymentStatus !== 'PAID' && meId && (
-                                                <button onClick={() => cancel.mutate({ id: p.id, userId: meId })} className="text-red-600 hover:underline ml-2">Cancel</button>
-                                            )}
-                                        </div>
-                                    ) : p.status === 'PUBLISHED' ? (
-                                        <button onClick={() => register.mutate(p.id)} disabled={register.isPending} className="px-4 py-2 rounded-xl text-white text-sm font-semibold disabled:opacity-60" style={{ background: 'linear-gradient(135deg, #1e3a8a, #3b82f6)' }}>
-                                            Register{isPaidProgramme(p) ? ` · ${money(p.fee!)}` : ''}
-                                        </button>
-                                    ) : null
-                                }
-                            />
-                        ))}
-                    </div>
+                    <>
+                        {section('Your passes', `${passes.length} upcoming`, passes)}
+                        {section('Open for registration', `${open.length} available`, open)}
+                        {section('Past and closed', '', rest)}
+                    </>
                 )}
             </div>
         </ProtectedRoute>
