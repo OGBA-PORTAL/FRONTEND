@@ -91,7 +91,9 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     const logout = async () => {
         try {
             await api.get('/auth/logout');
-        } catch { /* ignore */ }
+        } catch {
+            /* ignore */
+        }
         localStorage.removeItem('token');
         setToken(null);
         setUser(null);
@@ -104,15 +106,17 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     };
 
     return (
-        <AuthContext.Provider value={{
-            user,
-            token,
-            isLoading,
-            isAuthenticated: !!user,
-            login,
-            logout,
-            hasRole
-        }}>
+        <AuthContext.Provider
+            value={{
+                user,
+                token,
+                isLoading,
+                isAuthenticated: !!user,
+                login,
+                logout,
+                hasRole,
+            }}
+        >
             {children}
         </AuthContext.Provider>
     );

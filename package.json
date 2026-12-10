@@ -8,8 +8,10 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
-    "check": "npm run typecheck && npm run lint && npm run build",
-    "postinstall": "node scripts/copy-mediapipe.mjs"
+    "check": "npm run typecheck && npm run lint && npm run format:check && npm run build",
+    "postinstall": "node scripts/copy-mediapipe.mjs",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   },
   "dependencies": {
     "@fontsource/big-shoulders": "^5.3.1",
@@ -39,6 +41,7 @@
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.1.6",
+    "prettier": "^3.10.2",
     "tailwindcss": "^4",
     "typescript": "^5"
   },

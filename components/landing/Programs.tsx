@@ -20,7 +20,7 @@ const ProgramCard = ({ title, description, image, index }: ProgramCardProps) => 
         <motion.div
             initial={{ opacity: 0, y: 30 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-50px" }}
+            viewport={{ once: true, margin: '-50px' }}
             transition={{ duration: 0.6, delay: index * 0.15 }}
             whileHover={{ y: -8 }}
             className="group flex flex-col bg-white rounded-3xl overflow-hidden shadow-[0_4px_20px_rgb(0,0,0,0.03)] hover:shadow-[0_20px_40px_rgb(0,0,0,0.08)] border border-slate-100 transition-all duration-300 h-full"
@@ -37,10 +37,10 @@ const ProgramCard = ({ title, description, image, index }: ProgramCardProps) => 
 
             <div className="p-8 md:p-10 flex flex-col flex-1 relative bg-white">
                 <div className="absolute top-0 left-8 right-8 h-px bg-gradient-to-r from-transparent via-slate-200 to-transparent transform -translate-y-px" />
-                <h3 className="text-2xl font-bold text-slate-900 mb-4 group-hover:text-blue-700 transition-colors">{title}</h3>
-                <p className="text-slate-600 leading-relaxed font-light">
-                    {description}
-                </p>
+                <h3 className="text-2xl font-bold text-slate-900 mb-4 group-hover:text-blue-700 transition-colors">
+                    {title}
+                </h3>
+                <p className="text-slate-600 leading-relaxed font-light">{description}</p>
             </div>
         </motion.div>
     );
@@ -49,7 +49,6 @@ const ProgramCard = ({ title, description, image, index }: ProgramCardProps) => 
 export const Programs = () => {
     return (
         <section id="programs" className="relative py-32 px-6 md:px-10 bg-slate-50">
-
             {/* Background Layering */}
             <div className="absolute top-0 left-0 w-full h-full bg-gradient-to-b from-slate-50 to-white z-0 pointer-events-none" />
 
@@ -61,10 +60,15 @@ export const Programs = () => {
                     transition={{ duration: 0.7 }}
                     className="text-center mb-20"
                 >
-                    <span className="text-blue-600 font-bold tracking-wider uppercase text-sm mb-3 block">What We Do</span>
-                    <h2 className="text-4xl md:text-5xl lg:text-6xl font-black text-slate-900 tracking-tight">Our Core Programs</h2>
+                    <span className="text-blue-600 font-bold tracking-wider uppercase text-sm mb-3 block">
+                        What We Do
+                    </span>
+                    <h2 className="text-4xl md:text-5xl lg:text-6xl font-black text-slate-900 tracking-tight">
+                        Our Core Programs
+                    </h2>
                     <p className="mt-6 text-xl text-slate-500 max-w-2xl mx-auto font-light leading-relaxed">
-                        Discover the activities that forge character, build strength, and deepen faith within the Royal Ambassadors.
+                        Discover the activities that forge character, build strength, and deepen faith within the Royal
+                        Ambassadors.
                     </p>
                 </motion.div>
 

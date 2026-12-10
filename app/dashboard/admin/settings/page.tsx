@@ -13,12 +13,16 @@ export default function AdminSettingsPage() {
             <div className="max-w-2xl mx-auto space-y-6">
                 <div>
                     <h1 className="text-2xl font-bold text-slate-800 dark:text-slate-200">Settings</h1>
-                    <p className="text-slate-400 dark:text-slate-500 text-sm mt-0.5">Portal configuration and preferences</p>
+                    <p className="text-slate-400 dark:text-slate-500 text-sm mt-0.5">
+                        Portal configuration and preferences
+                    </p>
                 </div>
 
                 {/* Portal Info */}
-                <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-100 dark:border-slate-800 overflow-hidden transition-colors"
-                    style={{ boxShadow: '0 2px 12px rgba(0,0,0,0.06)' }}>
+                <div
+                    className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-100 dark:border-slate-800 overflow-hidden transition-colors"
+                    style={{ boxShadow: '0 2px 12px rgba(0,0,0,0.06)' }}
+                >
                     <div className="flex items-center gap-3 px-5 py-4 border-b border-slate-100 dark:border-slate-800">
                         <div className="w-8 h-8 rounded-lg bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center">
                             <Info className="w-4 h-4 text-blue-600 dark:text-blue-400" />
@@ -33,15 +37,19 @@ export default function AdminSettingsPage() {
                         ].map(({ label, value }) => (
                             <div key={label} className="flex items-center justify-between px-5 py-3.5">
                                 <span className="text-sm text-slate-500 dark:text-slate-400">{label}</span>
-                                <span className="text-sm font-semibold text-slate-700 dark:text-slate-300">{value}</span>
+                                <span className="text-sm font-semibold text-slate-700 dark:text-slate-300">
+                                    {value}
+                                </span>
                             </div>
                         ))}
                     </div>
                 </div>
 
                 {/* Account */}
-                <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-100 dark:border-slate-800 overflow-hidden transition-colors"
-                    style={{ boxShadow: '0 2px 12px rgba(0,0,0,0.06)' }}>
+                <div
+                    className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-100 dark:border-slate-800 overflow-hidden transition-colors"
+                    style={{ boxShadow: '0 2px 12px rgba(0,0,0,0.06)' }}
+                >
                     <div className="flex items-center gap-3 px-5 py-4 border-b border-slate-100 dark:border-slate-800">
                         <div className="w-8 h-8 rounded-lg bg-purple-100 dark:bg-purple-900/30 flex items-center justify-center">
                             <Shield className="w-4 h-4 text-purple-600 dark:text-purple-400" />
@@ -49,19 +57,27 @@ export default function AdminSettingsPage() {
                         <h2 className="font-bold text-slate-800 dark:text-slate-200">Account</h2>
                     </div>
                     <div className="divide-y divide-slate-50 dark:divide-slate-800">
-                        <Link href="/dashboard/admin/profile"
-                            className="flex items-center justify-between px-5 py-4 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors">
+                        <Link
+                            href="/dashboard/admin/profile"
+                            className="flex items-center justify-between px-5 py-4 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
+                        >
                             <div>
                                 <p className="text-sm font-semibold text-slate-700 dark:text-slate-300">Edit Profile</p>
                                 <p className="text-xs text-slate-400 dark:text-slate-500 mt-0.5">Update your name</p>
                             </div>
                             <ChevronRight className="w-4 h-4 text-slate-400" />
                         </Link>
-                        <Link href="/dashboard/admin/profile"
-                            className="flex items-center justify-between px-5 py-4 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors">
+                        <Link
+                            href="/dashboard/admin/profile"
+                            className="flex items-center justify-between px-5 py-4 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
+                        >
                             <div>
-                                <p className="text-sm font-semibold text-slate-700 dark:text-slate-300">Change Password</p>
-                                <p className="text-xs text-slate-400 dark:text-slate-500 mt-0.5">Update your login password</p>
+                                <p className="text-sm font-semibold text-slate-700 dark:text-slate-300">
+                                    Change Password
+                                </p>
+                                <p className="text-xs text-slate-400 dark:text-slate-500 mt-0.5">
+                                    Update your login password
+                                </p>
                             </div>
                             <ChevronRight className="w-4 h-4 text-slate-400" />
                         </Link>

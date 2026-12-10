@@ -91,19 +91,46 @@ export default function CheckInPanel({ programmeId, onChecked }: { programmeId: 
 
     return (
         <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5">
-            <div className="flex items-center gap-2 font-bold text-slate-800 dark:text-slate-100 mb-3"><ScanLine className="w-4 h-4 text-blue-600" /> Check-in</div>
-            <form onSubmit={(e) => { e.preventDefault(); void submit(ra); }} className="flex gap-2">
-                <input value={ra} onChange={(e) => setRa(e.target.value)} placeholder="RA number e.g. RA/OGBA/TBC/2026/0007" className="flex-1 px-3 py-2 text-sm border border-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 rounded-lg font-mono" />
-                <button disabled={busy || !ra.trim()} className="px-4 py-2 rounded-lg bg-blue-600 text-white text-sm disabled:opacity-60 flex items-center gap-2">{busy && <Loader2 className="w-4 h-4 animate-spin" />} Check in</button>
+            <div className="flex items-center gap-2 font-bold text-slate-800 dark:text-slate-100 mb-3">
+                <ScanLine className="w-4 h-4 text-blue-600" /> Check-in
+            </div>
+            <form
+                onSubmit={(e) => {
+                    e.preventDefault();
+                    void submit(ra);
+                }}
+                className="flex gap-2"
+            >
+                <input
+                    value={ra}
+                    onChange={(e) => setRa(e.target.value)}
+                    placeholder="RA number e.g. RA/OGBA/TBC/2026/0007"
+                    className="flex-1 px-3 py-2 text-sm border border-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 rounded-lg font-mono"
+                />
+                <button
+                    disabled={busy || !ra.trim()}
+                    className="px-4 py-2 rounded-lg bg-blue-600 text-white text-sm disabled:opacity-60 flex items-center gap-2"
+                >
+                    {busy && <Loader2 className="w-4 h-4 animate-spin" />} Check in
+                </button>
                 {canScan && (
-                    <button type="button" onClick={() => setScanning((s) => !s)} className="px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 text-sm flex items-center gap-2 dark:text-slate-200">
-                        {scanning ? <CameraOff className="w-4 h-4" /> : <Camera className="w-4 h-4" />} {scanning ? 'Stop' : 'Scan QR'}
+                    <button
+                        type="button"
+                        onClick={() => setScanning((s) => !s)}
+                        className="px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 text-sm flex items-center gap-2 dark:text-slate-200"
+                    >
+                        {scanning ? <CameraOff className="w-4 h-4" /> : <Camera className="w-4 h-4" />}{' '}
+                        {scanning ? 'Stop' : 'Scan QR'}
                     </button>
                 )}
             </form>
-            {scanning && <video ref={videoRef} muted playsInline className="mt-3 w-full max-w-sm rounded-xl bg-black" />}
+            {scanning && (
+                <video ref={videoRef} muted playsInline className="mt-3 w-full max-w-sm rounded-xl bg-black" />
+            )}
             {result && (
-                <div className={`mt-3 p-3 rounded-xl text-sm flex items-center gap-2 ${result.ok ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-900/20 dark:text-emerald-300' : 'bg-red-50 text-red-700 dark:bg-red-900/20 dark:text-red-300'}`}>
+                <div
+                    className={`mt-3 p-3 rounded-xl text-sm flex items-center gap-2 ${result.ok ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-900/20 dark:text-emerald-300' : 'bg-red-50 text-red-700 dark:bg-red-900/20 dark:text-red-300'}`}
+                >
                     {result.ok ? <CheckCircle className="w-4 h-4" /> : <AlertCircle className="w-4 h-4" />}
                     <span>{result.text}</span>
                     {result.warn && <span className="ml-auto font-semibold text-amber-600">{result.warn}</span>}

@@ -7,12 +7,10 @@ import { Music, ShieldCheck } from 'lucide-react';
 export const HymnAndPledge = () => {
     return (
         <section id="hymns" className="relative py-32 px-6 md:px-10 bg-blue-950 overflow-hidden">
-
             {/* Background patterns */}
             <div className="absolute inset-0 opacity-5 bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-white via-transparent to-transparent bg-[length:20px_20px]" />
 
             <div className="max-w-6xl mx-auto flex flex-col items-center relative z-10">
-
                 <motion.div
                     initial={{ opacity: 0, y: 20 }}
                     whileInView={{ opacity: 1, y: 0 }}
@@ -20,12 +18,13 @@ export const HymnAndPledge = () => {
                     transition={{ duration: 0.6 }}
                     className="text-center mb-16"
                 >
-                    <span className="text-yellow-400 font-bold tracking-wider uppercase text-sm mb-3 block">Our Heritage</span>
+                    <span className="text-yellow-400 font-bold tracking-wider uppercase text-sm mb-3 block">
+                        Our Heritage
+                    </span>
                     <h2 className="text-4xl md:text-5xl font-black text-white tracking-tight">Hymn & Pledge</h2>
                 </motion.div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 w-full gap-8 md:gap-12">
-
                     {/* Hymn Card */}
                     <motion.div
                         initial={{ opacity: 0, x: -30 }}
@@ -59,8 +58,7 @@ export const HymnAndPledge = () => {
                             </div>
 
                             <p className="px-4 italic font-serif text-white/90">
-                                &quot;This is the message that I bring, <br />
-                                A message angels fain would sing; <br />
+                                &quot;This is the message that I bring, <br />A message angels fain would sing; <br />
                                 ‘oh, be ye reconciled,’ thus saith my lord and king, <br />
                                 ‘oh, be ye reconciled to God.’&quot;
                             </p>
@@ -96,7 +94,6 @@ export const HymnAndPledge = () => {
                             </p>
                         </div>
                     </motion.div>
-
                 </div>
             </div>
         </section>

@@ -51,7 +51,10 @@ export class IncidentTracker {
         const out: ProctorEventType[] = [];
         if (this.step(this.missing, sample.faces === 0, now, THRESHOLDS.missingMs)) out.push('FACE_MISSING');
         if (this.step(this.multiple, sample.faces > 1, now, THRESHOLDS.multipleMs)) out.push('MULTIPLE_FACES');
-        const turned = sample.faces === 1 && sample.yaw !== null && (sample.yaw < THRESHOLDS.yawMin || sample.yaw > THRESHOLDS.yawMax);
+        const turned =
+            sample.faces === 1 &&
+            sample.yaw !== null &&
+            (sample.yaw < THRESHOLDS.yawMin || sample.yaw > THRESHOLDS.yawMax);
         if (this.step(this.away, turned, now, THRESHOLDS.awayMs)) out.push('LOOKING_AWAY');
         return out;
     }

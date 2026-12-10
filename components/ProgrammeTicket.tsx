@@ -5,7 +5,20 @@ import QRCode from 'qrcode';
 import '@fontsource/big-shoulders/800.css';
 import '@fontsource/jetbrains-mono/400.css';
 import '@fontsource/jetbrains-mono/600.css';
-import { Award, CalendarDays, Flag, HeartHandshake, Landmark, Loader2, MapPin, Medal, Sun, Tent, Users, Wallet } from 'lucide-react';
+import {
+    Award,
+    CalendarDays,
+    Flag,
+    HeartHandshake,
+    Landmark,
+    Loader2,
+    MapPin,
+    Medal,
+    Sun,
+    Tent,
+    Users,
+    Wallet,
+} from 'lucide-react';
 import { Programme, ProgrammeType, isPaidProgramme, kindName, money } from '@/lib/programmes';
 import s from './ProgrammeTicket.module.css';
 
@@ -53,21 +66,28 @@ export default function ProgrammeTicket({ p, raNumber, busy, onRegister, onCance
     useEffect(() => {
         if (!mine) return;
         let live = true;
-        QRCode.toDataURL(raNumber, { margin: 1, width: 224, color: { dark: '#0E1A45', light: '#FFFFFF' } }).then((url) => live && setQr(url));
+        QRCode.toDataURL(raNumber, { margin: 1, width: 224, color: { dark: '#0E1A45', light: '#FFFFFF' } }).then(
+            (url) => live && setQr(url),
+        );
         return () => {
             live = false;
         };
     }, [mine, raNumber]);
 
     // eslint-disable-next-line @next/next/no-img-element -- generated data URL, nothing to optimise
-    const qrImage = qr ? <img className={s.qr} src={qr} alt={`QR code for ${raNumber}`} /> : <div className={s.qrSkeleton} />;
+    const qrImage = qr ? (
+        <img className={s.qr} src={qr} alt={`QR code for ${raNumber}`} />
+    ) : (
+        <div className={s.qrSkeleton} />
+    );
 
     const start = p.startsAt ? new Date(p.startsAt) : null;
     const registered = p.registeredCount ?? 0;
     const filled = p.capacity ? Math.min(SEGMENTS, Math.ceil((registered / p.capacity) * SEGMENTS)) : 0;
     const isFull = !!p.capacity && registered >= p.capacity;
     const closesIn = p.status === 'PUBLISHED' ? deadlineText(p.registrationDeadline) : null;
-    const stateLabel = p.status === 'CANCELLED' ? 'Cancelled' : p.status === 'CLOSED' ? 'Registration closed' : 'Not open yet';
+    const stateLabel =
+        p.status === 'CANCELLED' ? 'Cancelled' : p.status === 'CLOSED' ? 'Registration closed' : 'Not open yet';
 
     return (
         <div className={`${s.wrap}`}>
@@ -83,26 +103,45 @@ export default function ProgrammeTicket({ p, raNumber, busy, onRegister, onCance
                 </div>
 
                 <div className={s.main}>
-                    {mine && <div className={`${s.stamp} ${mine.checkedIn ? s.attended : ''}`}>{mine.checkedIn ? 'Attended' : 'Registered'}</div>}
+                    {mine && (
+                        <div className={`${s.stamp} ${mine.checkedIn ? s.attended : ''}`}>
+                            {mine.checkedIn ? 'Attended' : 'Registered'}
+                        </div>
+                    )}
                     <div className={s.eyebrow}>{p.isJoint ? 'Joint programme' : 'OGBA Royal Ambassadors'}</div>
                     <h3 className={s.title}>{p.title}</h3>
                     <div className={s.facts}>
                         {p.venue && (
-                            <div className={s.fact}><MapPin aria-hidden /> {p.venue}</div>
+                            <div className={s.fact}>
+                                <MapPin aria-hidden /> {p.venue}
+                            </div>
                         )}
-                        <div className={s.fact}><Wallet aria-hidden /> {paid ? `${money(p.fee!)} per person` : 'Free to attend'}</div>
+                        <div className={s.fact}>
+                            <Wallet aria-hidden /> {paid ? `${money(p.fee!)} per person` : 'Free to attend'}
+                        </div>
                         {p.isJoint && (
-                            <div className={`${s.fact} ${s.joint}`}><HeartHandshake aria-hidden /> With Lydia Ambassadors{p.guestCount ? ` · ${p.guestCount} guests` : ''}</div>
+                            <div className={`${s.fact} ${s.joint}`}>
+                                <HeartHandshake aria-hidden /> With Lydia Ambassadors
+                                {p.guestCount ? ` · ${p.guestCount} guests` : ''}
+                            </div>
                         )}
                     </div>
                     <div className={s.places}>
                         {p.capacity ? (
-                            <div className={`${s.meter} ${isFull ? s.full : ''}`} role="img" aria-label={`${registered} of ${p.capacity} places taken`}>
-                                {Array.from({ length: SEGMENTS }, (_, i) => <i key={i} className={i < filled ? s.on : ''} />)}
+                            <div
+                                className={`${s.meter} ${isFull ? s.full : ''}`}
+                                role="img"
+                                aria-label={`${registered} of ${p.capacity} places taken`}
+                            >
+                                {Array.from({ length: SEGMENTS }, (_, i) => (
+                                    <i key={i} className={i < filled ? s.on : ''} />
+                                ))}
                             </div>
                         ) : null}
                         <div className={s.placesText}>
-                            <span><b>{registered}</b> registered{p.capacity ? ` of ${p.capacity}` : ''}</span>
+                            <span>
+                                <b>{registered}</b> registered{p.capacity ? ` of ${p.capacity}` : ''}
+                            </span>
                             {isFull && !mine && <span>Full</span>}
                         </div>
                     </div>
@@ -110,9 +149,16 @@ export default function ProgrammeTicket({ p, raNumber, busy, onRegister, onCance
 
                 <aside className={s.stub}>
                     <div className={s.date}>
-                        <span className={s.month}>{start ? start.toLocaleString('en-GB', { month: 'short' }) : 'Date'}</span>
+                        <span className={s.month}>
+                            {start ? start.toLocaleString('en-GB', { month: 'short' }) : 'Date'}
+                        </span>
                         <span className={`${s.day} ${start ? '' : s.dayTba}`}>{start ? start.getDate() : 'TBA'}</span>
-                        {start && <span className={s.time}>{start.toLocaleString('en-GB', { weekday: 'short' })} · {start.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}</span>}
+                        {start && (
+                            <span className={s.time}>
+                                {start.toLocaleString('en-GB', { weekday: 'short' })} ·{' '}
+                                {start.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}
+                            </span>
+                        )}
                     </div>
 
                     <div className={s.action}>
@@ -126,28 +172,47 @@ export default function ProgrammeTicket({ p, raNumber, busy, onRegister, onCance
                                         <div className={s.hint}>Show this at the gate</div>
                                     </div>
                                 </div>
-                                {paid && (mine.paymentStatus === 'PAID'
-                                    ? <div className={s.paid}>{isTeam ? 'Team fee paid' : 'Paid in full'}</div>
-                                    : <div className={s.owe}>{isTeam ? `Your church admin pays the team fee of ${money(p.fee!)}.` : `Pay ${money(p.fee!)} to your church admin to confirm your place.`}</div>)}
+                                {paid &&
+                                    (mine.paymentStatus === 'PAID' ? (
+                                        <div className={s.paid}>{isTeam ? 'Team fee paid' : 'Paid in full'}</div>
+                                    ) : (
+                                        <div className={s.owe}>
+                                            {isTeam
+                                                ? `Your church admin pays the team fee of ${money(p.fee!)}.`
+                                                : `Pay ${money(p.fee!)} to your church admin to confirm your place.`}
+                                        </div>
+                                    ))}
                                 {onEditDetails && !isTeam && (p.formFields?.length ?? 0) > 0 && !mine.checkedIn && (
-                                    <button className={s.link} onClick={onEditDetails}>Edit my details</button>
+                                    <button className={s.link} onClick={onEditDetails}>
+                                        Edit my details
+                                    </button>
                                 )}
                                 {!isTeam && !mine.checkedIn && mine.paymentStatus !== 'PAID' && (
-                                    <button className={s.link} onClick={onCancel} disabled={busy}>Cancel my registration</button>
+                                    <button className={s.link} onClick={onCancel} disabled={busy}>
+                                        Cancel my registration
+                                    </button>
                                 )}
                             </>
                         ) : isTeam && p.status === 'PUBLISHED' ? (
-                            <div className={s.closed}>Your church admin enters your church&apos;s team for this event.</div>
+                            <div className={s.closed}>
+                                Your church admin enters your church&apos;s team for this event.
+                            </div>
                         ) : p.status === 'PUBLISHED' && !isFull ? (
                             <>
                                 <button className={s.cta} onClick={onRegister} disabled={busy}>
                                     <span>{busy ? 'Registering…' : 'Register'}</span>
-                                    {busy ? <Loader2 className="animate-spin" size={16} aria-hidden /> : <span className={s.price}>{paid ? money(p.fee!) : 'Free'}</span>}
+                                    {busy ? (
+                                        <Loader2 className="animate-spin" size={16} aria-hidden />
+                                    ) : (
+                                        <span className={s.price}>{paid ? money(p.fee!) : 'Free'}</span>
+                                    )}
                                 </button>
                                 {closesIn && <div className={s.deadline}>{closesIn}</div>}
                             </>
                         ) : (
-                            <div className={s.closed}>{isFull && p.status === 'PUBLISHED' ? 'All places taken' : stateLabel}</div>
+                            <div className={s.closed}>
+                                {isFull && p.status === 'PUBLISHED' ? 'All places taken' : stateLabel}
+                            </div>
                         )}
                     </div>
                 </aside>

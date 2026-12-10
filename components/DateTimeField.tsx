@@ -32,7 +32,17 @@ function display(p: Parts) {
 const chip =
     'px-2.5 py-1.5 rounded-lg text-sm bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-100 border border-transparent focus:outline-none focus:border-amber-400';
 
-export default function DateTimeField({ label, value, onChange, placeholder = 'Choose date and time' }: { label: string; value: string; onChange: (v: string) => void; placeholder?: string }) {
+export default function DateTimeField({
+    label,
+    value,
+    onChange,
+    placeholder = 'Choose date and time',
+}: {
+    label: string;
+    value: string;
+    onChange: (v: string) => void;
+    placeholder?: string;
+}) {
     const id = useId();
     const btn = useRef<HTMLButtonElement>(null);
     const pop = useRef<HTMLDivElement>(null);
@@ -62,7 +72,8 @@ export default function DateTimeField({ label, value, onChange, placeholder = 'C
     useEffect(() => {
         if (!open) return;
         const close = (e: Event) => {
-            if (e.target instanceof Node && (pop.current?.contains(e.target) || btn.current?.contains(e.target))) return;
+            if (e.target instanceof Node && (pop.current?.contains(e.target) || btn.current?.contains(e.target)))
+                return;
             setOpen(false);
         };
         const key = (e: KeyboardEvent) => {
@@ -90,10 +101,11 @@ export default function DateTimeField({ label, value, onChange, placeholder = 'C
     const first = new Date(view.y, view.m - 1, 1);
     const lead = (first.getDay() + 6) % 7; // Monday first
     const days = new Date(view.y, view.m, 0).getDate();
-    const shift = (delta: number) => setView(({ y, m }) => {
-        const d = new Date(y, m - 1 + delta, 1);
-        return { y: d.getFullYear(), m: d.getMonth() + 1 };
-    });
+    const shift = (delta: number) =>
+        setView(({ y, m }) => {
+            const d = new Date(y, m - 1 + delta, 1);
+            return { y: d.getFullYear(), m: d.getMonth() + 1 };
+        });
 
     const h12 = parts ? ((parts.h + 11) % 12) + 1 : 9;
     const pm = parts ? parts.h >= 12 : false;
@@ -112,7 +124,9 @@ export default function DateTimeField({ label, value, onChange, placeholder = 'C
                 className="w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm text-left bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-400/70 focus:border-amber-400 transition"
             >
                 <CalendarDays className="w-4 h-4 text-slate-400 flex-none" aria-hidden />
-                <span className={`flex-1 truncate ${parts ? 'text-slate-900 dark:text-slate-100' : 'text-slate-400'}`}>{parts ? display(parts) : placeholder}</span>
+                <span className={`flex-1 truncate ${parts ? 'text-slate-900 dark:text-slate-100' : 'text-slate-400'}`}>
+                    {parts ? display(parts) : placeholder}
+                </span>
             </button>
 
             {open &&
@@ -125,17 +139,48 @@ export default function DateTimeField({ label, value, onChange, placeholder = 'C
                         className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-2xl p-4 text-slate-900 dark:text-slate-100"
                     >
                         <div className="flex items-center justify-between mb-3">
-                            <button type="button" onClick={() => shift(-1)} aria-label="Previous month" className="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"><ChevronLeft className="w-4 h-4" /></button>
-                            <div className="text-sm font-bold">{new Date(view.y, view.m - 1, 1).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })}</div>
-                            <button type="button" onClick={() => shift(1)} aria-label="Next month" className="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"><ChevronRight className="w-4 h-4" /></button>
+                            <button
+                                type="button"
+                                onClick={() => shift(-1)}
+                                aria-label="Previous month"
+                                className="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"
+                            >
+                                <ChevronLeft className="w-4 h-4" />
+                            </button>
+                            <div className="text-sm font-bold">
+                                {new Date(view.y, view.m - 1, 1).toLocaleDateString('en-GB', {
+                                    month: 'long',
+                                    year: 'numeric',
+                                })}
+                            </div>
+                            <button
+                                type="button"
+                                onClick={() => shift(1)}
+                                aria-label="Next month"
+                                className="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"
+                            >
+                                <ChevronRight className="w-4 h-4" />
+                            </button>
                         </div>
                         <div className="grid grid-cols-7 gap-y-1 text-center">
-                            {WEEKDAYS.map((w) => <div key={w} className="text-[0.65rem] font-semibold tracking-wider text-slate-400 uppercase pb-1">{w}</div>)}
-                            {Array.from({ length: lead }, (_, i) => <span key={`b${i}`} />)}
+                            {WEEKDAYS.map((w) => (
+                                <div
+                                    key={w}
+                                    className="text-[0.65rem] font-semibold tracking-wider text-slate-400 uppercase pb-1"
+                                >
+                                    {w}
+                                </div>
+                            ))}
+                            {Array.from({ length: lead }, (_, i) => (
+                                <span key={`b${i}`} />
+                            ))}
                             {Array.from({ length: days }, (_, i) => {
                                 const day = i + 1;
                                 const selected = parts?.y === view.y && parts.m === view.m && parts.d === day;
-                                const isToday = today.getFullYear() === view.y && today.getMonth() + 1 === view.m && today.getDate() === day;
+                                const isToday =
+                                    today.getFullYear() === view.y &&
+                                    today.getMonth() + 1 === view.m &&
+                                    today.getDate() === day;
                                 return (
                                     <button
                                         key={day}
@@ -157,26 +202,76 @@ export default function DateTimeField({ label, value, onChange, placeholder = 'C
                         </div>
 
                         <div className="mt-4 pt-3 border-t border-slate-200 dark:border-slate-800 flex items-center gap-2">
-                            <span className="text-[0.65rem] font-semibold tracking-[0.14em] uppercase text-slate-500 mr-auto">Time</span>
-                            <select aria-label="Hour" className={chip} value={h12} disabled={!parts} onChange={(e) => set({ h: to24(+e.target.value, pm) })}>
-                                {Array.from({ length: 12 }, (_, i) => i + 1).map((h) => <option key={h} value={h}>{h}</option>)}
+                            <span className="text-[0.65rem] font-semibold tracking-[0.14em] uppercase text-slate-500 mr-auto">
+                                Time
+                            </span>
+                            <select
+                                aria-label="Hour"
+                                className={chip}
+                                value={h12}
+                                disabled={!parts}
+                                onChange={(e) => set({ h: to24(+e.target.value, pm) })}
+                            >
+                                {Array.from({ length: 12 }, (_, i) => i + 1).map((h) => (
+                                    <option key={h} value={h}>
+                                        {h}
+                                    </option>
+                                ))}
                             </select>
                             <span aria-hidden>:</span>
-                            <select aria-label="Minute" className={chip} value={parts ? Math.round(parts.mi / 5) * 5 % 60 : 0} disabled={!parts} onChange={(e) => set({ mi: +e.target.value })}>
-                                {MINUTES.map((m) => <option key={m} value={m}>{pad(m)}</option>)}
+                            <select
+                                aria-label="Minute"
+                                className={chip}
+                                value={parts ? (Math.round(parts.mi / 5) * 5) % 60 : 0}
+                                disabled={!parts}
+                                onChange={(e) => set({ mi: +e.target.value })}
+                            >
+                                {MINUTES.map((m) => (
+                                    <option key={m} value={m}>
+                                        {pad(m)}
+                                    </option>
+                                ))}
                             </select>
-                            <div role="radiogroup" aria-label="AM or PM" className="flex rounded-lg overflow-hidden border border-slate-200 dark:border-slate-700">
+                            <div
+                                role="radiogroup"
+                                aria-label="AM or PM"
+                                className="flex rounded-lg overflow-hidden border border-slate-200 dark:border-slate-700"
+                            >
                                 {(['AM', 'PM'] as const).map((x) => (
-                                    <button key={x} type="button" role="radio" aria-checked={(x === 'PM') === pm} disabled={!parts} onClick={() => set({ h: to24(h12, x === 'PM') })}
-                                        className={`px-2.5 py-1.5 text-xs font-bold disabled:opacity-40 ${(x === 'PM') === pm ? 'bg-[#0e1a45] text-white dark:bg-amber-400 dark:text-[#0e1a45]' : 'text-slate-500'}`}>{x}</button>
+                                    <button
+                                        key={x}
+                                        type="button"
+                                        role="radio"
+                                        aria-checked={(x === 'PM') === pm}
+                                        disabled={!parts}
+                                        onClick={() => set({ h: to24(h12, x === 'PM') })}
+                                        className={`px-2.5 py-1.5 text-xs font-bold disabled:opacity-40 ${(x === 'PM') === pm ? 'bg-[#0e1a45] text-white dark:bg-amber-400 dark:text-[#0e1a45]' : 'text-slate-500'}`}
+                                    >
+                                        {x}
+                                    </button>
                                 ))}
                             </div>
                         </div>
                         {!parts && <p className="text-xs text-slate-400 mt-2">Pick a day first, then set the time.</p>}
 
                         <div className="mt-4 flex items-center justify-between">
-                            <button type="button" onClick={() => { onChange(''); setOpen(false); }} className="text-xs text-slate-500 hover:text-red-600 flex items-center gap-1"><X className="w-3 h-3" /> Clear</button>
-                            <button type="button" onClick={() => setOpen(false)} className="px-4 py-1.5 rounded-lg text-sm font-semibold bg-[#0e1a45] text-white dark:bg-amber-400 dark:text-[#0e1a45]">Done</button>
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    onChange('');
+                                    setOpen(false);
+                                }}
+                                className="text-xs text-slate-500 hover:text-red-600 flex items-center gap-1"
+                            >
+                                <X className="w-3 h-3" /> Clear
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => setOpen(false)}
+                                className="px-4 py-1.5 rounded-lg text-sm font-semibold bg-[#0e1a45] text-white dark:bg-amber-400 dark:text-[#0e1a45]"
+                            >
+                                Done
+                            </button>
                         </div>
                     </div>,
                     document.body,

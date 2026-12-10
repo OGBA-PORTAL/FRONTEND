@@ -23,10 +23,11 @@ export const Navbar = () => {
 
     return (
         <header
-            className={`fixed top-0 w-full z-50 transition-all duration-300 ${scrolled
+            className={`fixed top-0 w-full z-50 transition-all duration-300 ${
+                scrolled
                     ? 'bg-blue-950/80 backdrop-blur-xl border-b border-white/10 py-3 shadow-lg'
                     : 'bg-transparent py-5'
-                }`}
+            }`}
         >
             <div className="max-w-7xl mx-auto px-6 md:px-10 flex items-center justify-between">
                 {/* Brand */}
@@ -57,7 +58,9 @@ export const Navbar = () => {
                         href="/login"
                         className="group relative overflow-hidden rounded-full px-7 py-2.5 bg-yellow-500 text-blue-950 text-sm font-bold shadow-[0_0_20px_rgba(234,179,8,0.4)] hover:shadow-[0_0_25px_rgba(234,179,8,0.6)] transition-all transform hover:-translate-y-0.5"
                     >
-                        <span className="relative z-10 flex items-center gap-2">Portal <span className="transition-transform group-hover:translate-x-1">→</span></span>
+                        <span className="relative z-10 flex items-center gap-2">
+                            Portal <span className="transition-transform group-hover:translate-x-1">→</span>
+                        </span>
                         <div className="absolute inset-0 h-full w-full bg-gradient-to-r from-yellow-400 to-yellow-300 transform scale-x-0 origin-left transition-transform duration-300 ease-out group-hover:scale-x-100"></div>
                     </Link>
                 </nav>

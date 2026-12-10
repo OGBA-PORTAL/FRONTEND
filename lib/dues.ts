@@ -25,4 +25,5 @@ export interface DuesPayment {
 
 export const formatDate = (d: string | null) =>
     d ? new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
-export const isOverdue = (y: Pick<DuesYear, 'dueDate'>, paid: boolean) => !paid && !!y.dueDate && new Date(y.dueDate) < new Date(new Date().toDateString());
+export const isOverdue = (y: Pick<DuesYear, 'dueDate'>, paid: boolean) =>
+    !paid && !!y.dueDate && new Date(y.dueDate) < new Date(new Date().toDateString());

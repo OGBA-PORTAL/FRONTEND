@@ -3,8 +3,7 @@
 import ProtectedRoute from '@/components/ProtectedRoute';
 import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import {
-    Users, Plus, Loader2, Search, Award, CheckCircle, ChevronRight, AlertCircle } from 'lucide-react';
+import { Users, Plus, Loader2, Search, Award, CheckCircle, ChevronRight, AlertCircle } from 'lucide-react';
 import Pager from '@/components/Pager';
 import { PAGE_SIZE, useDebounced, useMemberPage, useMemberStats } from '@/lib/members';
 import { User } from '@/lib/types';
@@ -50,11 +49,15 @@ export default function ChurchMembersPage() {
     const UserRow = ({ user }: { user: User }) => (
         <div
             onClick={() => setSelectedUser(user)}
-            className="flex items-center justify-between p-4 bg-white dark:bg-slate-900 border-b border-slate-100 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/50 cursor-pointer transition-colors group">
+            className="flex items-center justify-between p-4 bg-white dark:bg-slate-900 border-b border-slate-100 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/50 cursor-pointer transition-colors group"
+        >
             <div className="flex items-center gap-4">
-                <div className="w-10 h-10 rounded-xl flex items-center justify-center text-white text-sm font-bold flex-shrink-0 shadow-sm"
-                    style={{ background: 'linear-gradient(135deg, #1e3a8a, #3b82f6)' }}>
-                    {user.firstName[0]}{user.lastName[0]}
+                <div
+                    className="w-10 h-10 rounded-xl flex items-center justify-center text-white text-sm font-bold flex-shrink-0 shadow-sm"
+                    style={{ background: 'linear-gradient(135deg, #1e3a8a, #3b82f6)' }}
+                >
+                    {user.firstName[0]}
+                    {user.lastName[0]}
                 </div>
                 <div>
                     <h4 className="text-sm font-bold text-slate-800 dark:text-slate-100 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
@@ -74,11 +77,19 @@ export default function ChurchMembersPage() {
                 </div>
             </div>
             <div className="flex items-center gap-4">
-                <span className={`hidden md:inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold ${roleColors[user.role]}`}>
+                <span
+                    className={`hidden md:inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold ${roleColors[user.role]}`}
+                >
                     {user.role === 'CHURCH_ADMIN' ? 'Church Admin' : 'RA Member'}
                 </span>
-                <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold ${statusColors[user.status]}`}>
-                    {user.status === 'ACTIVE' ? <CheckCircle className="w-3 h-3" /> : <AlertCircle className="w-3 h-3" />}
+                <span
+                    className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold ${statusColors[user.status]}`}
+                >
+                    {user.status === 'ACTIVE' ? (
+                        <CheckCircle className="w-3 h-3" />
+                    ) : (
+                        <AlertCircle className="w-3 h-3" />
+                    )}
                     <span className="hidden sm:inline">{user.status}</span>
                 </span>
                 <ChevronRight className="w-5 h-5 text-slate-300 dark:text-slate-600 group-hover:text-blue-500 dark:group-hover:text-blue-400 transition-colors" />
@@ -92,13 +103,19 @@ export default function ChurchMembersPage() {
                 {/* Header */}
                 <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
                     <div>
-                        <h1 className="text-3xl font-extrabold text-slate-900 dark:text-slate-100 tracking-tight">Church Members</h1>
-                        <p className="text-slate-500 dark:text-slate-400 text-sm mt-1">Manage all {everyone} registered members in your church.</p>
+                        <h1 className="text-3xl font-extrabold text-slate-900 dark:text-slate-100 tracking-tight">
+                            Church Members
+                        </h1>
+                        <p className="text-slate-500 dark:text-slate-400 text-sm mt-1">
+                            Manage all {everyone} registered members in your church.
+                        </p>
                     </div>
                     <div className="flex items-center gap-3 relative">
-                        <button onClick={() => setShowRegister(true)}
+                        <button
+                            onClick={() => setShowRegister(true)}
                             className="flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-white text-sm font-bold transition-all hover:opacity-90 active:scale-95 shadow-lg shadow-blue-500/25 sm:w-auto w-full"
-                            style={{ background: 'linear-gradient(135deg, #1e3a8a, #3b82f6)' }}>
+                            style={{ background: 'linear-gradient(135deg, #1e3a8a, #3b82f6)' }}
+                        >
                             <Plus className="w-4 h-4" />
                             Register Member
                         </button>
@@ -109,14 +126,30 @@ export default function ChurchMembersPage() {
 
                 {/* Main Content Area */}
                 <div className="bg-white dark:bg-slate-900 rounded-3xl shadow-sm border border-slate-200 dark:border-slate-800 overflow-hidden flex flex-col min-h-[600px]">
-
                     {/* Search & filter */}
                     <div className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/30">
                         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-4">
-                            <div role="group" aria-label="Filter by role" className="flex bg-slate-100 dark:bg-slate-800 p-1.5 rounded-xl self-start w-full md:w-auto overflow-x-auto">
-                                {([['', 'All'], ['RA', 'RA members'], ['CHURCH_ADMIN', 'Church admins']] as const).map(([value, label]) => (
-                                    <button key={value} onClick={() => { setRoleFilter(value); setPage(1); }} aria-pressed={roleFilter === value}
-                                        className={`px-4 py-2 rounded-lg text-sm font-bold transition-all whitespace-nowrap ${roleFilter === value ? 'bg-white dark:bg-slate-700 text-slate-800 dark:text-slate-100 shadow-sm' : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'}`}>
+                            <div
+                                role="group"
+                                aria-label="Filter by role"
+                                className="flex bg-slate-100 dark:bg-slate-800 p-1.5 rounded-xl self-start w-full md:w-auto overflow-x-auto"
+                            >
+                                {(
+                                    [
+                                        ['', 'All'],
+                                        ['RA', 'RA members'],
+                                        ['CHURCH_ADMIN', 'Church admins'],
+                                    ] as const
+                                ).map(([value, label]) => (
+                                    <button
+                                        key={value}
+                                        onClick={() => {
+                                            setRoleFilter(value);
+                                            setPage(1);
+                                        }}
+                                        aria-pressed={roleFilter === value}
+                                        className={`px-4 py-2 rounded-lg text-sm font-bold transition-all whitespace-nowrap ${roleFilter === value ? 'bg-white dark:bg-slate-700 text-slate-800 dark:text-slate-100 shadow-sm' : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'}`}
+                                    >
                                         {label}
                                     </button>
                                 ))}
@@ -124,8 +157,13 @@ export default function ChurchMembersPage() {
                             <div className="relative w-full md:w-72 flex-shrink-0">
                                 <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
                                 <input
-                                    value={search} onChange={e => { setSearch(e.target.value); setPage(1); }}
-                                    placeholder="Search by name, RA#..." aria-label="Search members"
+                                    value={search}
+                                    onChange={(e) => {
+                                        setSearch(e.target.value);
+                                        setPage(1);
+                                    }}
+                                    placeholder="Search by name, RA#..."
+                                    aria-label="Search members"
                                     className="w-full pl-10 pr-4 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-500/30 dark:text-slate-200 transition-all shadow-sm"
                                 />
                             </div>
@@ -141,12 +179,22 @@ export default function ChurchMembersPage() {
                         ) : members.length === 0 ? (
                             <div className="h-full flex flex-col items-center justify-center p-12 text-center">
                                 <Users className="w-16 h-16 text-slate-200 dark:text-slate-800 mb-4" />
-                                <h3 className="text-lg font-bold text-slate-700 dark:text-slate-300">{debounced || roleFilter ? 'No members match' : 'No Members Found'}</h3>
-                                <p className="text-slate-500 dark:text-slate-400 mt-1 max-w-sm">{debounced || roleFilter ? 'Try a different search or filter.' : 'There are no members registered in your church yet. Start by registering the first user.'}</p>
+                                <h3 className="text-lg font-bold text-slate-700 dark:text-slate-300">
+                                    {debounced || roleFilter ? 'No members match' : 'No Members Found'}
+                                </h3>
+                                <p className="text-slate-500 dark:text-slate-400 mt-1 max-w-sm">
+                                    {debounced || roleFilter
+                                        ? 'Try a different search or filter.'
+                                        : 'There are no members registered in your church yet. Start by registering the first user.'}
+                                </p>
                             </div>
                         ) : (
-                            <div className={`divide-y divide-slate-100 dark:divide-slate-800 ${list.isPlaceholderData ? 'opacity-60' : ''}`}>
-                                {members.map(user => <UserRow key={user.id} user={user} />)}
+                            <div
+                                className={`divide-y divide-slate-100 dark:divide-slate-800 ${list.isPlaceholderData ? 'opacity-60' : ''}`}
+                            >
+                                {members.map((user) => (
+                                    <UserRow key={user.id} user={user} />
+                                ))}
                             </div>
                         )}
                     </div>
@@ -155,7 +203,13 @@ export default function ChurchMembersPage() {
             </div>
 
             {selectedUser && (
-                <MemberDetailsModal user={selectedUser} onClose={() => { setSelectedUser(null); refreshMembers(); }} />
+                <MemberDetailsModal
+                    user={selectedUser}
+                    onClose={() => {
+                        setSelectedUser(null);
+                        refreshMembers();
+                    }}
+                />
             )}
 
             {showRegister && (

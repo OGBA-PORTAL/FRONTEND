@@ -21,14 +21,16 @@ api.interceptors.request.use(
         }
         return config;
     },
-    (error) => Promise.reject(error)
+    (error) => Promise.reject(error),
 );
 
 // Response interceptor - handle 401 globally
 api.interceptors.response.use(
     (response) => response,
     (error) => {
-        const mustChange = error.response?.status === 403 && String(error.response?.data?.message ?? '').startsWith('PASSWORD_CHANGE_REQUIRED');
+        const mustChange =
+            error.response?.status === 403 &&
+            String(error.response?.data?.message ?? '').startsWith('PASSWORD_CHANGE_REQUIRED');
         if (mustChange && typeof window !== 'undefined' && window.location.pathname !== '/change-password') {
             window.location.href = '/change-password';
         }
@@ -41,7 +43,7 @@ api.interceptors.response.use(
             }
         }
         return Promise.reject(error);
-    }
+    },
 );
 
 export default api;

@@ -13,7 +13,8 @@ export default function DashboardIndexPage() {
     useEffect(() => {
         if (isLoading) return;
         if (!user) router.replace('/login');
-        else if (user.role === 'SYSTEM_ADMIN' || user.role === 'ASSOCIATION_OFFICER') router.replace('/dashboard/admin');
+        else if (user.role === 'SYSTEM_ADMIN' || user.role === 'ASSOCIATION_OFFICER')
+            router.replace('/dashboard/admin');
         else if (user.role === 'CHURCH_ADMIN') router.replace('/dashboard/church-admin');
         else router.replace('/dashboard/student');
     }, [user, isLoading, router]);

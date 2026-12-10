@@ -9,16 +9,16 @@ import { Contact } from '@/components/landing/Contact';
 import { Footer } from '@/components/landing/Footer';
 
 export default function Page() {
-  return (
-    <main className="scroll-smooth bg-slate-50 antialiased selection:bg-yellow-400 selection:text-blue-950">
-      <Navbar />
-      <Hero />
-      <About />
-      <Programs />
-      <Officers />
-      <HymnAndPledge />
-      <Contact />
-      <Footer />
-    </main>
-  );
+    return (
+        <main className="scroll-smooth bg-slate-50 antialiased selection:bg-yellow-400 selection:text-blue-950">
+            <Navbar />
+            <Hero />
+            <About />
+            <Programs />
+            <Officers />
+            <HymnAndPledge />
+            <Contact />
+            <Footer />
+        </main>
+    );
 }

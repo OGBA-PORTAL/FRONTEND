@@ -52,5 +52,8 @@ export async function printSlips(churchName: string, credentials: Credential[]):
 /** CSV of the credentials so the executive keeps a record. */
 export function credentialsCsv(credentials: Credential[]): string {
     const q = (v: string) => `"${v.replace(/"/g, '""')}"`;
-    return ['First name,Last name,RA number,Password', ...credentials.map((c) => [c.firstName, c.lastName, c.raNumber, c.tempPassword].map(q).join(','))].join('\n');
+    return [
+        'First name,Last name,RA number,Password',
+        ...credentials.map((c) => [c.firstName, c.lastName, c.raNumber, c.tempPassword].map(q).join(',')),
+    ].join('\n');
 }

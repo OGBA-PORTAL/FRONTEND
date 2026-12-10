@@ -75,17 +75,28 @@ export const STATUS_LABELS: Record<ProgrammeStatus, string> = {
 };
 
 /** What the card calls this kind of event: the custom name for "Other", else the standard label. */
-export const kindName = (p: Pick<Programme, 'type' | 'kindLabel'>) => (p.type === 'OTHER' && p.kindLabel?.trim() ? p.kindLabel.trim() : TYPE_LABELS[p.type]);
+export const kindName = (p: Pick<Programme, 'type' | 'kindLabel'>) =>
+    p.type === 'OTHER' && p.kindLabel?.trim() ? p.kindLabel.trim() : TYPE_LABELS[p.type];
 
 export const isPaidProgramme = (p: Pick<Programme, 'fee'>) => (p.fee ?? 0) > 0;
 
-export const money = (n: number) => new Intl.NumberFormat('en-NG', { style: 'currency', currency: 'NGN', maximumFractionDigits: 0 }).format(n);
+export const money = (n: number) =>
+    new Intl.NumberFormat('en-NG', { style: 'currency', currency: 'NGN', maximumFractionDigits: 0 }).format(n);
 
 export const formatWhen = (iso: string | null) =>
-    iso ? new Date(iso).toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : 'Date to be announced';
+    iso
+        ? new Date(iso).toLocaleString('en-GB', {
+              day: 'numeric',
+              month: 'short',
+              year: 'numeric',
+              hour: '2-digit',
+              minute: '2-digit',
+          })
+        : 'Date to be announced';
 
 /** <input type="datetime-local"> value from an ISO string, and back. */
-export const toLocalInput = (iso: string | null) => (iso ? new Date(new Date(iso).getTime() - new Date(iso).getTimezoneOffset() * 60000).toISOString().slice(0, 16) : '');
+export const toLocalInput = (iso: string | null) =>
+    iso ? new Date(new Date(iso).getTime() - new Date(iso).getTimezoneOffset() * 60000).toISOString().slice(0, 16) : '';
 export const fromLocalInput = (v: string) => (v ? new Date(v).toISOString() : null);
 
 export { apiMessage } from '@/lib/errors';
@@ -103,7 +114,12 @@ export const FIELD_TYPE_LABELS: Record<FieldType, string> = {
 
 export const newFieldId = () => `q_${Math.random().toString(36).slice(2, 8)}`;
 
-const q = (label: string, type: FieldType, required: boolean, extra: Partial<FormField> = {}): Omit<FormField, 'id'> => ({ label, type, required, ...extra });
+const q = (
+    label: string,
+    type: FieldType,
+    required: boolean,
+    extra: Partial<FormField> = {},
+): Omit<FormField, 'id'> => ({ label, type, required, ...extra });
 const EMERGENCY = [q('Emergency contact name', 'TEXT', true), q('Emergency contact phone', 'TEXT', true)];
 const HEALTH = q('Allergies or health needs', 'LONG_TEXT', false, { help: 'Anything the organisers should know' });
 const SHIRT = q('Shirt size', 'CHOICE', true, { options: ['S', 'M', 'L', 'XL', 'XXL'] });
@@ -113,7 +129,11 @@ const ATTENDING = q('Attending as', 'CHOICE', true, { options: ['Delegate', 'Obs
 /** Starting points per kind of event. The admin edits freely: these only save typing. */
 export const SUGGESTED_QUESTIONS: Record<ProgrammeType, Omit<FormField, 'id'>[]> = {
     RA_WEEK: [],
-    PARADE_COMPETITION: [q('Parade theme or style', 'TEXT', false), q('Team leader phone', 'TEXT', true), q('Uniform ready', 'YES_NO', true)],
+    PARADE_COMPETITION: [
+        q('Parade theme or style', 'TEXT', false),
+        q('Team leader phone', 'TEXT', true),
+        q('Uniform ready', 'YES_NO', true),
+    ],
     ASVC: [q('Age', 'NUMBER', true), ...EMERGENCY, HEALTH],
     CONFERENCE_IN_SESSION: [ATTENDING, BED],
     CONFERENCE_CAMP: [SHIRT, BED, ...EMERGENCY, HEALTH],

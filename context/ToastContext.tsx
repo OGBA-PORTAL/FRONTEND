@@ -22,7 +22,10 @@ interface ToastContextType {
 
 const ToastContext = createContext<ToastContextType | null>(null);
 
-const toastConfig: Record<ToastType, { icon: React.ElementType; bg: string; border: string; iconColor: string; titleColor: string }> = {
+const toastConfig: Record<
+    ToastType,
+    { icon: React.ElementType; bg: string; border: string; iconColor: string; titleColor: string }
+> = {
     success: {
         icon: CheckCircle,
         bg: 'bg-white dark:bg-slate-900',
@@ -103,14 +106,17 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
 
     const dismiss = useCallback((id: string) => {
         clearTimeout(timers.current[id]);
-        setToasts(prev => prev.filter(t => t.id !== id));
+        setToasts((prev) => prev.filter((t) => t.id !== id));
     }, []);
 
-    const showToast = useCallback((type: ToastType, title: string, message?: string) => {
-        const id = `toast-${Date.now()}-${Math.random()}`;
-        setToasts(prev => [...prev, { id, type, title, message }]);
-        timers.current[id] = setTimeout(() => dismiss(id), 4500);
-    }, [dismiss]);
+    const showToast = useCallback(
+        (type: ToastType, title: string, message?: string) => {
+            const id = `toast-${Date.now()}-${Math.random()}`;
+            setToasts((prev) => [...prev, { id, type, title, message }]);
+            timers.current[id] = setTimeout(() => dismiss(id), 4500);
+        },
+        [dismiss],
+    );
 
     const success = useCallback((title: string, msg?: string) => showToast('success', title, msg), [showToast]);
     const error = useCallback((title: string, msg?: string) => showToast('error', title, msg), [showToast]);
@@ -122,7 +128,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
             {children}
             {/* Toast container — fixed top-right */}
             <div className="fixed top-5 right-5 z-[9999] flex flex-col gap-2 pointer-events-none">
-                {toasts.map(toast => (
+                {toasts.map((toast) => (
                     <div key={toast.id} className="pointer-events-auto">
                         <ToastItem toast={toast} onDismiss={dismiss} />
                     </div>

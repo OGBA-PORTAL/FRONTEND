@@ -36,7 +36,6 @@ export const Hero = () => {
 
             <div className="relative z-10 w-full px-6 md:px-10 max-w-7xl mx-auto">
                 <div className="flex flex-col gap-8 max-w-3xl text-left">
-
                     <motion.div
                         initial={{ opacity: 0, y: 30 }}
                         animate={{ opacity: 1, y: 0 }}
@@ -49,7 +48,8 @@ export const Hero = () => {
                             Raising Leaders, <br className="hidden md:block" />
                             <span className="text-transparent bg-clip-text bg-gradient-to-r from-yellow-400 via-yellow-200 to-yellow-500">
                                 Shaping Futures
-                            </span> <br />
+                            </span>{' '}
+                            <br />
                             in Christ.
                         </h1>
                     </motion.div>
@@ -60,7 +60,9 @@ export const Hero = () => {
                         transition={{ duration: 0.8, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
                         className="text-md md:text-2xl lg:text-lg font-light leading-relaxed text-blue-100 max-w-2xl"
                     >
-                       Promoting personal commitment demonstrated in stewardship of life, churchmanship and denominational interest, and understanding as well as an appreciation of Baptist beliefs and practices.
+                        Promoting personal commitment demonstrated in stewardship of life, churchmanship and
+                        denominational interest, and understanding as well as an appreciation of Baptist beliefs and
+                        practices.
                     </motion.p>
 
                     <motion.div
@@ -69,14 +71,19 @@ export const Hero = () => {
                         transition={{ duration: 0.8, delay: 0.4, ease: [0.16, 1, 0.3, 1] }}
                         className="flex flex-col sm:flex-row flex-wrap gap-4 mt-4"
                     >
-                        <a href="#programs" className="flex items-center justify-center rounded-xl h-14 px-8 bg-yellow-500 text-blue-950 hover:bg-yellow-400 transition-all font-bold text-lg shadow-[0_0_30px_rgba(234,179,8,0.3)] hover:shadow-[0_0_40px_rgba(234,179,8,0.5)] transform hover:-translate-y-1">
+                        <a
+                            href="#programs"
+                            className="flex items-center justify-center rounded-xl h-14 px-8 bg-yellow-500 text-blue-950 hover:bg-yellow-400 transition-all font-bold text-lg shadow-[0_0_30px_rgba(234,179,8,0.3)] hover:shadow-[0_0_40px_rgba(234,179,8,0.5)] transform hover:-translate-y-1"
+                        >
                             Explore Programs
                         </a>
-                        <Link href="/login" className="flex items-center justify-center rounded-xl h-14 px-8 bg-white/10 text-white border border-white/20 hover:bg-white/20 backdrop-blur-md transition-all font-bold text-lg transform hover:-translate-y-1">
+                        <Link
+                            href="/login"
+                            className="flex items-center justify-center rounded-xl h-14 px-8 bg-white/10 text-white border border-white/20 hover:bg-white/20 backdrop-blur-md transition-all font-bold text-lg transform hover:-translate-y-1"
+                        >
                             Access Portal
                         </Link>
                     </motion.div>
-
                 </div>
             </div>
         </section>

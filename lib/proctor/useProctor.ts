@@ -45,11 +45,20 @@ export function useProctor({ attemptId, active, stream, camera, videoRef, getAns
     });
 
     const send = useCallback(
-        async (type: ProctorEventType | 'CAMERA_OK' | 'CAMERA_DENIED' | 'CAMERA_UNAVAILABLE', withSnapshot = false, detail?: string) => {
+        async (
+            type: ProctorEventType | 'CAMERA_OK' | 'CAMERA_DENIED' | 'CAMERA_UNAVAILABLE',
+            withSnapshot = false,
+            detail?: string,
+        ) => {
             if (!attemptId || submitted.current) return;
             try {
                 const snapshot = withSnapshot && videoRef.current ? captureSnapshot(videoRef.current) : undefined;
-                const res = await api.post(`/exams/attempts/${attemptId}/proctor`, { type, detail, snapshot, answers: latest.current.getAnswers() });
+                const res = await api.post(`/exams/attempts/${attemptId}/proctor`, {
+                    type,
+                    detail,
+                    snapshot,
+                    answers: latest.current.getAnswers(),
+                });
                 const d = res.data.data;
                 setMax(d.max);
                 if (d.counted) {
@@ -115,6 +124,7 @@ export function useProctor({ attemptId, active, stream, camera, videoRef, getAns
         };
     }, [active, stream, send, videoRef]);
 
-    const detecting: 'loading' | 'on' | 'off' = !active || !stream || detectorReady === false ? 'off' : detectorReady ? 'on' : 'loading';
+    const detecting: 'loading' | 'on' | 'off' =
+        !active || !stream || detectorReady === false ? 'off' : detectorReady ? 'on' : 'loading';
     return { violations, max, warning, detecting, dismissWarning: () => setWarning(null) };
 }

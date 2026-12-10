@@ -9,8 +9,12 @@ export default function AdminProgrammePage({ params }: { params: Promise<{ id: s
     const { id } = use(params);
     return (
         <ProtectedRoute allowedRoles={['SYSTEM_ADMIN', 'ASSOCIATION_OFFICER']}>
-            <Link href="/dashboard/admin/programmes" className="text-sm text-blue-600 hover:underline">← All programmes</Link>
-            <div className="mt-4"><ProgrammeManager id={id} scope="association" /></div>
+            <Link href="/dashboard/admin/programmes" className="text-sm text-blue-600 hover:underline">
+                ← All programmes
+            </Link>
+            <div className="mt-4">
+                <ProgrammeManager id={id} scope="association" />
+            </div>
         </ProtectedRoute>
     );
 }
