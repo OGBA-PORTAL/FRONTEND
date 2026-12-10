@@ -3,23 +3,7 @@ import { User, Rank } from '@/lib/types';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import api from '@/lib/api';
 import { useToast } from '@/context/ToastContext';
-import {
-    X,
-    Shield,
-    Building2,
-    BookOpen,
-    CheckCircle,
-    AlertCircle,
-    Trash2,
-    UserCog,
-    Calendar,
-    Loader2,
-    Edit3,
-    Save,
-    Key,
-    Eye,
-    EyeOff,
-} from 'lucide-react';
+import { X, CheckCircle, AlertCircle, Trash2, UserCog, Loader2, Edit3, Save, Key, Eye, EyeOff } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -39,16 +23,16 @@ const editProfileSchema = z.object({
 type EditProfileForm = z.infer<typeof editProfileSchema>;
 
 const roleColors: Record<string, string> = {
-    RA: 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400',
-    CHURCH_ADMIN: 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400',
-    ASSOCIATION_OFFICER: 'bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-400',
-    SYSTEM_ADMIN: 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400',
+    RA: 'bg-parade/8 text-parade dark:bg-white/10 dark:text-white/80',
+    CHURCH_ADMIN: 'bg-braid/20 text-[#7a5d12] dark:text-braid-bright',
+    ASSOCIATION_OFFICER: 'bg-parade text-white dark:bg-braid dark:text-ink',
+    SYSTEM_ADMIN: 'bg-ink text-braid-bright',
 };
 
 const statusColors: Record<string, string> = {
-    ACTIVE: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400',
-    PENDING_ACTIVATION: 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400',
-    SUSPENDED: 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400',
+    ACTIVE: 'bg-emerald-400/20 text-emerald-300',
+    PENDING_ACTIVATION: 'bg-amber-400/20 text-amber-300',
+    SUSPENDED: 'bg-red-400/20 text-red-300',
 };
 
 export default function MemberDetailsModal({ user, onClose }: MemberDetailsModalProps) {
@@ -255,62 +239,66 @@ export default function MemberDetailsModal({ user, onClose }: MemberDetailsModal
 
     return (
         <>
-            <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-slate-900/60 backdrop-blur-sm animate-in fade-in duration-200">
-                <div className="w-full max-w-lg bg-white dark:bg-slate-900 rounded-3xl shadow-2xl overflow-hidden flex flex-col border border-slate-200 dark:border-slate-800 animate-in zoom-in-95 duration-200 max-h-[90vh]">
-                    {/* Header (Banner & Avatar) */}
-                    <div className="relative h-32 bg-gradient-to-r from-blue-600 to-indigo-600 flex-shrink-0">
-                        <button
-                            onClick={onClose}
-                            className="absolute top-4 right-4 w-8 h-8 flex items-center justify-center rounded-full bg-black/20 text-white hover:bg-black/40 transition-colors backdrop-blur-md"
-                        >
-                            <X className="w-4 h-4" />
-                        </button>
-                        {canEditProfile && !isEditingProfile && (
-                            <button
-                                onClick={() => setIsEditingProfile(true)}
-                                className="absolute top-4 right-14 h-8 px-3 flex items-center gap-1.5 rounded-full bg-white/20 text-white text-xs font-semibold hover:bg-white/30 transition-colors backdrop-blur-md"
-                            >
-                                <Edit3 className="w-3.5 h-3.5" /> Edit Profile
-                            </button>
-                        )}
-                        <div className="absolute -bottom-12 left-6">
-                            <div className="w-24 h-24 rounded-2xl bg-white dark:bg-slate-800 p-1.5 shadow-xl">
-                                <div
-                                    className="w-full h-full rounded-xl flex items-center justify-center text-white text-3xl font-bold"
-                                    style={{ background: 'linear-gradient(135deg, #0b1b4a, #1f3a8a)' }}
+            <div className="dash-theme font-body fixed inset-0 z-50 flex justify-end bg-ink/70 backdrop-blur-sm animate-in fade-in duration-200">
+                <div className="absolute inset-0" onClick={onClose} aria-hidden />
+                <aside className="relative flex h-full w-full max-w-md flex-col overflow-hidden bg-chalk text-parade shadow-2xl animate-in slide-in-from-right duration-300 dark:bg-[#07102b] dark:text-slate-200">
+                    {/* Header: the member's service card */}
+                    <div className="relative shrink-0 overflow-hidden bg-parade px-7 pb-7 pt-6 text-white">
+                        <div className="flex items-center justify-between">
+                            <p className="font-label text-[10px] uppercase tracking-[0.26em] text-white/50">
+                                Member record
+                            </p>
+                            <div className="flex items-center gap-2">
+                                {canEditProfile && !isEditingProfile && (
+                                    <button
+                                        onClick={() => setIsEditingProfile(true)}
+                                        className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-white/25 px-3 text-xs font-bold hover:bg-white/10"
+                                    >
+                                        <Edit3 className="h-3.5 w-3.5" /> Edit
+                                    </button>
+                                )}
+                                <button
+                                    onClick={onClose}
+                                    className="flex h-9 w-9 items-center justify-center rounded-lg hover:bg-white/10"
+                                    aria-label="Close"
                                 >
-                                    {user.firstName[0]}
-                                    {user.lastName[0]}
-                                </div>
+                                    <X className="h-4 w-4" />
+                                </button>
                             </div>
+                        </div>
+
+                        <div className="mt-6 flex items-end justify-between gap-4">
+                            <div className="min-w-0">
+                                <h2 className="font-display text-4xl font-black uppercase leading-[0.92]">
+                                    {user.firstName} <span className="text-braid-bright">{user.lastName}</span>
+                                </h2>
+                                <p className="mt-2 font-label text-xs tracking-wider text-white/60">{user.raNumber}</p>
+                            </div>
+                            <span className="shrink-0 font-display text-[88px] font-black leading-[0.75] text-braid-bright tabular-nums">
+                                {user.ranks ? String(user.ranks.level).padStart(2, '0') : '--'}
+                            </span>
+                        </div>
+                        <div className="mt-5 flex items-center gap-2">
+                            <span
+                                className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-label text-[10px] uppercase tracking-wider ${statusColors[user.status] ?? 'bg-white/10'}`}
+                            >
+                                {user.status === 'ACTIVE' ? (
+                                    <CheckCircle className="h-3 w-3" />
+                                ) : (
+                                    <AlertCircle className="h-3 w-3" />
+                                )}
+                                {user.status.replace('_', ' ')}
+                            </span>
+                            <span className="font-label text-[10px] uppercase tracking-wider text-white/50">
+                                {user.ranks?.name ?? 'No rank yet'}
+                            </span>
                         </div>
                     </div>
 
                     {/* Body Content */}
-                    <div className="pt-16 pb-8 px-6 sm:px-8 overflow-y-auto custom-scrollbar flex-1">
+                    <div className="flex-1 overflow-y-auto px-7 pb-8 pt-6">
                         {!isEditingProfile ? (
-                            <>
-                                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
-                                    <div>
-                                        <h2 className="text-2xl font-bold text-slate-900 dark:text-slate-100">
-                                            {user.firstName} {user.lastName}
-                                        </h2>
-                                        <p className="text-sm font-mono text-slate-500 dark:text-slate-400 mt-1">
-                                            {user.raNumber}
-                                        </p>
-                                    </div>
-                                    <span
-                                        className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold ${statusColors[user.status] ?? 'bg-slate-100 text-slate-600'}`}
-                                    >
-                                        {user.status === 'ACTIVE' ? (
-                                            <CheckCircle className="w-3.5 h-3.5" />
-                                        ) : (
-                                            <AlertCircle className="w-3.5 h-3.5" />
-                                        )}
-                                        {user.status}
-                                    </span>
-                                </div>
-                            </>
+                            <></>
                         ) : (
                             <form
                                 id="editProfileForm"
@@ -417,73 +405,48 @@ export default function MemberDetailsModal({ user, onClose }: MemberDetailsModal
                         )}
 
                         <div className="space-y-6">
-                            {/* Info Grid */}
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                <div className="bg-slate-50 dark:bg-slate-800/50 p-4 rounded-2xl border border-slate-100 dark:border-slate-800">
-                                    <div className="flex items-center gap-2 mb-1">
-                                        <Shield className="w-4 h-4 text-slate-400" />
-                                        <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
-                                            Role
-                                        </span>
-                                    </div>
-                                    <span
-                                        className={`inline-flex items-center px-2 py-0.5 rounded-lg text-xs font-bold ${roleColors[user.role]}`}
-                                    >
-                                        {user.role === 'SYSTEM_ADMIN'
-                                            ? 'System Admin'
-                                            : user.role === 'ASSOCIATION_OFFICER'
-                                              ? 'Assoc. Officer'
-                                              : user.role === 'CHURCH_ADMIN'
-                                                ? 'Church Admin'
-                                                : 'RA Member'}
-                                    </span>
-                                </div>
-
-                                <div className="bg-slate-50 dark:bg-slate-800/50 p-4 rounded-2xl border border-slate-100 dark:border-slate-800">
-                                    <div className="flex items-center gap-2 mb-1">
-                                        <Building2 className="w-4 h-4 text-slate-400" />
-                                        <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
-                                            Church
-                                        </span>
-                                    </div>
-                                    <p className="text-sm font-medium text-slate-800 dark:text-slate-300">
-                                        {user.churches
+                            {/* Details */}
+                            <dl className="divide-y divide-parade/10 dark:divide-white/10">
+                                {[
+                                    [
+                                        'Role',
+                                        <span
+                                            key="r"
+                                            className={`inline-flex rounded-full px-3 py-1 font-label text-[10px] uppercase tracking-wider ${roleColors[user.role]}`}
+                                        >
+                                            {user.role === 'SYSTEM_ADMIN'
+                                                ? 'System admin'
+                                                : user.role === 'ASSOCIATION_OFFICER'
+                                                  ? 'Association officer'
+                                                  : user.role === 'CHURCH_ADMIN'
+                                                    ? 'Church admin'
+                                                    : 'RA member'}
+                                        </span>,
+                                    ],
+                                    [
+                                        'Church',
+                                        user.churches
                                             ? `${user.churches.name} (${user.churches.code})`
-                                            : 'System Level'}
-                                    </p>
-                                </div>
-
-                                <div className="bg-slate-50 dark:bg-slate-800/50 p-4 rounded-2xl border border-slate-100 dark:border-slate-800">
-                                    <div className="flex items-center gap-2 mb-1">
-                                        <BookOpen className="w-4 h-4 text-slate-400" />
-                                        <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
-                                            Rank
-                                        </span>
+                                            : 'System level',
+                                    ],
+                                    ['Rank', user.ranks ? user.ranks.name : 'None yet'],
+                                    ['Joined', dateJoined],
+                                ].map(([k, v]) => (
+                                    <div key={k as string} className="flex items-baseline justify-between gap-6 py-3.5">
+                                        <dt className="font-label text-[10px] uppercase tracking-[0.2em] text-parade/50 dark:text-white/45">
+                                            {k as string}
+                                        </dt>
+                                        <dd className="text-right text-sm font-semibold">{v}</dd>
                                     </div>
-                                    <p className="text-sm font-medium text-slate-800 dark:text-slate-300">
-                                        {user.ranks ? user.ranks.name : 'N/A (Candidate)'}
-                                    </p>
-                                </div>
-
-                                <div className="bg-slate-50 dark:bg-slate-800/50 p-4 rounded-2xl border border-slate-100 dark:border-slate-800">
-                                    <div className="flex items-center gap-2 mb-1">
-                                        <Calendar className="w-4 h-4 text-slate-400" />
-                                        <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
-                                            Joined
-                                        </span>
-                                    </div>
-                                    <p className="text-sm font-medium text-slate-800 dark:text-slate-300">
-                                        {dateJoined}
-                                    </p>
-                                </div>
-                            </div>
+                                ))}
+                            </dl>
 
                             {/* Actions Section */}
                             {currentUser?.id !== user.id &&
                                 (canManageStatus || canDeleteUser(user.role) || roleOptions.length > 0) && (
-                                    <div className="pt-6 border-t border-slate-100 dark:border-slate-800">
-                                        <h3 className="text-sm font-bold text-slate-900 dark:text-slate-200 uppercase tracking-wider mb-4">
-                                            Quick Actions
+                                    <div className="border-t-2 border-parade pt-5 dark:border-white/70">
+                                        <h3 className="mb-4 font-display text-2xl font-extrabold uppercase leading-none">
+                                            Actions
                                         </h3>
 
                                         <div className="flex flex-wrap gap-2">
@@ -492,7 +455,7 @@ export default function MemberDetailsModal({ user, onClose }: MemberDetailsModal
                                                 <div className="relative z-10">
                                                     <button
                                                         onClick={() => setIsChangingRole(!isChangingRole)}
-                                                        className="flex items-center gap-2 px-4 py-2 bg-indigo-50 dark:bg-indigo-900/20 text-indigo-600 dark:text-indigo-400 rounded-xl text-sm font-semibold hover:bg-indigo-100 dark:hover:bg-indigo-900/40 transition-colors"
+                                                        className="flex items-center gap-2 rounded-lg border border-parade/20 px-4 py-2.5 text-sm font-bold transition-colors hover:border-braid hover:bg-braid/10 dark:border-white/20"
                                                     >
                                                         <UserCog className="w-4 h-4" /> Change Role
                                                     </button>
@@ -524,14 +487,14 @@ export default function MemberDetailsModal({ user, onClose }: MemberDetailsModal
                                                 (user.status === 'ACTIVE' ? (
                                                     <button
                                                         onClick={() => setConfirmAction('SUSPEND')}
-                                                        className="flex items-center gap-2 px-4 py-2 bg-amber-50 dark:bg-amber-900/20 text-amber-600 dark:text-amber-400 rounded-xl text-sm font-semibold hover:bg-amber-100 dark:hover:bg-amber-900/40 transition-colors"
+                                                        className="flex items-center gap-2 rounded-lg border border-parade/20 px-4 py-2.5 text-sm font-bold transition-colors hover:border-braid hover:bg-braid/10 dark:border-white/20"
                                                     >
                                                         <AlertCircle className="w-4 h-4" /> Suspend
                                                     </button>
                                                 ) : (
                                                     <button
                                                         onClick={() => setConfirmAction('ACTIVATE')}
-                                                        className="flex items-center gap-2 px-4 py-2 bg-emerald-50 dark:bg-emerald-900/20 text-emerald-600 dark:text-emerald-400 rounded-xl text-sm font-semibold hover:bg-emerald-100 dark:hover:bg-emerald-900/40 transition-colors"
+                                                        className="flex items-center gap-2 rounded-lg border border-parade/20 px-4 py-2.5 text-sm font-bold transition-colors hover:border-braid hover:bg-braid/10 dark:border-white/20"
                                                     >
                                                         <CheckCircle className="w-4 h-4" /> Activate
                                                     </button>
@@ -541,7 +504,7 @@ export default function MemberDetailsModal({ user, onClose }: MemberDetailsModal
                                             {canDeleteUser(user.role) && (
                                                 <button
                                                     onClick={() => setConfirmAction('DELETE')}
-                                                    className="flex items-center gap-2 px-4 py-2 bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400 rounded-xl text-sm font-semibold hover:bg-red-100 dark:hover:bg-red-900/40 transition-colors ml-auto sm:ml-0"
+                                                    className="flex items-center gap-2 rounded-lg border border-red-500/40 px-4 py-2.5 text-sm font-bold text-red-600 transition-colors hover:bg-red-500/10 dark:text-red-400"
                                                 >
                                                     <Trash2 className="w-4 h-4" /> Delete
                                                 </button>
@@ -556,7 +519,7 @@ export default function MemberDetailsModal({ user, onClose }: MemberDetailsModal
                                                         setNewPassword('');
                                                         setShowPassword(false);
                                                     }}
-                                                    className="flex items-center gap-2 px-4 py-2 bg-violet-50 dark:bg-violet-900/20 text-violet-600 dark:text-violet-400 rounded-xl text-sm font-semibold hover:bg-violet-100 dark:hover:bg-violet-900/40 transition-colors"
+                                                    className="flex items-center gap-2 rounded-lg border border-parade/20 px-4 py-2.5 text-sm font-bold transition-colors hover:border-braid hover:bg-braid/10 dark:border-white/20"
                                                 >
                                                     <Key className="w-4 h-4" /> Reset Password
                                                 </button>
@@ -614,7 +577,7 @@ export default function MemberDetailsModal({ user, onClose }: MemberDetailsModal
                                 )}
                         </div>
                     </div>
-                </div>
+                </aside>
             </div>
 
             {/* Force Password Reset Overlay Modal */}
