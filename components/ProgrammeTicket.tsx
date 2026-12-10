@@ -2,13 +2,12 @@
 
 import { useEffect, useState } from 'react';
 import QRCode from 'qrcode';
-import { Big_Shoulders, JetBrains_Mono } from 'next/font/google';
+import '@fontsource/big-shoulders/800.css';
+import '@fontsource/jetbrains-mono/400.css';
+import '@fontsource/jetbrains-mono/600.css';
 import { CalendarDays, Coins, Flag, HeartHandshake, Loader2, MapPin, Mountain, Tent, Users, Utensils, Wallet } from 'lucide-react';
 import { Programme, ProgrammeType, TYPE_LABELS, isPaidProgramme, money } from '@/lib/programmes';
 import s from './ProgrammeTicket.module.css';
-
-const display = Big_Shoulders({ subsets: ['latin'], weight: ['800'], variable: '--font-display' });
-const mono = JetBrains_Mono({ subsets: ['latin'], weight: ['400', '600'], variable: '--font-mono' });
 
 const GLYPHS: Record<ProgrammeType, typeof Flag> = {
     ANNUAL_DUES: Coins,
@@ -67,7 +66,7 @@ export default function ProgrammeTicket({ p, raNumber, busy, onRegister, onCance
     const stateLabel = p.status === 'CANCELLED' ? 'Cancelled' : p.status === 'CLOSED' ? 'Registration closed' : 'Not open yet';
 
     return (
-        <div className={`${s.wrap} ${display.variable} ${mono.variable}`}>
+        <div className={`${s.wrap}`}>
             <article className={s.ticket} aria-label={p.title}>
                 <div className={s.poster}>
                     {p.imageUrl ? (
