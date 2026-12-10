@@ -185,10 +185,13 @@ export default function MemberDetailsModal({ user, onClose }: MemberDetailsModal
         },
     });
 
+    // Children may have a simple password; accounts that administer others need a stronger one
+    const minPassword = user.role === 'RA' ? 6 : 10;
+
     const handlePasswordReset = (e: React.FormEvent) => {
         e.preventDefault();
-        if (newPassword.length < 6)
-            return toast.error('Weak Password', 'The new password must be at least 6 characters.');
+        if (newPassword.length < minPassword)
+            return toast.error('Weak Password', `The new password must be at least ${minPassword} characters.`);
         resetPasswordMutation.mutate(newPassword);
     };
 
@@ -658,7 +661,7 @@ export default function MemberDetailsModal({ user, onClose }: MemberDetailsModal
                                             type={showPassword ? 'text' : 'password'}
                                             value={newPassword}
                                             onChange={(e) => setNewPassword(e.target.value)}
-                                            placeholder="Enter at least 6 characters"
+                                            placeholder={`Enter at least ${minPassword} characters`}
                                             autoFocus
                                             className="w-full pr-11 pl-4 py-3 rounded-xl border-2 border-slate-200 dark:border-slate-700 dark:bg-slate-800 text-sm focus:outline-none focus:border-violet-500 focus:ring-4 focus:ring-violet-500/10 dark:text-slate-200 transition-all"
                                         />
@@ -731,7 +734,7 @@ export default function MemberDetailsModal({ user, onClose }: MemberDetailsModal
                                     </button>
                                     <button
                                         type="submit"
-                                        disabled={resetPasswordMutation.isPending || newPassword.length < 6}
+                                        disabled={resetPasswordMutation.isPending || newPassword.length < minPassword}
                                         className="flex-1 flex justify-center items-center gap-2 py-3 rounded-xl text-white text-sm font-bold transition-all hover:opacity-90 active:scale-95 disabled:opacity-40 shadow-lg shadow-violet-500/25"
                                         style={{ background: 'linear-gradient(135deg, #4f46e5, #7c3aed)' }}
                                     >

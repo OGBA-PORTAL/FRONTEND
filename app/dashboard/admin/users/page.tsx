@@ -45,6 +45,13 @@ const createUserSchema = z
         rankId: z.string().optional(),
     })
     .superRefine((data, ctx) => {
+        if (data.role !== 'RA' && data.password.length < 10) {
+            ctx.addIssue({
+                code: z.ZodIssueCode.custom,
+                message: 'Executive accounts need at least 10 characters',
+                path: ['password'],
+            });
+        }
         if (data.role === 'CHURCH_ADMIN' && !data.churchId) {
             ctx.addIssue({
                 code: z.ZodIssueCode.custom,

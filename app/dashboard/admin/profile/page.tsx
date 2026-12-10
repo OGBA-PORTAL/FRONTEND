@@ -21,7 +21,7 @@ const profileSchema = z.object({
 const passwordSchema = z
     .object({
         currentPassword: z.string().min(1, 'Required'),
-        newPassword: z.string().min(6, 'Min 6 characters'),
+        newPassword: z.string().min(10, 'Min 10 characters'),
         confirmPassword: z.string().min(1, 'Required'),
     })
     .refine((d) => d.newPassword === d.confirmPassword, {
