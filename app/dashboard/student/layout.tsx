@@ -7,6 +7,7 @@ import {
     LayoutDashboard, BookOpen, Award, User,
     LogOut, ChevronRight, Menu, X, Bell, ChevronDown,
     PanelLeftClose, PanelLeftOpen, UserCircle, Home
+    , CalendarDays
 } from 'lucide-react';
 import { useState } from 'react';
 import Image from 'next/image';
@@ -17,6 +18,7 @@ import { NotificationsMenu } from '@/components/NotificationsMenu';
 const navItems = [
     { href: '/dashboard/student', label: 'My Dashboard', icon: LayoutDashboard, exact: true },
     { href: '/dashboard/student/exams', label: 'My Exams', icon: BookOpen },
+    { href: '/dashboard/student/programmes', label: 'Programmes', icon: CalendarDays },
     { href: '/dashboard/student/results', label: 'My Results', icon: Award },
     { href: '/dashboard/student/profile', label: 'My Profile', icon: User },
 ];
