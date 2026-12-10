@@ -88,7 +88,14 @@ export default function AdminExamFeesPage() {
                     }
                 />
 
-                <PriceBoard canEdit={user?.role === 'SYSTEM_ADMIN'} />
+                <div className="space-y-3">
+                    <PriceBoard canEdit={user?.role === 'SYSTEM_ADMIN'} />
+                    <p className="text-sm text-parade/55 dark:text-white/45">
+                        {user?.role === 'SYSTEM_ADMIN'
+                            ? 'Click an amount to change it, then press Save. New prices apply to fees not yet paid; paid fees keep the amount they were paid at.'
+                            : 'Only the system admin can change these prices.'}
+                    </p>
+                </div>
 
                 <section>
                     <label
