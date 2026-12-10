@@ -9,6 +9,7 @@ import {
 import { useToast } from '@/context/ToastContext';
 import { User } from '@/lib/types';
 import MemberDetailsModal from '@/components/MemberDetailsModal';
+import InviteAndApprovals from '@/components/InviteAndApprovals';
 import RegisterMembersModal from '@/components/RegisterMembersModal';
 import BulkConfirmModal from '@/components/BulkConfirmModal';
 import { useAuth } from '@/context/AuthContext';
@@ -162,6 +163,8 @@ export default function ChurchMembersPage() {
                         </button>
                     </div>
                 </div>
+
+                <InviteAndApprovals pending={members.filter((m) => m.status === 'PENDING_ACTIVATION')} />
 
                 {/* Main Content Area */}
                 <div className="bg-white dark:bg-slate-900 rounded-3xl shadow-sm border border-slate-200 dark:border-slate-800 overflow-hidden flex flex-col min-h-[600px]">

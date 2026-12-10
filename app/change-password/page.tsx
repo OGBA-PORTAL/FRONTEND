@@ -1,14 +1,12 @@
 'use client';
 
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
 import { Loader2, KeyRound } from 'lucide-react';
 import api from '@/lib/api';
 import { useAuth } from '@/context/AuthContext';
 
 /** First sign-in with a temporary password: the member must choose their own before using the portal. */
 export default function ChangePasswordPage() {
-    const router = useRouter();
     const { logout } = useAuth();
     const [current, setCurrent] = useState('');
     const [next, setNext] = useState('');
