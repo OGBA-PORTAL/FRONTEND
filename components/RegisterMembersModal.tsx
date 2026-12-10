@@ -366,7 +366,7 @@ export default function RegisterMembersModal({
                                                     }
                                                     onChange={(e) => update(i, { rank: e.target.value })}
                                                 >
-                                                    <option value="">No rank yet</option>
+                                                    <option value="">Current rank: none yet</option>
                                                     {r.rank && !ranks.some((k) => k.name === r.rank) && (
                                                         <option value="__other">{r.rank} (not recognised)</option>
                                                     )}
@@ -421,7 +421,7 @@ export default function RegisterMembersModal({
                                                     </p>
                                                 ) : (
                                                     <p className="text-xs text-amber-600 mt-1">
-                                                        Ready · no rank chosen, starts as a new member (first exam)
+                                                        Ready · no current rank, starts as a new member (first exam)
                                                         {res.examFee ? ` · exam fee ${money(res.examFee)}` : ''}
                                                     </p>
                                                 ))}
