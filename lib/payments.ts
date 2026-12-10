@@ -7,7 +7,7 @@ export type PayKind = 'dues' | 'registrations' | 'teams';
 
 export interface PaymentStatus {
     status: 'PENDING' | 'PAID' | 'EXPIRED' | 'REVIEW';
-    purpose: 'DUES' | 'REGISTRATION' | 'TEAM';
+    purpose: 'DUES' | 'REGISTRATION' | 'TEAM' | 'EXAM_FEES';
     amount: number;
     currency: string;
 }

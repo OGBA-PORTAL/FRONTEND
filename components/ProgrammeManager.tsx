@@ -11,6 +11,7 @@ import CheckInPanel from '@/components/CheckInPanel';
 import RegistrationFields from '@/components/RegistrationFields';
 import PromotionsPanel from '@/components/PromotionsPanel';
 import TeamsPanel from '@/components/TeamsPanel';
+import { usePayOnline } from '@/lib/payments';
 import {
     Programme,
     RegistrationRow,
@@ -83,6 +84,7 @@ export default function ProgrammeManager({ id, scope }: { id: string; scope: 'as
         enabled: adding,
     });
 
+    const payOnline = usePayOnline();
     const pay = useMutation({
         mutationFn: ({ userId, value }: { userId: string; value: number }) =>
             api.patch(`/programmes/${id}/registrations/${userId}/payment`, { amount: value }),
@@ -266,7 +268,19 @@ export default function ProgrammeManager({ id, scope }: { id: string; scope: 'as
                                                 <div className="text-xs text-slate-400">
                                                     {money(Number(r.amountPaid))} of {money(Number(programme.fee))}
                                                 </div>
+                                                {r.paymentStatus !== 'PAID' && scope !== 'association' && (
+                                                    <button
+                                                        onClick={() =>
+                                                            payOnline.mutate({ kind: 'registrations', id: r.id })
+                                                        }
+                                                        disabled={payOnline.isPending}
+                                                        className="text-xs text-blue-600 font-semibold flex items-center gap-1 mt-1"
+                                                    >
+                                                        <Wallet className="w-3 h-3" /> Pay online
+                                                    </button>
+                                                )}
                                                 {r.paymentStatus !== 'PAID' &&
+                                                    scope === 'association' &&
                                                     (payFor === r.userId ? (
                                                         <form
                                                             className="flex gap-1 mt-1"

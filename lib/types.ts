@@ -50,6 +50,8 @@ export interface Exam {
     attemptCount?: number;
     /** Computed by the server for the signed-in member (published-exams endpoint only). */
     eligibility?: { eligible: boolean; nextLevel: number; reason?: string };
+    /** Whether unpaid annual dues or an unpaid exam fee stop this member starting it. */
+    access?: { ok: boolean; reason?: string; needs?: 'DUES' | 'EXAM_FEE'; amount?: number };
 }
 
 export interface Question {

@@ -163,6 +163,7 @@ export default function TeamsPanel({ programme, scope }: { programme: Programme;
                                             {money(Number(t.amountPaid))} of {money(Number(programme.fee))}
                                         </span>
                                         {t.paymentStatus !== 'PAID' &&
+                                            scope === 'association' &&
                                             (payFor === t.id ? (
                                                 <form
                                                     className="flex gap-1 mt-1"

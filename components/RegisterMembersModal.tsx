@@ -18,6 +18,8 @@ import {
 import api from '@/lib/api';
 import { Rank } from '@/lib/types';
 import { Credential, credentialsCsv, printSlips } from '@/lib/slips';
+import { usePayExamFees } from '@/lib/examFees';
+import { money } from '@/lib/programmes';
 import { useToast } from '@/context/ToastContext';
 
 interface Row {
@@ -25,6 +27,8 @@ interface Row {
     lastName: string;
     rank: string;
     password: string;
+    /** Pay this member's exam fee right after registering. Unticked members can be paid for later. */
+    payFee: boolean;
 }
 interface RowResult {
     row: number;
@@ -34,6 +38,9 @@ interface RowResult {
     status: 'valid' | 'created' | 'duplicate' | 'invalid';
     error?: string;
     raNumber?: string;
+    userId?: string;
+    /** What their next exam costs, from the server. */
+    examFee?: number | null;
     tempPassword?: string;
     chosenPassword?: boolean;
 }
@@ -43,7 +50,8 @@ interface Outcome {
 }
 
 const MAX_ROWS = 300;
-const emptyRow = (): Row => ({ firstName: '', lastName: '', rank: '', password: '' });
+const emptyRow = (): Row => ({ firstName: '', lastName: '', rank: '', password: '', payFee: false });
+const yes = (v: string) => /^(y|yes|true|1|pay|paid)$/i.test(v.trim());
 const inputCls =
     'w-full px-3 py-2 border border-slate-200 dark:border-slate-700 dark:bg-slate-800 rounded-lg text-sm focus:outline-none focus:border-blue-500 dark:text-slate-200';
 
@@ -136,12 +144,13 @@ export default function RegisterMembersModal({
                     lastName: pick(r, 'lastname', 'surname', 'last'),
                     rank: pick(r, 'rank', 'currentrank'),
                     password: pick(r, 'password'),
+                    payFee: yes(pick(r, 'payexamfee', 'payfee', 'examfee', 'pay')),
                 }))
                 .filter((r) => r.firstName || r.lastName);
             if (parsed.length === 0)
                 return toast.error(
                     'Nothing found',
-                    'Use the template: columns First Name, Last Name, Rank, Password (optional).',
+                    'Use the template: columns First Name, Last Name, Rank, Password (optional), Pay Exam Fee (Yes/No).',
                 );
             if (parsed.length > MAX_ROWS)
                 return toast.error('Too many rows', `Import at most ${MAX_ROWS} members at a time.`);
@@ -154,13 +163,19 @@ export default function RegisterMembersModal({
 
     const downloadTemplate = () => {
         const ws = XLSX.utils.aoa_to_sheet([
-            ['First Name', 'Last Name', 'Rank', 'Password'],
-            ['Samuel', 'Adebayo', ranks[0]?.name ?? '', 'leave empty for a temporary one'],
+            ['First Name', 'Last Name', 'Rank', 'Password', 'Pay Exam Fee'],
+            ['Samuel', 'Adebayo', ranks[0]?.name ?? '', 'leave empty for a temporary one', 'No'],
         ]);
         const wb = XLSX.utils.book_new();
         XLSX.utils.book_append_sheet(wb, ws, 'Members');
         XLSX.writeFile(wb, 'ra-members-template.xlsx');
     };
+
+    const payFees = usePayExamFees();
+    const payNow = (done?.rows ?? []).filter(
+        (r) => r.status === 'created' && r.userId && filled[r.row - 1]?.payFee && (r.examFee ?? 0) > 0,
+    );
+    const payTotal = payNow.reduce((s, r) => s + (r.examFee ?? 0), 0);
 
     const created: Credential[] = (done?.rows ?? [])
         .filter((r) => r.status === 'created' && r.raNumber && r.tempPassword)
@@ -211,6 +226,31 @@ export default function RegisterMembersModal({
                                     before closing. Each member must choose their own password at first sign-in.
                                 </span>
                             </div>
+                            {payNow.length > 0 && (
+                                <div className="mb-4 p-4 rounded-xl border border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-blue-900/20 flex flex-wrap items-center justify-between gap-3">
+                                    <div className="text-sm text-blue-900 dark:text-blue-200">
+                                        <b>
+                                            {payNow.length} member{payNow.length === 1 ? '' : 's'}
+                                        </b>{' '}
+                                        marked to pay the exam fee
+                                        {payTotal > 0 && <> · {money(payTotal)}</>}. Print the slips first; you leave
+                                        this screen to pay.
+                                    </div>
+                                    <button
+                                        onClick={() => payFees.mutate(payNow.map((r) => r.userId!))}
+                                        disabled={payFees.isPending}
+                                        className="px-4 py-2 rounded-xl bg-blue-600 text-white text-sm font-bold flex items-center gap-2 disabled:opacity-60"
+                                    >
+                                        {payFees.isPending && <Loader2 className="w-4 h-4 animate-spin" aria-hidden />}
+                                        Pay exam fees now
+                                    </button>
+                                </div>
+                            )}
+                            {created.length > payNow.length && (
+                                <p className="text-xs text-slate-500 mb-3">
+                                    Members not marked to pay can be paid for later from <b>Exam fees</b>.
+                                </p>
+                            )}
                             <p className="text-sm mb-3 text-slate-600 dark:text-slate-300">
                                 {created.length} registered
                                 {done.summary.problems > 0 && `, ${done.summary.problems} skipped`}.
@@ -278,6 +318,23 @@ export default function RegisterMembersModal({
                                 />
                             </div>
 
+                            <label className="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-300 mb-3">
+                                <input
+                                    type="checkbox"
+                                    checked={filled.length > 0 && filled.every((r) => r.payFee)}
+                                    onChange={(e) => {
+                                        setPreview(null);
+                                        setRows((rs) =>
+                                            rs.map((r) =>
+                                                r.firstName.trim() || r.lastName.trim()
+                                                    ? { ...r, payFee: e.target.checked }
+                                                    : r,
+                                            ),
+                                        );
+                                    }}
+                                />
+                                Pay everyone&apos;s exam fee after registering
+                            </label>
                             <div className="space-y-2">
                                 {rows.map((r, i) => {
                                     const res = preview?.rows.find(
@@ -285,7 +342,7 @@ export default function RegisterMembersModal({
                                     );
                                     return (
                                         <div key={i}>
-                                            <div className="grid grid-cols-[1fr_1fr_1fr_1fr_auto] gap-2 items-center">
+                                            <div className="grid grid-cols-[1fr_1fr_1fr_1fr_auto_auto] gap-2 items-center">
                                                 <input
                                                     className={inputCls}
                                                     placeholder="First name"
@@ -309,7 +366,7 @@ export default function RegisterMembersModal({
                                                     }
                                                     onChange={(e) => update(i, { rank: e.target.value })}
                                                 >
-                                                    <option value="">No rank yet</option>
+                                                    <option value="">Current rank: none yet</option>
                                                     {r.rank && !ranks.some((k) => k.name === r.rank) && (
                                                         <option value="__other">{r.rank} (not recognised)</option>
                                                     )}
@@ -326,6 +383,17 @@ export default function RegisterMembersModal({
                                                     value={r.password}
                                                     onChange={(e) => update(i, { password: e.target.value })}
                                                 />
+                                                <label
+                                                    className="flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-300 whitespace-nowrap"
+                                                    title="Pay this member's exam fee right after registering"
+                                                >
+                                                    <input
+                                                        type="checkbox"
+                                                        checked={r.payFee}
+                                                        onChange={(e) => update(i, { payFee: e.target.checked })}
+                                                    />
+                                                    Pay fee
+                                                </label>
                                                 <button
                                                     onClick={() =>
                                                         setRows((rs) =>
@@ -349,11 +417,12 @@ export default function RegisterMembersModal({
                                                 (res.rankName ? (
                                                     <p className="text-xs text-emerald-600 mt-1">
                                                         Ready · current rank {res.rankName}, next exam: the rank after
-                                                        it
+                                                        it{res.examFee ? ` · exam fee ${money(res.examFee)}` : ''}
                                                     </p>
                                                 ) : (
                                                     <p className="text-xs text-amber-600 mt-1">
-                                                        Ready · no rank chosen, starts as a new member (first exam)
+                                                        Ready · no current rank, starts as a new member (first exam)
+                                                        {res.examFee ? ` · exam fee ${money(res.examFee)}` : ''}
                                                     </p>
                                                 ))}
                                         </div>
