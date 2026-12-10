@@ -85,6 +85,9 @@ export default function ProgrammeFormModal({ programme, onClose, onSaved }: { pr
         limited: !!programme?.capacity,
         capacity: programme?.capacity ? String(programme.capacity) : '',
         isJoint: programme?.isJoint ?? false,
+        teamMode: programme?.entryMode === 'TEAM',
+        teamMin: programme?.teamMin ? String(programme.teamMin) : '',
+        teamMax: programme?.teamMax ? String(programme.teamMax) : '',
         formFields: (programme?.formFields ?? []) as FormField[],
         status: (programme?.status ?? 'DRAFT') as ProgrammeStatus,
     });
@@ -113,13 +116,14 @@ export default function ProgrammeFormModal({ programme, onClose, onSaved }: { pr
     const dateProblem = f.startsAt && f.endsAt && new Date(f.endsAt) < new Date(f.startsAt) ? 'The end is before the start.' : null;
     const deadlineProblem = f.startsAt && f.registrationDeadline && new Date(f.registrationDeadline) > new Date(f.startsAt) ? 'Registration should close before the programme starts.' : null;
     const feeProblem = f.paid && !(Number(f.fee) > 0) ? 'Enter the fee, or switch to Free.' : null;
+    const teamProblem = f.teamMode && f.teamMin && f.teamMax && Number(f.teamMax) < Number(f.teamMin) ? 'The largest team cannot be smaller than the smallest.' : null;
     const capProblem = f.limited && !(Number(f.capacity) >= 1) ? 'Enter the number of places, or switch to Unlimited.' : null;
     const questionProblem = f.formFields.some((q) => !q.label.trim())
         ? 'Every question needs a wording.'
         : f.formFields.some((q) => q.type === 'CHOICE' && (q.options ?? []).filter((o) => o.trim()).length < 2)
           ? 'A "Pick one" question needs at least 2 options.'
           : null;
-    const problem = (f.title.trim().length < 2 && 'Give the programme a title.') || dateProblem || feeProblem || capProblem || questionProblem || null;
+    const problem = (f.title.trim().length < 2 && 'Give the programme a title.') || dateProblem || feeProblem || capProblem || teamProblem || questionProblem || null;
 
     // What members will see — built from the form, so the preview can never drift from the real card.
     const preview: Programme = useMemo(
@@ -137,6 +141,9 @@ export default function ProgrammeFormModal({ programme, onClose, onSaved }: { pr
             capacity: f.limited && Number(f.capacity) > 0 ? Number(f.capacity) : null,
             fee: f.paid && Number(f.fee) > 0 ? Number(f.fee) : null,
             isJoint: f.isJoint,
+            entryMode: f.teamMode ? ('TEAM' as const) : ('INDIVIDUAL' as const),
+            teamMin: f.teamMode && Number(f.teamMin) > 0 ? Number(f.teamMin) : null,
+            teamMax: f.teamMode && Number(f.teamMax) > 0 ? Number(f.teamMax) : null,
             formFields: f.formFields,
             status: f.status,
             registeredCount: programme?.registeredCount ?? 0,
@@ -162,6 +169,9 @@ export default function ProgrammeFormModal({ programme, onClose, onSaved }: { pr
             capacity: preview.capacity,
             fee: preview.fee,
             isJoint: f.isJoint,
+            entryMode: f.teamMode ? 'TEAM' : 'INDIVIDUAL',
+            teamMin: f.teamMode && Number(f.teamMin) > 0 ? Number(f.teamMin) : null,
+            teamMax: f.teamMode && Number(f.teamMax) > 0 ? Number(f.teamMax) : null,
             formFields: f.formFields.map((q) => ({ ...q, label: q.label.trim(), options: q.type === 'CHOICE' ? (q.options ?? []).map((o) => o.trim()).filter(Boolean) : undefined })),
             status: f.status,
         };
@@ -291,6 +301,20 @@ export default function ProgrammeFormModal({ programme, onClose, onSaved }: { pr
                                     {capProblem && <p className="text-xs text-red-600 mt-1">{capProblem}</p>}
                                 </div>
                             </div>
+                            <div className="mt-5">
+                                <span className={label}>Who enters</span>
+                                <Segmented value={f.teamMode ? 'team' : 'one'} onChange={(v) => set('teamMode', v === 'team')} options={[{ value: 'one', label: 'Individual members' }, { value: 'team', label: 'Teams' }]} />
+                                {f.teamMode && (
+                                    <>
+                                        <div className="grid grid-cols-2 gap-3 mt-2">
+                                            <input aria-label="Smallest team" type="number" min="1" className={field} value={f.teamMin} onChange={(e) => set('teamMin', e.target.value)} placeholder="Smallest team (default 2)" />
+                                            <input aria-label="Largest team" type="number" min="1" className={field} value={f.teamMax} onChange={(e) => set('teamMax', e.target.value)} placeholder="Largest team (default 30)" />
+                                        </div>
+                                        <p className="text-xs text-slate-500 dark:text-slate-400 mt-2">Church admins enter a team: a name, a captain and its members. The fee and the places above count per team. The questions below are answered once per team.</p>
+                                        {teamProblem && <p className="text-xs text-red-600 mt-1">{teamProblem}</p>}
+                                    </>
+                                )}
+                            </div>
                             <label className="mt-5 flex items-start gap-3 rounded-xl border border-slate-200 dark:border-slate-700 p-3.5 cursor-pointer has-[:checked]:border-purple-400 has-[:checked]:bg-purple-50 dark:has-[:checked]:bg-purple-900/20">
                                 <input type="checkbox" className="mt-1 accent-purple-600" checked={f.isJoint} onChange={(e) => set('isJoint', e.target.checked)} />
                                 <span className="text-sm text-slate-700 dark:text-slate-200">
@@ -302,7 +326,7 @@ export default function ProgrammeFormModal({ programme, onClose, onSaved }: { pr
 
                         <section>
                             <h3 className={sectionTitle}>Registration questions</h3>
-                            <p className="text-xs text-slate-500 dark:text-slate-400 -mt-1 mb-3">What each member must tell you when they register for this event. Their name and church are already known.</p>
+                            <p className="text-xs text-slate-500 dark:text-slate-400 -mt-1 mb-3">{f.teamMode ? 'What each team must tell you when it is entered (for example, the parade theme). Member names and churches are already known.' : 'What each member must tell you when they register for this event. Their name and church are already known.'}</p>
                             <QuestionBuilder fields={f.formFields} kind={f.type} onChange={(v) => set('formFields', v)} />
                             {questionProblem && <p className="text-xs text-red-600 mt-2">{questionProblem}</p>}
                         </section>

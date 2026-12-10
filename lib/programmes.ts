@@ -35,6 +35,9 @@ export interface Programme {
     fee: number | null;
     isJoint: boolean;
     formFields?: FormField[];
+    entryMode?: 'INDIVIDUAL' | 'TEAM';
+    teamMin?: number | null;
+    teamMax?: number | null;
     status: ProgrammeStatus;
     registeredCount?: number;
     guestCount?: number;
@@ -48,6 +51,7 @@ export interface RegistrationRow {
     amountPaid: number;
     checkedInAt: string | null;
     responses?: Responses;
+    teamId?: string | null;
     churchName: string;
     member: { id: string; firstName: string; lastName: string; raNumber: string; churchId: string | null } | null;
 }
@@ -112,7 +116,7 @@ const ATTENDING = q('Attending as', 'CHOICE', true, { options: ['Delegate', 'Obs
 /** Starting points per kind of event. The admin edits freely: these only save typing. */
 export const SUGGESTED_QUESTIONS: Record<ProgrammeType, Omit<FormField, 'id'>[]> = {
     RA_WEEK: [],
-    PARADE_COMPETITION: [q('Troop or team name', 'TEXT', true), q('Role in the parade', 'CHOICE', true, { options: ['Marcher', 'Drummer', 'Flag bearer', 'Commander', 'Reserve'] }), q('Uniform ready', 'YES_NO', true)],
+    PARADE_COMPETITION: [q('Parade theme or style', 'TEXT', false), q('Team leader phone', 'TEXT', true), q('Uniform ready', 'YES_NO', true)],
     ASVC: [q('Age', 'NUMBER', true), ...EMERGENCY, HEALTH],
     CONFERENCE_IN_SESSION: [ATTENDING, BED],
     CONFERENCE_CAMP: [SHIRT, BED, ...EMERGENCY, HEALTH],
@@ -136,4 +140,16 @@ export function missingAnswers(fields: FormField[], values: Responses): Record<s
 export function answerText(f: FormField, v: Responses[string] | undefined): string {
     if (v === undefined || v === '') return '';
     return f.type === 'YES_NO' ? (v ? 'Yes' : 'No') : String(v);
+}
+
+export interface Team {
+    id: string;
+    name: string;
+    churchId: string;
+    churchName: string;
+    captainId: string | null;
+    responses: Responses;
+    paymentStatus: PaymentStatus;
+    amountPaid: number;
+    members: { id: string; name: string; raNumber: string; checkedIn: boolean }[];
 }

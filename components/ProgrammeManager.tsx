@@ -9,6 +9,7 @@ import { useToast } from '@/context/ToastContext';
 import ProgrammeCard from '@/components/ProgrammeCard';
 import CheckInPanel from '@/components/CheckInPanel';
 import RegistrationFields from '@/components/RegistrationFields';
+import TeamsPanel from '@/components/TeamsPanel';
 import { Programme, RegistrationRow, Responses, answerText, apiMessage, isPaidProgramme, missingAnswers, money } from '@/lib/programmes';
 import { User } from '@/lib/types';
 
@@ -92,6 +93,7 @@ export default function ProgrammeManager({ id, scope }: { id: string; scope: 'as
 
     const rows = regs.data ?? [];
     const fields = programme.formFields ?? [];
+    const isTeam = programme.entryMode === 'TEAM';
     const paid = isPaidProgramme(programme);
     const registeredIds = new Set(rows.map((r) => r.userId));
     const candidates = (members.data ?? []).filter((m) => m.status === 'ACTIVE' && !registeredIds.has(m.id));
@@ -132,11 +134,13 @@ export default function ProgrammeManager({ id, scope }: { id: string; scope: 'as
 
             <CheckInPanel programmeId={id} onChecked={refresh} />
 
+            {isTeam && <TeamsPanel programme={programme} scope={scope} />}
+
             <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5">
                 <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
-                    <h2 className="font-bold text-slate-800 dark:text-slate-100">Register ({rows.length})</h2>
+                    <h2 className="font-bold text-slate-800 dark:text-slate-100">{isTeam ? `Everyone entered (${rows.length})` : `Register (${rows.length})`}</h2>
                     <div className="flex gap-2">
-                        {scope === 'church' && (
+                        {scope === 'church' && !isTeam && (
                             <button onClick={() => setAdding(true)} className="px-3 py-2 rounded-lg bg-blue-600 text-white text-sm flex items-center gap-2"><UserPlus className="w-4 h-4" /> Add members</button>
                         )}
                         <button onClick={exportXlsx} disabled={!rows.length} className="px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 text-sm flex items-center gap-2 dark:text-slate-200 disabled:opacity-50"><Download className="w-4 h-4" /> Excel</button>
@@ -145,13 +149,13 @@ export default function ProgrammeManager({ id, scope }: { id: string; scope: 'as
                 {rows.length === 0 ? <p className="text-sm text-slate-500">Nobody registered yet.</p> : (
                     <div className="overflow-x-auto">
                         <table className="w-full text-sm">
-                            <thead><tr className="text-left text-xs text-slate-500"><th className="py-2">Member</th>{scope === 'association' && <th>Church</th>}{paid && <th>Payment</th>}<th>Attended</th><th /></tr></thead>
+                            <thead><tr className="text-left text-xs text-slate-500"><th className="py-2">Member</th>{scope === 'association' && <th>Church</th>}{paid && !isTeam && <th>Payment</th>}<th>Attended</th><th /></tr></thead>
                             <tbody>
                                 {rows.map((r) => (
                                     <tr key={r.id} className="border-t border-slate-100 dark:border-slate-800 align-top">
                                         <td className="py-2 dark:text-slate-200">{r.member?.firstName} {r.member?.lastName}<div className="text-xs text-slate-400 font-mono">{r.member?.raNumber}</div>{fields.length > 0 && <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{fields.map((q) => [q.label, answerText(q, r.responses?.[q.id])]).filter(([, a]) => a).map(([l, a]) => `${l}: ${a}`).join(' · ')}</div>}</td>
                                         {scope === 'association' && <td className="dark:text-slate-300">{r.churchName}</td>}
-                                        {paid && (
+                                        {paid && !isTeam && (
                                             <td>
                                                 <span className={r.paymentStatus === 'PAID' ? 'text-emerald-600' : 'text-amber-600'}>{r.paymentStatus === 'PAID' ? 'Paid' : 'Pending'}</span>
                                                 <div className="text-xs text-slate-400">{money(Number(r.amountPaid))} of {money(Number(programme.fee))}</div>
@@ -167,7 +171,7 @@ export default function ProgrammeManager({ id, scope }: { id: string; scope: 'as
                                             </td>
                                         )}
                                         <td>{r.checkedInAt ? <span className="text-emerald-600">Yes</span> : <span className="text-slate-400">No</span>}</td>
-                                        <td className="text-right">{!r.checkedInAt && Number(r.amountPaid) === 0 && <button onClick={() => remove.mutate(r.userId)} aria-label="Remove" className="p-1 text-slate-400 hover:text-red-500"><Trash2 className="w-4 h-4" /></button>}</td>
+                                        <td className="text-right">{!isTeam && !r.checkedInAt && Number(r.amountPaid) === 0 && <button onClick={() => remove.mutate(r.userId)} aria-label="Remove" className="p-1 text-slate-400 hover:text-red-500"><Trash2 className="w-4 h-4" /></button>}</td>
                                     </tr>
                                 ))}
                             </tbody>

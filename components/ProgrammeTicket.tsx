@@ -44,6 +44,7 @@ interface Props {
 }
 
 export default function ProgrammeTicket({ p, raNumber, busy, onRegister, onCancel, onEditDetails }: Props) {
+    const isTeam = p.entryMode === 'TEAM';
     const [qr, setQr] = useState<string | null>(null);
     const mine = p.myRegistration;
     const paid = isPaidProgramme(p);
@@ -126,15 +127,17 @@ export default function ProgrammeTicket({ p, raNumber, busy, onRegister, onCance
                                     </div>
                                 </div>
                                 {paid && (mine.paymentStatus === 'PAID'
-                                    ? <div className={s.paid}>Paid in full</div>
-                                    : <div className={s.owe}>Pay {money(p.fee!)} to your church admin to confirm your place.</div>)}
-                                {onEditDetails && (p.formFields?.length ?? 0) > 0 && !mine.checkedIn && (
+                                    ? <div className={s.paid}>{isTeam ? 'Team fee paid' : 'Paid in full'}</div>
+                                    : <div className={s.owe}>{isTeam ? `Your church admin pays the team fee of ${money(p.fee!)}.` : `Pay ${money(p.fee!)} to your church admin to confirm your place.`}</div>)}
+                                {onEditDetails && !isTeam && (p.formFields?.length ?? 0) > 0 && !mine.checkedIn && (
                                     <button className={s.link} onClick={onEditDetails}>Edit my details</button>
                                 )}
-                                {!mine.checkedIn && mine.paymentStatus !== 'PAID' && (
+                                {!isTeam && !mine.checkedIn && mine.paymentStatus !== 'PAID' && (
                                     <button className={s.link} onClick={onCancel} disabled={busy}>Cancel my registration</button>
                                 )}
                             </>
+                        ) : isTeam && p.status === 'PUBLISHED' ? (
+                            <div className={s.closed}>Your church admin enters teams for this event.</div>
                         ) : p.status === 'PUBLISHED' && !isFull ? (
                             <>
                                 <button className={s.cta} onClick={onRegister} disabled={busy}>
