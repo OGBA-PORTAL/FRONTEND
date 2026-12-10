@@ -75,7 +75,8 @@ export default function MemberDetailsModal({ user, onClose }: MemberDetailsModal
         mutationFn: ({ id, status }: { id: string; status: string }) =>
             api.patch(`/users/${id}/status`, { status }),
         onSuccess: (_, vars) => {
-            qc.invalidateQueries({ queryKey: ['admin-users'] });
+            qc.invalidateQueries({ queryKey: ['members'] });
+            qc.invalidateQueries({ queryKey: ['members-stats'] });
             qc.invalidateQueries({ queryKey: ['church-users'] });
             const action = vars.status === 'ACTIVE' ? 'Activated' : 'Suspended';
             toast.success(`Account ${action}`, `The user account has been ${action.toLowerCase()} successfully.`);
@@ -91,7 +92,8 @@ export default function MemberDetailsModal({ user, onClose }: MemberDetailsModal
     const deleteMutation = useMutation({
         mutationFn: (id: string) => api.delete(`/users/${id}`),
         onSuccess: () => {
-            qc.invalidateQueries({ queryKey: ['admin-users'] });
+            qc.invalidateQueries({ queryKey: ['members'] });
+            qc.invalidateQueries({ queryKey: ['members-stats'] });
             qc.invalidateQueries({ queryKey: ['church-users'] });
             toast.success('Account Deleted', 'The user account has been permanently deleted.');
             onClose();
@@ -106,7 +108,8 @@ export default function MemberDetailsModal({ user, onClose }: MemberDetailsModal
         mutationFn: ({ id, role }: { id: string; role: string }) =>
             api.patch(`/users/${id}/role`, { role }),
         onSuccess: (_, vars) => {
-            qc.invalidateQueries({ queryKey: ['admin-users'] });
+            qc.invalidateQueries({ queryKey: ['members'] });
+            qc.invalidateQueries({ queryKey: ['members-stats'] });
             qc.invalidateQueries({ queryKey: ['church-users'] });
             setIsChangingRole(false);
             const roleLabel = vars.role === 'RA' ? 'RA Member' : vars.role === 'CHURCH_ADMIN' ? 'Church Admin' : 'Assoc. Officer';
@@ -127,7 +130,8 @@ export default function MemberDetailsModal({ user, onClose }: MemberDetailsModal
             return api.patch(`/users/${user.id}/admin`, payload);
         },
         onSuccess: () => {
-            qc.invalidateQueries({ queryKey: ['admin-users'] });
+            qc.invalidateQueries({ queryKey: ['members'] });
+            qc.invalidateQueries({ queryKey: ['members-stats'] });
             qc.invalidateQueries({ queryKey: ['church-users'] });
             setIsEditingProfile(false);
             toast.success('Profile Updated', 'The member profile has been updated successfully.');

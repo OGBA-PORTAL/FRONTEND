@@ -53,8 +53,8 @@ export default function ProgrammeManager({ id, scope }: { id: string; scope: 'as
     const [guestText, setGuestText] = useState('');
 
     const members = useQuery<User[]>({
-        queryKey: ['church-members'],
-        queryFn: async () => (await api.get('/users')).data.data.users.filter((u: User) => u.role === 'RA' || u.role === 'CHURCH_ADMIN'),
+        queryKey: ['members-picker'],
+        queryFn: async () => (await api.get('/users', { params: { page: 1, pageSize: 500, status: 'ACTIVE' } })).data.data.users.filter((u: User) => u.role === 'RA' || u.role === 'CHURCH_ADMIN'),
         enabled: adding,
     });
 

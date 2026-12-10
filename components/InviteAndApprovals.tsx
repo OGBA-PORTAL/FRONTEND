@@ -29,7 +29,8 @@ export default function InviteAndApprovals({ pending }: { pending: User[] }) {
     const decide = useMutation({
         mutationFn: ({ id, status }: { id: string; status: 'ACTIVE' | 'SUSPENDED' }) => api.patch('/users/bulk-status', { userIds: [id], status }),
         onSuccess: (_, v) => {
-            qc.invalidateQueries({ queryKey: ['church-members'] });
+            qc.invalidateQueries({ queryKey: ['members'] });
+            qc.invalidateQueries({ queryKey: ['members-stats'] });
             toast.success(v.status === 'ACTIVE' ? 'Approved' : 'Declined', v.status === 'ACTIVE' ? 'The member can now sign in.' : 'The registration was declined.');
         },
         onError: () => toast.error('Failed', 'Could not update this member.'),

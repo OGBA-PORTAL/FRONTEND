@@ -3,24 +3,18 @@
 import ProtectedRoute from '@/components/ProtectedRoute';
 import { useQuery } from '@tanstack/react-query';
 import api from '@/lib/api';
+import Pager from '@/components/Pager';
+import { PAGE_SIZE, useMemberPage } from '@/lib/members';
 import { Church } from '@/lib/types';
 import { useState } from 'react';
 import { Church as ChurchIcon, Search, Users, MapPin, Hash, Loader2, X, Award, Shield } from 'lucide-react';
 
 function ChurchMembersList({ churchId }: { churchId: string }) {
-    const { data: members, isLoading } = useQuery<any[]>({
-        queryKey: ['admin-users'],
-        queryFn: async () => {
-            const res = await api.get('/users');
-            return res.data.data.users;
-        },
-    });
+    const [page, setPage] = useState(1);
+    const { data, isLoading } = useMemberPage({ churchId }, page);
+    const churchMembers = data?.users ?? [];
 
     if (isLoading) return <div className="py-8 flex justify-center"><Loader2 className="w-6 h-6 animate-spin text-blue-500" /></div>;
-
-    // The API might already scope this if we are a church admin, but since we are SYSTEM or ASSOC here, 
-    // it returns all users. We filter manually for this specific church view.
-    const churchMembers = (members || []).filter(m => m.churchId === churchId);
 
     if (churchMembers.length === 0) {
         return (
@@ -60,6 +54,7 @@ function ChurchMembersList({ churchId }: { churchId: string }) {
                     </div>
                 </div>
             ))}
+            <Pager page={page} pageSize={PAGE_SIZE} total={data?.total ?? 0} onPage={setPage} />
         </div>
     );
 }

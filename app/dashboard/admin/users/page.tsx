@@ -17,6 +17,8 @@ import { useAuth } from '@/context/AuthContext';
 import { useToast } from '@/context/ToastContext';
 import MemberDetailsModal from '@/components/MemberDetailsModal';
 import BulkConfirmModal from '@/components/BulkConfirmModal';
+import Pager from '@/components/Pager';
+import { PAGE_SIZE, useDebounced, useMemberPage, useMemberStats } from '@/lib/members';
 
 // Schema with conditional validation
 const createUserSchema = z.object({
@@ -47,6 +49,20 @@ const statusColors: Record<string, string> = {
     SUSPENDED: 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400',
 };
 
+/** The members of one church, loaded a page at a time when its card is opened. */
+function ChurchMembers({ churchId, total, render }: { churchId: string; total: number; render: (u: User) => React.ReactNode }) {
+    const [page, setPage] = useState(1);
+    const { data, isLoading } = useMemberPage({ churchId }, page);
+    if (isLoading) return <div className="p-6 flex justify-center"><Loader2 className="w-5 h-5 animate-spin text-blue-500" /></div>;
+    if (total === 0 || !data?.users.length) return <div className="p-8 text-center text-slate-500 text-sm">No members registered in this church yet.</div>;
+    return (
+        <>
+            <div className="divide-y divide-slate-100 dark:divide-slate-800">{data.users.map(render)}</div>
+            <Pager page={page} pageSize={PAGE_SIZE} total={data.total} onPage={setPage} />
+        </>
+    );
+}
+
 export default function AdminUsersPage() {
     const { user: currentUser } = useAuth();
     const qc = useQueryClient();
@@ -55,24 +71,30 @@ export default function AdminUsersPage() {
     const [roleFilter, setRoleFilter] = useState('');
     const [showCreate, setShowCreate] = useState(false);
     const [apiError, setApiError] = useState<string | null>(null);
-    const [activeTab, setActiveTab] = useState<'ALL' | 'ROLE' | 'CHURCH'>('ALL');
+    const [activeTab, setActiveTab] = useState<'ALL' | 'CHURCH'>('ALL');
     const [selectedUser, setSelectedUser] = useState<User | null>(null);
     const [expandedChurchId, setExpandedChurchId] = useState<string | null>(null);
+    const [page, setPage] = useState(1);
     const [showGlobalBulk, setShowGlobalBulk] = useState(false);
     const [bulkConfirmOptions, setBulkConfirmOptions] = useState<{
         isOpen: boolean;
         type: 'ACTIVE' | 'SUSPENDED';
-        targetIds: string[];
+        targetCount: number;
         isGlobal: boolean;
         churchName?: string;
         churchId?: string;
     } | null>(null);
 
     // Queries
-    const { data: users = [], isLoading } = useQuery<User[]>({
-        queryKey: ['admin-users'],
-        queryFn: async () => (await api.get('/users')).data.data.users,
-    });
+    const debouncedSearch = useDebounced(search);
+    const list = useMemberPage({ search: debouncedSearch, role: roleFilter }, page, PAGE_SIZE, activeTab === 'ALL');
+    const stats = useMemberStats();
+    const users = list.data?.users ?? [];
+    const isLoading = list.isLoading;
+    const refreshMembers = () => {
+        qc.invalidateQueries({ queryKey: ['members'] });
+        qc.invalidateQueries({ queryKey: ['members-stats'] });
+    };
 
     const { data: churches = [] } = useQuery<Church[]>({
         queryKey: ['churches'],
@@ -121,7 +143,7 @@ export default function AdminUsersPage() {
             return api.post('/auth/register', payload);
         },
         onSuccess: (res) => {
-            qc.invalidateQueries({ queryKey: ['admin-users'] });
+            refreshMembers();
             setShowCreate(false);
             reset();
             setApiError(null);
@@ -135,13 +157,6 @@ export default function AdminUsersPage() {
         },
     });
 
-    const filtered = users.filter(u => {
-        const matchSearch = search === '' ||
-            `${u.firstName} ${u.lastName} ${u.raNumber}`.toLowerCase().includes(search.toLowerCase());
-        const matchRole = roleFilter === '' || u.role === roleFilter;
-        return matchSearch && matchRole;
-    });
-
     const onSubmit = (data: CreateUserForm) => {
         if ((data.role === 'RA' || data.role === 'CHURCH_ADMIN') && !data.churchId && currentUser?.role !== 'CHURCH_ADMIN') {
             if (!data.churchId) return;
@@ -153,7 +168,7 @@ export default function AdminUsersPage() {
         mutationFn: ({ status, churchId }: { status: 'ACTIVE' | 'SUSPENDED', churchId?: string }) =>
             api.patch('/users/bulk-status', { status, churchId }),
         onSuccess: (res, vars) => {
-            qc.invalidateQueries({ queryKey: ['admin-users'] });
+            refreshMembers();
             setShowGlobalBulk(false);
             setBulkConfirmOptions(null);
             const count = res.data?.data?.updatedCount ?? '?';
@@ -168,50 +183,30 @@ export default function AdminUsersPage() {
         }
     });
 
+    const raCounts = (churchId?: string) => {
+        const rows = (stats.data?.byChurch ?? []).filter((c) => !churchId || c.churchId === churchId);
+        const ra = churchId ? rows.reduce((n, c) => n + c.ra, 0) : (stats.data?.byRole.RA ?? 0);
+        return { ra, active: rows.reduce((n, c) => n + c.raActive, 0), suspended: rows.reduce((n, c) => n + c.raSuspended, 0) };
+    };
+    /** How many RAs the action would change: everyone not already in the target state. */
+    const bulkTargets = (status: 'ACTIVE' | 'SUSPENDED', churchId?: string) => {
+        const c = raCounts(churchId);
+        return c.ra - (status === 'ACTIVE' ? c.active : c.suspended);
+    };
+
     const handleGlobalBulkAction = (status: 'ACTIVE' | 'SUSPENDED') => {
-        // Count qualifying users for UI display only
-        const targetIds = users.filter(u => {
-            if (u.role !== 'RA') return false;
-            if (status === 'ACTIVE' && u.status === 'ACTIVE') return false;
-            if (status === 'SUSPENDED' && u.status === 'SUSPENDED') return false;
-            return true;
-        }).map(u => u.id);
-
-        if (targetIds.length === 0) return toast.error('No Targets', `No qualifying RA members found to ${status.toLowerCase()}.`);
-
-        setBulkConfirmOptions({
-            isOpen: true,
-            type: status,
-            targetIds, // used for count display only
-            isGlobal: true,
-            churchId: undefined, // global = no churchId
-        });
+        const targetCount = bulkTargets(status);
+        if (targetCount === 0) return toast.error('No Targets', `No qualifying RA members found to ${status.toLowerCase()}.`);
+        setBulkConfirmOptions({ isOpen: true, type: status, targetCount, isGlobal: true, churchId: undefined });
         setShowGlobalBulk(false);
     };
 
     const handleChurchBulkAction = (churchId: string, status: 'ACTIVE' | 'SUSPENDED', e: React.MouseEvent) => {
         e.stopPropagation();
-
-        // Count qualifying RAs in this church for display only
-        const targetIds = users.filter(u => {
-            if (u.churchId !== churchId || u.role !== 'RA') return false;
-            if (status === 'ACTIVE' && u.status === 'ACTIVE') return false;
-            if (status === 'SUSPENDED' && u.status === 'SUSPENDED') return false;
-            return true;
-        }).map(u => u.id);
-
-        if (targetIds.length === 0) return toast.error('No Targets', `No qualifying RA members found in this church to ${status.toLowerCase()}.`);
-
+        const targetCount = bulkTargets(status, churchId);
+        if (targetCount === 0) return toast.error('No Targets', `No qualifying RA members found in this church to ${status.toLowerCase()}.`);
         const church = churches.find(c => c.id === churchId);
-
-        setBulkConfirmOptions({
-            isOpen: true,
-            type: status,
-            targetIds,
-            isGlobal: false,
-            churchId, // pass churchId so backend can scope the query
-            churchName: church?.name
-        });
+        setBulkConfirmOptions({ isOpen: true, type: status, targetCount, isGlobal: false, churchId, churchName: church?.name });
     };
 
     const executeBulkStatusUpdate = () => {
@@ -222,29 +217,16 @@ export default function AdminUsersPage() {
         });
     };
 
-    // Calculate church stats
+    // Church cards: counts come from the server, so they stay right however many members there are
     const churchStats = useMemo(() => {
-        return churches.map(church => {
-            const churchMembers = users.filter(u => u.churchId === church.id);
-            const raCount = churchMembers.filter(u => u.role === 'RA').length;
-            const adminCount = churchMembers.filter(u => u.role === 'CHURCH_ADMIN').length;
-            return {
-                ...church,
-                members: churchMembers,
-                total: churchMembers.length,
-                raCount,
-                adminCount
-            };
-        }).sort((a, b) => b.total - a.total);
-    }, [churches, users]);
-
-    // Roles grouping
-    const rolesGrouped = [
-        { id: 'SYSTEM_ADMIN', label: 'System Admins', icon: Shield, members: users.filter(u => u.role === 'SYSTEM_ADMIN') },
-        { id: 'ASSOCIATION_OFFICER', label: 'Association Officers', icon: Building2, members: users.filter(u => u.role === 'ASSOCIATION_OFFICER') },
-        { id: 'CHURCH_ADMIN', label: 'Church Admins', icon: Users, members: users.filter(u => u.role === 'CHURCH_ADMIN') },
-        { id: 'RA', label: 'RA Members', icon: BookOpen, members: users.filter(u => u.role === 'RA') },
-    ];
+        const counts = new Map((stats.data?.byChurch ?? []).map((c) => [c.churchId, c]));
+        return churches
+            .map((church) => {
+                const c = counts.get(church.id);
+                return { ...church, total: c?.total ?? 0, raCount: c?.ra ?? 0, adminCount: c?.churchAdmins ?? 0 };
+            })
+            .sort((a, b) => b.total - a.total);
+    }, [churches, stats.data]);
 
     const UserRow = ({ user }: { user: User }) => (
         <div
@@ -286,7 +268,7 @@ export default function AdminUsersPage() {
                 <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
                     <div>
                         <h1 className="text-3xl font-extrabold text-slate-900 dark:text-slate-100 tracking-tight">Members Hub</h1>
-                        <p className="text-slate-500 dark:text-slate-400 text-sm mt-1">Manage all {users.length} registered members across the portal.</p>
+                        <p className="text-slate-500 dark:text-slate-400 text-sm mt-1">Manage all {stats.data?.total ?? 0} registered members across the portal.</p>
                     </div>
                     {(allowedCreateRoles.length > 0) && (
                         <div className="flex items-center justify-between sm:justify-end gap-3 w-full sm:w-auto relative">
@@ -337,14 +319,9 @@ export default function AdminUsersPage() {
                             {/* Tabs */}
                             <div className="flex p-1 bg-slate-200/50 dark:bg-slate-800 rounded-xl self-start w-full md:w-auto overflow-x-auto custom-scrollbar">
                                 <button
-                                    onClick={() => setActiveTab('ALL')}
+                                    onClick={() => { setActiveTab('ALL'); setPage(1); }}
                                     className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all whitespace-nowrap ${activeTab === 'ALL' ? 'bg-white dark:bg-slate-700 text-blue-600 dark:text-blue-400 shadow-sm' : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'}`}>
-                                    <List className="w-4 h-4" /> All Members
-                                </button>
-                                <button
-                                    onClick={() => setActiveTab('ROLE')}
-                                    className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all whitespace-nowrap ${activeTab === 'ROLE' ? 'bg-white dark:bg-slate-700 text-blue-600 dark:text-blue-400 shadow-sm' : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'}`}>
-                                    <Shield className="w-4 h-4" /> By Role
+                                    <List className="w-4 h-4" /> Members
                                 </button>
                                 <button
                                     onClick={() => setActiveTab('CHURCH')}
@@ -353,11 +330,22 @@ export default function AdminUsersPage() {
                                 </button>
                             </div>
 
+                            {activeTab === 'ALL' && (
+                                <select aria-label="Filter by role" value={roleFilter} onChange={(e) => { setRoleFilter(e.target.value); setPage(1); }}
+                                    className="px-3 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-medium dark:text-slate-200">
+                                    <option value="">All roles</option>
+                                    <option value="RA">RA members</option>
+                                    <option value="CHURCH_ADMIN">Church admins</option>
+                                    <option value="ASSOCIATION_OFFICER">Association officers</option>
+                                    <option value="SYSTEM_ADMIN">System admins</option>
+                                </select>
+                            )}
+
                             {/* Search */}
                             <div className="relative w-full md:w-72 flex-shrink-0">
                                 <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
                                 <input
-                                    value={search} onChange={e => { setSearch(e.target.value); setActiveTab('ALL'); }}
+                                    value={search} onChange={e => { setSearch(e.target.value); setPage(1); setActiveTab('ALL'); }}
                                     placeholder="Search by name, RA#..."
                                     className="w-full pl-10 pr-4 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-500/30 dark:text-slate-200 transition-all shadow-sm"
                                 />
@@ -367,45 +355,20 @@ export default function AdminUsersPage() {
 
                     {/* View Areas */}
                     <div className="flex-1 bg-slate-50/30 dark:bg-slate-900 overflow-y-auto">
-                        {isLoading ? (
+                        {activeTab === 'ALL' && isLoading ? (
                             <div className="h-full flex flex-col items-center justify-center p-12">
                                 <Loader2 className="w-8 h-8 animate-spin text-blue-500 mb-4" />
                                 <p className="text-slate-500 font-medium">Loading network data...</p>
                             </div>
-                        ) : users.length === 0 ? (
+                        ) : activeTab === 'ALL' && users.length === 0 ? (
                             <div className="h-full flex flex-col items-center justify-center p-12 text-center">
                                 <Users className="w-16 h-16 text-slate-200 dark:text-slate-800 mb-4" />
-                                <h3 className="text-lg font-bold text-slate-700 dark:text-slate-300">No Members Found</h3>
-                                <p className="text-slate-500 dark:text-slate-400 mt-1 max-w-sm">There are no members registered in the system yet. Start by registering the first user.</p>
+                                <h3 className="text-lg font-bold text-slate-700 dark:text-slate-300">{debouncedSearch || roleFilter ? 'No members match' : 'No Members Found'}</h3>
+                                <p className="text-slate-500 dark:text-slate-400 mt-1 max-w-sm">{debouncedSearch || roleFilter ? 'Try a different search or filter.' : 'There are no members registered in the system yet. Start by registering the first user.'}</p>
                             </div>
                         ) : activeTab === 'ALL' ? (
-                            <div className="divide-y divide-slate-100 dark:divide-slate-800">
-                                {filtered.length === 0 ? (
-                                    <div className="p-12 text-center text-slate-500">No users match your search.</div>
-                                ) : (
-                                    filtered.map(user => <UserRow key={user.id} user={user} />)
-                                )}
-                            </div>
-                        ) : activeTab === 'ROLE' ? (
-                            <div className="p-6 space-y-8">
-                                {rolesGrouped.map(group => group.members.length > 0 && (
-                                    <div key={group.id} className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
-                                        <div className="p-4 bg-slate-50 dark:bg-slate-800/50 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
-                                            <div className="flex items-center gap-3">
-                                                <div className="w-8 h-8 rounded-lg bg-white dark:bg-slate-700 flex items-center justify-center shadow-sm">
-                                                    <group.icon className="w-4 h-4 text-slate-600 dark:text-slate-300" />
-                                                </div>
-                                                <h3 className="font-bold text-slate-800 dark:text-slate-100">{group.label}</h3>
-                                            </div>
-                                            <span className="px-3 py-1 rounded-full bg-slate-200 dark:bg-slate-700 text-xs font-bold text-slate-600 dark:text-slate-300">
-                                                {group.members.length}
-                                            </span>
-                                        </div>
-                                        <div className="divide-y divide-slate-100 dark:divide-slate-800">
-                                            {group.members.map(user => <UserRow key={user.id} user={user} />)}
-                                        </div>
-                                    </div>
-                                ))}
+                            <div className={`divide-y divide-slate-100 dark:divide-slate-800 ${list.isPlaceholderData ? 'opacity-60' : ''}`}>
+                                {users.map(user => <UserRow key={user.id} user={user} />)}
                             </div>
                         ) : (
                             <div className="p-6 grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -463,13 +426,7 @@ export default function AdminUsersPage() {
                                         {/* Expanded Members List */}
                                         {expandedChurchId === church.id && (
                                             <div className="border-t border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/30 max-h-[500px] overflow-y-auto custom-scrollbar">
-                                                {church.members.length === 0 ? (
-                                                    <div className="p-8 text-center text-slate-500 text-sm">No members registered in this church yet.</div>
-                                                ) : (
-                                                    <div className="divide-y divide-slate-100 dark:divide-slate-800">
-                                                        {church.members.map(user => <UserRow key={user.id} user={user} />)}
-                                                    </div>
-                                                )}
+                                                <ChurchMembers churchId={church.id} total={church.total} render={(user) => <UserRow key={user.id} user={user} />} />
                                             </div>
                                         )}
                                     </div>
@@ -477,6 +434,7 @@ export default function AdminUsersPage() {
                             </div>
                         )}
                     </div>
+                    {activeTab === 'ALL' && <Pager page={page} pageSize={PAGE_SIZE} total={list.data?.total ?? 0} onPage={setPage} />}
                 </div>
             </div>
 
@@ -492,13 +450,13 @@ export default function AdminUsersPage() {
                     onClose={() => setBulkConfirmOptions(null)}
                     onConfirm={executeBulkStatusUpdate}
                     actionType={bulkConfirmOptions.type}
-                    targetCount={bulkConfirmOptions.targetIds.length}
+                    targetCount={bulkConfirmOptions.targetCount}
                     isLoading={bulkUpdateMutation.isPending}
                     title={bulkConfirmOptions.type === 'SUSPENDED' ? 'Confirm Mass Suspension' : 'Confirm Mass Activation'}
                     description={
                         bulkConfirmOptions.isGlobal
-                            ? `You are targeting all ${bulkConfirmOptions.targetIds.length} registered RAs across the entire portal.`
-                            : `You are targeting ${bulkConfirmOptions.targetIds.length} RAs located specifically in ${bulkConfirmOptions.churchName}.`
+                            ? `You are targeting all ${bulkConfirmOptions.targetCount} registered RAs across the entire portal.`
+                            : `You are targeting ${bulkConfirmOptions.targetCount} RAs located specifically in ${bulkConfirmOptions.churchName}.`
                     }
                 />
             )}

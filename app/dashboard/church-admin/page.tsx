@@ -2,36 +2,27 @@
 
 import ProtectedRoute from '@/components/ProtectedRoute';
 import { useAuth } from '@/context/AuthContext';
-import { useQuery } from '@tanstack/react-query';
-import api from '@/lib/api';
+import { useMemberStats } from '@/lib/members';
 import { Users, Shield, BookOpen, Award, ChevronRight } from 'lucide-react';
 import Link from 'next/link';
 
 export default function ChurchAdminHomePage() {
     const { user } = useAuth();
 
-    const { data: members = [] } = useQuery<any[]>({
-        queryKey: ['church-members'],
-        queryFn: async () => {
-            const res = await api.get('/users');
-            return res.data.data.users;
-        },
-    });
-
-    const raMembers = members.filter((m: any) => m.role === 'RA');
-    const activeMembers = raMembers.filter((m: any) => m.status === 'ACTIVE');
+    const counts = useMemberStats().data;
+    const mine = counts?.byChurch[0];
 
     const stats = [
         {
             label: 'Total Members',
-            value: raMembers.length,
+            value: counts?.byRole.RA ?? 0,
             icon: Users,
             color: 'bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400',
             iconBg: 'bg-blue-100 dark:bg-blue-900/40',
         },
         {
             label: 'Active Members',
-            value: activeMembers.length,
+            value: mine?.raActive ?? 0,
             icon: Award,
             color: 'bg-emerald-50 dark:bg-emerald-900/20 text-emerald-600 dark:text-emerald-400',
             iconBg: 'bg-emerald-100 dark:bg-emerald-900/40',
