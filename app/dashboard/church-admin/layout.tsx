@@ -23,12 +23,14 @@ import {
     CalendarDays,
     Landmark,
     Ticket,
+    Receipt,
 } from 'lucide-react';
 import { useState } from 'react';
 import Image from 'next/image';
 import logo from '@/app/assets/ralogo.png';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { NotificationsMenu } from '@/components/NotificationsMenu';
+import PaymentBanner from '@/components/PaymentBanner';
 
 // ── Nav sections ────────────────────────────────────────────────────────────
 interface NavItem {
@@ -50,6 +52,7 @@ const adminNav: NavItem[] = [
     { href: '/dashboard/church-admin/programmes', label: 'Programmes', icon: CalendarDays },
     { href: '/dashboard/church-admin/exam-fees', label: 'Exam fees', icon: Ticket },
     { href: '/dashboard/church-admin/dues', label: 'Annual dues', icon: Landmark },
+    { href: '/payment/receipts', label: 'Receipts', icon: Receipt },
     { href: '/dashboard/church-admin/reports', label: 'Official Reports', icon: FileText },
 ];
 
@@ -391,6 +394,7 @@ export default function ChurchAdminLayout({ children }: { children: React.ReactN
                 </header>
 
                 <main className="flex-1 overflow-y-auto p-4 sm:p-6 bg-[#f0f4ff] dark:bg-slate-950 transition-colors">
+                    <PaymentBanner />
                     {children}
                 </main>
             </div>

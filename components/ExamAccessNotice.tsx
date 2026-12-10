@@ -1,6 +1,6 @@
 'use client';
 
-import { Loader2, Lock, Wallet } from 'lucide-react';
+import { CheckCircle2, Loader2, Lock, Wallet } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { usePayExamFees } from '@/lib/examFees';
 import { Exam } from '@/lib/types';
@@ -31,5 +31,15 @@ export default function ExamAccessNotice({ access }: { access: NonNullable<Exam[
                 </button>
             )}
         </div>
+    );
+}
+
+/** Shown above Start Exam once the member's exam fee is paid, so they can see it went through. */
+export function FeePaidNote({ amount }: { amount?: number }) {
+    return (
+        <p className="flex items-center gap-1.5 text-xs font-semibold text-emerald-700 dark:text-emerald-300 mb-2">
+            <CheckCircle2 className="w-4 h-4" aria-hidden />
+            Exam fee paid{amount ? ` (${money(amount)})` : ''}. You can start.
+        </p>
     );
 }

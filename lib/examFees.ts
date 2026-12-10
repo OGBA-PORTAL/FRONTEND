@@ -54,6 +54,16 @@ export function useExamFees(churchId: string | undefined, search: string, page: 
     });
 }
 
+/** Paid / unpaid tag for the members on screen. */
+export function useFeeStatuses(ids: string[]) {
+    return useQuery<Record<string, FeeStatus>>({
+        queryKey: ['exam-fee-status', ids.join(',')],
+        queryFn: async () =>
+            (await api.get('/exam-fees/status', { params: { ids: ids.join(',') } })).data.data.statuses,
+        enabled: ids.length > 0,
+    });
+}
+
 export function useFeeRates() {
     return useQuery<FeeRate[]>({
         queryKey: ['exam-fee-rates'],

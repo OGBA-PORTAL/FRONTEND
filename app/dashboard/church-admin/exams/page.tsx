@@ -10,7 +10,7 @@ import { BookOpen, Play, Clock, CheckCircle, Award, Loader2, Lock, Users, Trophy
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useToast } from '@/context/ToastContext';
-import ExamAccessNotice from '@/components/ExamAccessNotice';
+import ExamAccessNotice, { FeePaidNote } from '@/components/ExamAccessNotice';
 import { useState, useEffect } from 'react';
 
 function HourglassIcon({ className }: { className?: string }) {
@@ -272,19 +272,26 @@ export default function ChurchAdminExamsPage() {
                                                     Coming Soon
                                                 </div>
                                             ) : (
-                                                <button
-                                                    onClick={() => startMutation.mutate(exam.id)}
-                                                    disabled={startMutation.isPending}
-                                                    className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl text-white text-sm font-semibold transition-all hover:opacity-90 disabled:opacity-60"
-                                                    style={{ background: 'linear-gradient(135deg, #1e3a8a, #3b82f6)' }}
-                                                >
-                                                    {startMutation.isPending ? (
-                                                        <Loader2 className="w-4 h-4 animate-spin" />
-                                                    ) : (
-                                                        <Play className="w-4 h-4" />
+                                                <>
+                                                    {exam.access?.feePaid && (
+                                                        <FeePaidNote amount={exam.access.amount} />
                                                     )}
-                                                    Start Exam
-                                                </button>
+                                                    <button
+                                                        onClick={() => startMutation.mutate(exam.id)}
+                                                        disabled={startMutation.isPending}
+                                                        className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl text-white text-sm font-semibold transition-all hover:opacity-90 disabled:opacity-60"
+                                                        style={{
+                                                            background: 'linear-gradient(135deg, #1e3a8a, #3b82f6)',
+                                                        }}
+                                                    >
+                                                        {startMutation.isPending ? (
+                                                            <Loader2 className="w-4 h-4 animate-spin" />
+                                                        ) : (
+                                                            <Play className="w-4 h-4" />
+                                                        )}
+                                                        Start Exam
+                                                    </button>
+                                                </>
                                             )}
                                         </div>
                                     </div>
