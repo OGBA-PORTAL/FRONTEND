@@ -1,4 +1,4 @@
-export type ProgrammeType = 'ANNUAL_DUES' | 'LTC' | 'CAMP' | 'HIKING' | 'CONVENTION' | 'LOVE_FEAST' | 'OTHER';
+export type ProgrammeType = 'LTC' | 'CAMP' | 'HIKING' | 'CONVENTION' | 'LOVE_FEAST' | 'OTHER';
 export type ProgrammeStatus = 'DRAFT' | 'PUBLISHED' | 'CLOSED' | 'CANCELLED';
 export type PaymentStatus = 'NOT_REQUIRED' | 'PENDING' | 'PAID';
 
@@ -6,6 +6,7 @@ export interface Programme {
     id: string;
     title: string;
     type: ProgrammeType;
+    kindLabel?: string | null;
     description: string | null;
     imageUrl: string | null;
     startsAt: string | null;
@@ -32,13 +33,12 @@ export interface RegistrationRow {
 }
 
 export const TYPE_LABELS: Record<ProgrammeType, string> = {
-    ANNUAL_DUES: 'Annual Dues',
     LTC: 'Leadership Training Camp',
     CAMP: 'Camp',
     HIKING: 'Hiking',
     CONVENTION: 'Convention',
     LOVE_FEAST: 'Love Feast',
-    OTHER: 'Programme',
+    OTHER: 'Other event',
 };
 
 export const STATUS_LABELS: Record<ProgrammeStatus, string> = {
@@ -47,6 +47,9 @@ export const STATUS_LABELS: Record<ProgrammeStatus, string> = {
     CLOSED: 'Closed',
     CANCELLED: 'Cancelled',
 };
+
+/** What the card calls this kind of event: the custom name for "Other", else the standard label. */
+export const kindName = (p: Pick<Programme, 'type' | 'kindLabel'>) => (p.type === 'OTHER' && p.kindLabel?.trim() ? p.kindLabel.trim() : TYPE_LABELS[p.type]);
 
 export const isPaidProgramme = (p: Pick<Programme, 'fee'>) => (p.fee ?? 0) > 0;
 

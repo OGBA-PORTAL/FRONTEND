@@ -5,12 +5,11 @@ import QRCode from 'qrcode';
 import '@fontsource/big-shoulders/800.css';
 import '@fontsource/jetbrains-mono/400.css';
 import '@fontsource/jetbrains-mono/600.css';
-import { CalendarDays, Coins, Flag, HeartHandshake, Loader2, MapPin, Mountain, Tent, Users, Utensils, Wallet } from 'lucide-react';
-import { Programme, ProgrammeType, TYPE_LABELS, isPaidProgramme, money } from '@/lib/programmes';
+import { CalendarDays, Flag, HeartHandshake, Loader2, MapPin, Mountain, Tent, Users, Utensils, Wallet } from 'lucide-react';
+import { Programme, ProgrammeType, isPaidProgramme, kindName, money } from '@/lib/programmes';
 import s from './ProgrammeTicket.module.css';
 
 const GLYPHS: Record<ProgrammeType, typeof Flag> = {
-    ANNUAL_DUES: Coins,
     LTC: Flag,
     CAMP: Tent,
     HIKING: Mountain,
@@ -75,7 +74,7 @@ export default function ProgrammeTicket({ p, raNumber, busy, onRegister, onCance
                     ) : (
                         <Glyph className={s.glyph} aria-hidden />
                     )}
-                    <span className={s.kind}>{TYPE_LABELS[p.type]}</span>
+                    <span className={s.kind}>{kindName(p)}</span>
                 </div>
 
                 <div className={s.main}>

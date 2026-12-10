@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { CalendarDays, Coins, Flag, ImagePlus, Loader2, Mountain, Tent, Users, Utensils, X } from 'lucide-react';
+import { CalendarDays, Flag, ImagePlus, Loader2, Mountain, Tent, Users, Utensils, X } from 'lucide-react';
 import api from '@/lib/api';
 import { useToast } from '@/context/ToastContext';
 import ProgrammeTicket from '@/components/ProgrammeTicket';
@@ -9,7 +9,6 @@ import DateTimeField from '@/components/DateTimeField';
 import { Programme, ProgrammeStatus, ProgrammeType, TYPE_LABELS, apiMessage, fromLocalInput, toLocalInput } from '@/lib/programmes';
 
 const TYPE_ICONS: Record<ProgrammeType, typeof Flag> = {
-    ANNUAL_DUES: Coins,
     LTC: Flag,
     CAMP: Tent,
     HIKING: Mountain,
@@ -71,6 +70,7 @@ export default function ProgrammeFormModal({ programme, onClose, onSaved }: { pr
     const [f, setF] = useState({
         title: programme?.title ?? '',
         type: (programme?.type ?? 'OTHER') as ProgrammeType,
+        kindLabel: programme?.kindLabel ?? '',
         description: programme?.description ?? '',
         venue: programme?.venue ?? '',
         startsAt: toLocalInput(programme?.startsAt ?? null),
@@ -117,6 +117,7 @@ export default function ProgrammeFormModal({ programme, onClose, onSaved }: { pr
             id: 'preview',
             title: f.title.trim() || 'Untitled programme',
             type: f.type,
+            kindLabel: f.type === 'OTHER' ? f.kindLabel : null,
             description: f.description || null,
             imageUrl: filePreview ?? programme?.imageUrl ?? null,
             startsAt: fromLocalInput(f.startsAt),
@@ -141,6 +142,7 @@ export default function ProgrammeFormModal({ programme, onClose, onSaved }: { pr
         const body = {
             title: f.title.trim(),
             type: f.type,
+            kindLabel: f.type === 'OTHER' ? f.kindLabel.trim() || null : null,
             description: f.description.trim() || null,
             venue: f.venue.trim() || null,
             startsAt: fromLocalInput(f.startsAt),
@@ -198,7 +200,7 @@ export default function ProgrammeFormModal({ programme, onClose, onSaved }: { pr
                                 </div>
                                 <div>
                                     <span className={label}>Kind</span>
-                                    <div className="grid grid-cols-4 gap-2">
+                                    <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
                                         {(Object.keys(TYPE_LABELS) as ProgrammeType[]).map((t) => {
                                             const Icon = TYPE_ICONS[t];
                                             const on = f.type === t;
@@ -218,6 +220,12 @@ export default function ProgrammeFormModal({ programme, onClose, onSaved }: { pr
                                             );
                                         })}
                                     </div>
+                                    {f.type === 'OTHER' && (
+                                        <div className="mt-3">
+                                            <label className={label} htmlFor="pg-kind">Name this kind of event</label>
+                                            <input id="pg-kind" className={field} maxLength={40} value={f.kindLabel} onChange={(e) => set('kindLabel', e.target.value)} placeholder="e.g. Quiz competition, Sports day, Thanksgiving" />
+                                        </div>
+                                    )}
                                 </div>
                                 <div>
                                     <label className={label} htmlFor="pg-desc">What members should know</label>

@@ -1,5 +1,5 @@
 import { Calendar, MapPin, Users, Wallet, HeartHandshake } from 'lucide-react';
-import { Programme, STATUS_LABELS, TYPE_LABELS, formatWhen, isPaidProgramme, money } from '@/lib/programmes';
+import { Programme, STATUS_LABELS, formatWhen, isPaidProgramme, kindName, money } from '@/lib/programmes';
 
 const statusStyle: Record<string, string> = {
     DRAFT: 'bg-slate-100 text-slate-600',
@@ -17,7 +17,7 @@ export default function ProgrammeCard({ p, actions }: { p: Programme; actions?: 
                 <img src={p.imageUrl} alt="" className="h-40 w-full object-cover" />
             ) : (
                 <div className="h-40 w-full flex items-center justify-center text-white text-lg font-bold px-4 text-center" style={{ background: 'linear-gradient(135deg, #1e3a8a, #3b82f6)' }}>
-                    {TYPE_LABELS[p.type]}
+                    {kindName(p)}
                 </div>
             )}
             <div className="p-5 flex flex-col gap-3 flex-1">
