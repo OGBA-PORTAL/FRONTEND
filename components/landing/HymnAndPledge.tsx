@@ -59,10 +59,10 @@ export const HymnAndPledge = () => {
                             </div>
 
                             <p className="px-4 italic font-serif text-white/90">
-                                "This is the message that I bring, <br />
+                                &quot;This is the message that I bring, <br />
                                 A message angels fain would sing; <br />
                                 ‘oh, be ye reconciled,’ thus saith my lord and king, <br />
-                                ‘oh, be ye reconciled to God.’"
+                                ‘oh, be ye reconciled to God.’&quot;
                             </p>
                         </div>
                     </motion.div>

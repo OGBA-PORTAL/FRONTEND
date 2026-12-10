@@ -41,7 +41,7 @@ export const About = () => {
                                 <BookOpen size={32} />
                             </div>
                             <h3 className="text-xl font-bold text-slate-800 mb-4 font-serif italic text-center leading-relaxed">
-                               "Touching the lives of boys… impacting the eternity of men!"
+                               &quot;Touching the lives of boys… impacting the eternity of men!&quot;
                             </h3>
                             <p className="text-slate-500 font-semibold tracking-wide">— vision —</p>
                         </div>

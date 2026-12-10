@@ -175,7 +175,7 @@ export default function AdminReportsPage() {
     const insights = useMemo(() => {
         if (!rawData.length) return null;
 
-        let totalCandidates = rawData.length;
+        const totalCandidates = rawData.length;
         let totalPassed = 0;
         let totalScore = 0;
         

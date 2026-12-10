@@ -254,7 +254,7 @@ export default function MemberDetailsModal({ user, onClose }: MemberDetailsModal
                             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-2">
                                 <div>
                                     <h2 className="text-2xl font-bold text-slate-900 dark:text-slate-100">Edit Profile</h2>
-                                    <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">Update {user.firstName}'s information</p>
+                                    <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">Update {user.firstName}&apos;s information</p>
                                 </div>
                             </div>
 

@@ -11,14 +11,14 @@ import { useAuth } from '@/context/AuthContext';
 
 // Timer Component
 const ExamTimer = ({ initialSeconds, onExpire }: { initialSeconds: number | null; onExpire: () => void }) => {
-    const [timeLeft, setTimeLeft] = useState<number | null>(null);
+    const [timeLeft, setTimeLeft] = useState<number | null>(initialSeconds);
+    const [seenInitial, setSeenInitial] = useState<number | null>(initialSeconds);
 
-    // Initialize only once when initialSeconds is provided
-    useEffect(() => {
-        if (initialSeconds !== null) {
-            setTimeLeft(initialSeconds);
-        }
-    }, [initialSeconds]);
+    // Adopt a new starting value when the prop changes (render-time sync, not an effect)
+    if (initialSeconds !== seenInitial) {
+        setSeenInitial(initialSeconds);
+        if (initialSeconds !== null) setTimeLeft(initialSeconds);
+    }
 
     useEffect(() => {
         if (timeLeft === null) return;

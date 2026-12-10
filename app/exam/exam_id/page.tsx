@@ -51,7 +51,7 @@ const page = () => {
                   Important Note
                 </h4>
                 <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                  Once you click "Start Exam", the timer will begin. Ensure you have a stable internet connection before proceeding.
+                  Once you click &quot;Start Exam&quot;, the timer will begin. Ensure you have a stable internet connection before proceeding.
                 </p>
               </div>
             </div>

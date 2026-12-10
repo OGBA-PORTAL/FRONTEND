@@ -33,14 +33,14 @@ export const Contact = () => {
                     >
                         <span className="text-yellow-600 font-bold tracking-wider uppercase text-sm mb-3 block">Connect With Us</span>
                         <h2 className="text-4xl md:text-6xl font-black text-slate-900 tracking-tight leading-[1.1] mb-6">
-                            Let's Start a <br className="hidden md:block" />
+                            Let&apos;s Start a <br className="hidden md:block" />
                             <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-700 to-blue-500">
                                 Conversation
                             </span>
                         </h2>
 
                         <p className="text-lg md:text-xl text-slate-600 mb-12 leading-relaxed font-light">
-                            Have questions about our programs, membership, or upcoming events? Reach out to us and we'll get back to you as soon as possible.
+                            Have questions about our programs, membership, or upcoming events? Reach out to us and we&apos;ll get back to you as soon as possible.
                         </p>
 
                         <div className="flex flex-col gap-8">
