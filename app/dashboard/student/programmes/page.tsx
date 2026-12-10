@@ -8,6 +8,7 @@ import api from '@/lib/api';
 import { useAuth } from '@/context/AuthContext';
 import { useToast } from '@/context/ToastContext';
 import RegisterDialog from '@/components/RegisterDialog';
+import { usePayOnline } from '@/lib/payments';
 import { Programme, Responses, apiMessage, money } from '@/lib/programmes';
 import { useState } from 'react';
 
@@ -37,6 +38,7 @@ export default function MemberProgrammesPage() {
         },
         onError: (e) => toast.error('Could not register', apiMessage(e, 'Please try again.')),
     });
+    const payOnline = usePayOnline();
     const saveDetails = useMutation({
         mutationFn: ({ id, responses }: { id: string; responses: Responses }) =>
             api.patch(`/programmes/${id}/registrations/${user?.id}/responses`, { responses }),
@@ -74,7 +76,11 @@ export default function MemberProgrammesPage() {
                             raNumber={user?.raNumber ?? ''}
                             busy={
                                 (register.isPending && register.variables?.id === p.id) ||
-                                (cancel.isPending && cancel.variables === p.id)
+                                (cancel.isPending && cancel.variables === p.id) ||
+                                (payOnline.isPending && payOnline.variables?.id === p.myRegistration?.id)
+                            }
+                            onPayOnline={() =>
+                                p.myRegistration && payOnline.mutate({ kind: 'registrations', id: p.myRegistration.id })
                             }
                             onRegister={() =>
                                 (p.formFields?.length ?? 0) > 0

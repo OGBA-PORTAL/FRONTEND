@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Crown, Loader2, Pencil, Trash2, UsersRound, Wallet, X } from 'lucide-react';
 import api from '@/lib/api';
+import { usePayOnline } from '@/lib/payments';
 import { useToast } from '@/context/ToastContext';
 import RegistrationFields from '@/components/RegistrationFields';
 import {
@@ -44,6 +45,7 @@ export default function TeamsPanel({ programme, scope }: { programme: Programme;
     const [payFor, setPayFor] = useState<string | null>(null);
     const [amount, setAmount] = useState('');
 
+    const payOnline = usePayOnline();
     const pay = useMutation({
         mutationFn: ({ teamId, value }: { teamId: string; value: number }) =>
             api.patch(`/programmes/${id}/teams/${teamId}/payment`, { amount: value }),
@@ -208,6 +210,15 @@ export default function TeamsPanel({ programme, scope }: { programme: Programme;
                                                     <Wallet className="w-3 h-3" /> Record team payment
                                                 </button>
                                             ))}
+                                        {t.paymentStatus !== 'PAID' && payFor !== t.id && (
+                                            <button
+                                                onClick={() => payOnline.mutate({ kind: 'teams', id: t.id })}
+                                                disabled={payOnline.isPending}
+                                                className="text-xs text-blue-600 font-semibold flex items-center gap-1 mt-1"
+                                            >
+                                                <Wallet className="w-3 h-3" /> Pay team fee online
+                                            </button>
+                                        )}
                                     </div>
                                 )}
                             </li>

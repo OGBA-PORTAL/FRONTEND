@@ -5,10 +5,12 @@ import { Loader2 } from 'lucide-react';
 import ProtectedRoute from '@/components/ProtectedRoute';
 import api from '@/lib/api';
 import { DuesPayment, DuesYear, formatDate, isOverdue } from '@/lib/dues';
+import { usePayOnline } from '@/lib/payments';
 import { money } from '@/lib/programmes';
 
 function YearCard({ y }: { y: DuesYear }) {
     const mine = y.myDues;
+    const payOnline = usePayOnline();
     const payments = useQuery<DuesPayment[]>({
         queryKey: ['dues', y.id, 'mine'],
         queryFn: async () => (await api.get(`/dues/${y.id}`)).data.data.payments,
@@ -51,9 +53,17 @@ function YearCard({ y }: { y: DuesYear }) {
                 </div>
             </dl>
             {!paid && (
-                <p className="text-xs text-slate-500 mt-3">
-                    Pay the association and ask them to record it. It shows here once recorded.
-                </p>
+                <div className="mt-4 flex flex-wrap items-center gap-3">
+                    <button
+                        onClick={() => payOnline.mutate({ kind: 'dues', id: mine.id })}
+                        disabled={payOnline.isPending}
+                        className="px-4 py-2.5 rounded-xl bg-blue-600 text-white text-sm font-bold disabled:opacity-60 flex items-center gap-2"
+                    >
+                        {payOnline.isPending && <Loader2 className="w-4 h-4 animate-spin" aria-hidden />}
+                        Pay {money(owing)} online
+                    </button>
+                    <p className="text-xs text-slate-500">Or pay the association directly and ask them to record it.</p>
+                </div>
             )}
             {(payments.data?.length ?? 0) > 0 && (
                 <ul className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 text-sm space-y-1">

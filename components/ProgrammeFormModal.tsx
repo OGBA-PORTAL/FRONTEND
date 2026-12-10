@@ -195,7 +195,11 @@ export default function ProgrammeFormModal({
             guestCount: programme?.guestCount ?? 0,
             myRegistration:
                 previewAs === 'after'
-                    ? { paymentStatus: f.paid && Number(f.fee) > 0 ? 'PENDING' : 'NOT_REQUIRED', checkedIn: false }
+                    ? {
+                          id: 'preview',
+                          paymentStatus: f.paid && Number(f.fee) > 0 ? 'PENDING' : 'NOT_REQUIRED',
+                          checkedIn: false,
+                      }
                     : null,
         }),
         [f, filePreview, programme, previewAs],

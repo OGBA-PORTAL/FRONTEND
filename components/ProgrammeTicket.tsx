@@ -52,11 +52,21 @@ interface Props {
     busy: boolean;
     onRegister: () => void;
     onCancel: () => void;
+    /** Pay what is owed online; shown on an unpaid registration. */
+    onPayOnline?: () => void;
     /** Shown on a registered pass when the event asks questions. */
     onEditDetails?: () => void;
 }
 
-export default function ProgrammeTicket({ p, raNumber, busy, onRegister, onCancel, onEditDetails }: Props) {
+export default function ProgrammeTicket({
+    p,
+    raNumber,
+    busy,
+    onRegister,
+    onCancel,
+    onEditDetails,
+    onPayOnline,
+}: Props) {
     const isTeam = p.entryMode === 'TEAM';
     const [qr, setQr] = useState<string | null>(null);
     const mine = p.myRegistration;
@@ -179,9 +189,15 @@ export default function ProgrammeTicket({ p, raNumber, busy, onRegister, onCance
                                         <div className={s.owe}>
                                             {isTeam
                                                 ? `Your church admin pays the team fee of ${money(p.fee!)}.`
-                                                : `Pay ${money(p.fee!)} to your church admin to confirm your place.`}
+                                                : `Pay ${money(p.fee!)} online, or to your church admin, to confirm your place.`}
                                         </div>
                                     ))}
+                                {paid && !isTeam && mine.paymentStatus !== 'PAID' && onPayOnline && (
+                                    <button className={s.cta} onClick={onPayOnline} disabled={busy}>
+                                        <span>Pay online</span>
+                                        <span className={s.price}>{money(p.fee!)}</span>
+                                    </button>
+                                )}
                                 {onEditDetails && !isTeam && (p.formFields?.length ?? 0) > 0 && !mine.checkedIn && (
                                     <button className={s.link} onClick={onEditDetails}>
                                         Edit my details
