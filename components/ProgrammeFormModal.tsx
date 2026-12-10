@@ -5,6 +5,7 @@ import { CalendarDays, Coins, Flag, ImagePlus, Loader2, Mountain, Tent, Users, U
 import api from '@/lib/api';
 import { useToast } from '@/context/ToastContext';
 import ProgrammeTicket from '@/components/ProgrammeTicket';
+import DateTimeField from '@/components/DateTimeField';
 import { Programme, ProgrammeStatus, ProgrammeType, TYPE_LABELS, apiMessage, fromLocalInput, toLocalInput } from '@/lib/programmes';
 
 const TYPE_ICONS: Record<ProgrammeType, typeof Flag> = {
@@ -167,7 +168,7 @@ export default function ProgrammeFormModal({ programme, onClose, onSaved }: { pr
 
     return (
         <div className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-stretch sm:items-center justify-center sm:p-6" role="dialog" aria-modal="true" aria-label={programme ? 'Edit programme' : 'New programme'}>
-            <form onSubmit={save} className="bg-white dark:bg-slate-900 sm:rounded-3xl w-full max-w-[78rem] flex flex-col overflow-hidden shadow-2xl">
+            <form onSubmit={save} className="bg-white dark:bg-slate-900 sm:rounded-3xl w-full max-w-[78rem] max-h-[100dvh] sm:max-h-[calc(100dvh-3rem)] flex flex-col overflow-hidden shadow-2xl">
                 <header className="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
                     <div>
                         <p className="text-[0.68rem] font-semibold tracking-[0.18em] uppercase text-amber-600 dark:text-amber-400">{programme ? 'Edit programme' : 'New programme'}</p>
@@ -222,12 +223,12 @@ export default function ProgrammeFormModal({ programme, onClose, onSaved }: { pr
                             <h3 className={sectionTitle}>When and where</h3>
                             <div className="grid sm:grid-cols-2 gap-4">
                                 <div>
-                                    <label className={label} htmlFor="pg-start">Starts</label>
-                                    <input id="pg-start" type="datetime-local" className={field} value={f.startsAt} onChange={(e) => set('startsAt', e.target.value)} />
+                                    <span className={label}>Starts</span>
+                                    <DateTimeField label="Starts" value={f.startsAt} onChange={(v) => set('startsAt', v)} />
                                 </div>
                                 <div>
-                                    <label className={label} htmlFor="pg-end">Ends</label>
-                                    <input id="pg-end" type="datetime-local" className={field} value={f.endsAt} onChange={(e) => set('endsAt', e.target.value)} />
+                                    <span className={label}>Ends</span>
+                                    <DateTimeField label="Ends" value={f.endsAt} onChange={(v) => set('endsAt', v)} />
                                 </div>
                                 {dateProblem && <p className="sm:col-span-2 text-xs text-red-600 -mt-2">{dateProblem}</p>}
                                 <div className="sm:col-span-2">
@@ -235,8 +236,8 @@ export default function ProgrammeFormModal({ programme, onClose, onSaved }: { pr
                                     <input id="pg-venue" className={field} value={f.venue} onChange={(e) => set('venue', e.target.value)} placeholder="e.g. Baptist Conference Centre, Ogbomoso" />
                                 </div>
                                 <div className="sm:col-span-2">
-                                    <label className={label} htmlFor="pg-deadline">Registration closes <span className="normal-case tracking-normal font-normal">(optional)</span></label>
-                                    <input id="pg-deadline" type="datetime-local" className={field} value={f.registrationDeadline} onChange={(e) => set('registrationDeadline', e.target.value)} />
+                                    <span className={label}>Registration closes <span className="normal-case tracking-normal font-normal">(optional)</span></span>
+                                    <DateTimeField label="Registration closes" value={f.registrationDeadline} onChange={(v) => set('registrationDeadline', v)} placeholder="Open until the programme starts" />
                                     {deadlineProblem && <p className="text-xs text-amber-600 mt-1">{deadlineProblem}</p>}
                                 </div>
                             </div>
