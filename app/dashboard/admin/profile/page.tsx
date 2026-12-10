@@ -60,7 +60,9 @@ export default function AdminProfilePage() {
 
     const passwordMutation = useMutation({
         mutationFn: (data: PasswordForm) => api.patch('/users/me/password', data),
-        onSuccess: () => { setPasswordSuccess(true); setPasswordError(null); resetPassword(); setTimeout(() => setPasswordSuccess(false), 3000); },
+        onSuccess: (res) => {
+            // Changing the password invalidates older sessions; keep this one alive with the fresh token.
+            if (res.data?.token) localStorage.setItem('token', res.data.token); setPasswordSuccess(true); setPasswordError(null); resetPassword(); setTimeout(() => setPasswordSuccess(false), 3000); },
         onError: (err: any) => setPasswordError(err?.response?.data?.message ?? 'Password change failed'),
     });
 

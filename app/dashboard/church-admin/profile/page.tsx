@@ -51,7 +51,9 @@ export default function ChurchAdminProfilePage() {
 
     const passwordMutation = useMutation({
         mutationFn: (data: PasswordForm) => api.patch('/users/me/password', data),
-        onSuccess: () => { toast.success('Password Changed', 'Your password has been updated.'); resetPw(); },
+        onSuccess: (res) => {
+            // Changing the password invalidates older sessions; keep this one alive with the fresh token.
+            if (res.data?.token) localStorage.setItem('token', res.data.token); toast.success('Password Changed', 'Your password has been updated.'); resetPw(); },
         onError: (err: any) => toast.error('Password Change Failed', err?.response?.data?.message ?? 'Could not change password.'),
     });
 

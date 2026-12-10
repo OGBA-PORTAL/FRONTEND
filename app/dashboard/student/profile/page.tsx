@@ -71,7 +71,9 @@ export default function StudentProfilePage() {
 
     const passwordMutation = useMutation({
         mutationFn: (data: PasswordForm) => api.patch('/users/me/password', data),
-        onSuccess: () => {
+        onSuccess: (res) => {
+            // Changing the password invalidates older sessions; keep this one alive with the fresh token.
+            if (res.data?.token) localStorage.setItem('token', res.data.token);
             setPasswordSuccess(true);
             setPasswordError(null);
             resetPassword();
