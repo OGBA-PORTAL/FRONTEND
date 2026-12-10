@@ -6,7 +6,8 @@ import { ChevronDown, Loader2, Plus, Wallet } from 'lucide-react';
 import ProtectedRoute from '@/components/ProtectedRoute';
 import api from '@/lib/api';
 import { useToast } from '@/context/ToastContext';
-import { ChurchDues, DuesYear, formatDate, isOverdue } from '@/lib/dues';
+import DuesAmounts from '@/components/DuesAmounts';
+import { ChurchDuesRow, DuesYear, formatDate, isOverdue } from '@/lib/dues';
 import { apiMessage, money } from '@/lib/programmes';
 
 const input =
@@ -15,7 +16,7 @@ const input =
 function YearDetail({ y }: { y: DuesYear }) {
     const qc = useQueryClient();
     const toast = useToast();
-    const detail = useQuery<{ totals: NonNullable<DuesYear['totals']>; churches: ChurchDues[] }>({
+    const detail = useQuery<{ totals: NonNullable<DuesYear['totals']>; churches: ChurchDuesRow[] }>({
         queryKey: ['dues', y.id],
         queryFn: async () => (await api.get(`/dues/${y.id}`)).data.data,
     });
@@ -47,6 +48,15 @@ function YearDetail({ y }: { y: DuesYear }) {
         onError: (e) => toast.error('Failed', apiMessage(e, 'Please try again.')),
     });
 
+    const giveAmount = useMutation({
+        mutationFn: (v: { churchId: string; amount: number }) => api.put(`/dues/${y.id}/amounts`, { amounts: [v] }),
+        onSuccess: () => {
+            refresh();
+            toast.success('Amount set', 'The church can now pay it.');
+        },
+        onError: (e) => toast.error('Failed', apiMessage(e, 'Please try again.')),
+    });
+
     if (detail.isLoading || !detail.data)
         return (
             <div className="p-4">
@@ -67,11 +77,36 @@ function YearDetail({ y }: { y: DuesYear }) {
                 </thead>
                 <tbody>
                     {detail.data.churches.map((c) => {
+                        if (c.id === null || c.amountDue === null)
+                            return (
+                                <tr key={c.churchId} className="border-t border-slate-100 dark:border-slate-800">
+                                    <td className="py-2 dark:text-slate-200">{c.churchName}</td>
+                                    <td colSpan={3} className="text-slate-400">
+                                        Amount not set
+                                    </td>
+                                    <td className="text-right">
+                                        <button
+                                            onClick={() => {
+                                                const v = window.prompt(
+                                                    `Amount ${c.churchName} owes for ${y.year} (₦)`,
+                                                );
+                                                if (v !== null && v.trim() !== '' && Number(v) >= 0)
+                                                    giveAmount.mutate({ churchId: c.churchId, amount: Number(v) });
+                                            }}
+                                            className="text-xs text-blue-600 font-semibold"
+                                        >
+                                            Set amount
+                                        </button>
+                                    </td>
+                                </tr>
+                            );
+                        const rowId = c.id;
+                        const owed = c.amountDue;
                         const paid = c.paymentStatus === 'PAID';
                         return (
-                            <tr key={c.id} className="border-t border-slate-100 dark:border-slate-800 align-top">
+                            <tr key={rowId} className="border-t border-slate-100 dark:border-slate-800 align-top">
                                 <td className="py-2 dark:text-slate-200">{c.churchName}</td>
-                                <td className="dark:text-slate-300">{money(Number(c.amountDue))}</td>
+                                <td className="dark:text-slate-300">{money(owed)}</td>
                                 <td className="dark:text-slate-300">{money(Number(c.amountPaid))}</td>
                                 <td>
                                     <span
@@ -87,13 +122,13 @@ function YearDetail({ y }: { y: DuesYear }) {
                                     </span>
                                 </td>
                                 <td className="text-right">
-                                    {payFor === c.id ? (
+                                    {payFor === rowId ? (
                                         <form
                                             className="flex flex-wrap gap-1 justify-end"
                                             onSubmit={(e) => {
                                                 e.preventDefault();
                                                 const v = Number(amount);
-                                                if (v > 0) pay.mutate({ rowId: c.id, amount: v, note });
+                                                if (v > 0) pay.mutate({ rowId: rowId, amount: v, note });
                                             }}
                                         >
                                             <input
@@ -130,12 +165,8 @@ function YearDetail({ y }: { y: DuesYear }) {
                                             {!paid && (
                                                 <button
                                                     onClick={() => {
-                                                        setPayFor(c.id);
-                                                        setAmount(
-                                                            String(
-                                                                Math.max(Number(c.amountDue) - Number(c.amountPaid), 0),
-                                                            ),
-                                                        );
+                                                        setPayFor(rowId);
+                                                        setAmount(String(Math.max(owed - Number(c.amountPaid), 0)));
                                                     }}
                                                     className="text-xs text-blue-600 flex items-center gap-1"
                                                 >
@@ -146,10 +177,10 @@ function YearDetail({ y }: { y: DuesYear }) {
                                                 onClick={() => {
                                                     const v = window.prompt(
                                                         `Amount ${c.churchName} owes for ${y.year} (₦)`,
-                                                        String(c.amountDue),
+                                                        String(owed),
                                                     );
                                                     if (v !== null && v.trim() !== '' && Number(v) >= 0)
-                                                        adjust.mutate({ rowId: c.id, amountDue: Number(v) });
+                                                        adjust.mutate({ rowId: rowId, amountDue: Number(v) });
                                                 }}
                                                 className="text-xs text-slate-500 hover:underline"
                                             >
@@ -176,12 +207,15 @@ export default function AdminDuesPage() {
     });
     const [open, setOpen] = useState<string | null>(null);
     const [creating, setCreating] = useState(false);
-    const [form, setForm] = useState({ year: String(new Date().getFullYear() + 1), amount: '', dueDate: '', note: '' });
+    const [form, setForm] = useState({ year: String(new Date().getFullYear() + 1), dueDate: '', note: '' });
+    const [amounts, setAmounts] = useState<Record<string, string>>({});
     const create = useMutation({
         mutationFn: () =>
             api.post('/dues', {
                 year: Number(form.year),
-                amount: Number(form.amount),
+                amounts: Object.entries(amounts)
+                    .filter(([, v]) => v !== '' && Number(v) >= 0)
+                    .map(([churchId, v]) => ({ churchId, amount: Number(v) })),
                 dueDate: form.dueDate || null,
                 note: form.note || null,
             }),
@@ -189,11 +223,12 @@ export default function AdminDuesPage() {
             setCreating(false);
             qc.invalidateQueries({ queryKey: ['dues'] });
             setOpen(res.data.data.year.id);
-            toast.success('Dues set up', `Every church now owes ${money(Number(form.amount))} for ${form.year}.`);
+            setAmounts({});
+            toast.success('Dues set up', `${form.year} amounts are saved. Churches with no amount owe nothing yet.`);
         },
         onError: (e) => toast.error('Could not set up the dues', apiMessage(e, 'Please try again.')),
     });
-    const canCreate = Number(form.year) >= 2000 && form.amount !== '' && Number(form.amount) >= 0;
+    const canCreate = Number(form.year) >= 2000;
 
     return (
         <ProtectedRoute allowedRoles={['SYSTEM_ADMIN', 'ASSOCIATION_OFFICER']}>
@@ -219,7 +254,7 @@ export default function AdminDuesPage() {
                             e.preventDefault();
                             if (canCreate) create.mutate();
                         }}
-                        className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 grid gap-3 sm:grid-cols-4 items-end"
+                        className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 grid gap-3 sm:grid-cols-3 items-end"
                     >
                         <label className="text-sm dark:text-slate-200">
                             Year
@@ -231,16 +266,6 @@ export default function AdminDuesPage() {
                             />
                         </label>
                         <label className="text-sm dark:text-slate-200">
-                            Amount per church (₦)
-                            <input
-                                type="number"
-                                min="0"
-                                className={`${input} w-full mt-1`}
-                                value={form.amount}
-                                onChange={(e) => setForm({ ...form, amount: e.target.value })}
-                            />
-                        </label>
-                        <label className="text-sm dark:text-slate-200">
                             Due date (optional)
                             <input
                                 type="date"
@@ -249,6 +274,10 @@ export default function AdminDuesPage() {
                                 onChange={(e) => setForm({ ...form, dueDate: e.target.value })}
                             />
                         </label>
+                        <div className="sm:col-span-3">
+                            <p className="text-sm font-semibold dark:text-slate-200 mb-2">What each church pays</p>
+                            <DuesAmounts previousYearId={years[0]?.id} value={amounts} onChange={setAmounts} />
+                        </div>
                         <div className="flex gap-2">
                             <button
                                 disabled={!canCreate || create.isPending}
@@ -271,7 +300,8 @@ export default function AdminDuesPage() {
                     <Loader2 className="w-6 h-6 animate-spin text-slate-400" />
                 ) : years.length === 0 ? (
                     <p className="text-slate-500 text-sm">
-                        No year set up yet. Use &quot;Set up a year&quot; to give every church its dues for that year.
+                        No year set up yet. Use &quot;Set up a year&quot; to give each church the amount it pays for
+                        that year.
                     </p>
                 ) : (
                     years.map((y) => (
@@ -289,8 +319,8 @@ export default function AdminDuesPage() {
                                         {y.year}
                                     </p>
                                     <p className="text-xs text-slate-500">
-                                        {money(Number(y.amount))} per church
-                                        {y.dueDate ? `, due ${formatDate(y.dueDate)}` : ''}
+                                        {y.dueDate ? `Due ${formatDate(y.dueDate)}` : 'Amount set per church'}
+                                        {y.totals && y.totals.notSet > 0 ? ` · ${y.totals.notSet} not set` : ''}
                                     </p>
                                 </div>
                                 {y.totals && (
