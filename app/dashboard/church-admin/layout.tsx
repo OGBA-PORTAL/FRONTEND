@@ -7,7 +7,7 @@ import {
     LayoutDashboard, BookOpen, Award, User, Users,
     LogOut, ChevronRight, Menu, X, Bell, ChevronDown,
     PanelLeftClose, PanelLeftOpen, UserCircle, Shield, FileText, Home
-    , CalendarDays
+    , CalendarDays, Landmark
 } from 'lucide-react';
 import { useState } from 'react';
 import Image from 'next/image';
@@ -26,6 +26,7 @@ const memberNav = [
 const adminNav = [
     { href: '/dashboard/church-admin/members', label: 'Church Members', icon: Users },
     { href: '/dashboard/church-admin/programmes', label: 'Programmes', icon: CalendarDays },
+    { href: '/dashboard/church-admin/dues', label: 'Annual dues', icon: Landmark },
     { href: '/dashboard/church-admin/reports', label: 'Official Reports', icon: FileText },
 ];
 
