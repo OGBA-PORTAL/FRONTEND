@@ -4,7 +4,15 @@ export interface DuesYear {
     amount: number;
     dueDate: string | null;
     note: string | null;
-    totals?: { churches: number; paid: number; expected: number; collected: number; outstanding: number };
+    totals?: {
+        churches: number;
+        paid: number;
+        expected: number;
+        collected: number;
+        outstanding: number;
+        /** Churches the admin has not given an amount to yet. */
+        notSet: number;
+    };
     myDues?: ChurchDues | null;
 }
 export interface ChurchDues {
@@ -16,11 +24,41 @@ export interface ChurchDues {
     paymentStatus: 'PENDING' | 'PAID';
     paidAt: string | null;
 }
+/** One church in the association's year view. A church with no amount yet has id and amountDue null. */
+export interface ChurchDuesRow {
+    id: string | null;
+    churchId: string;
+    churchName: string;
+    amountDue: number | null;
+    amountPaid: number;
+    paymentStatus: 'PENDING' | 'PAID' | null;
+}
 export interface DuesPayment {
     id: string;
     amount: number;
     note: string | null;
     createdAt: string;
+}
+
+/** Reads a church-and-amount sheet (Church, Amount) and matches the church names to real churches. */
+export function matchAmounts(
+    rows: Record<string, unknown>[],
+    churches: { id: string; name: string }[],
+): { amounts: Record<string, string>; unmatched: string[] } {
+    const norm = (s: string) => s.trim().toLowerCase().replace(/\s+/g, ' ');
+    const byName = new Map(churches.map((c) => [norm(c.name), c.id]));
+    const amounts: Record<string, string> = {};
+    const unmatched: string[] = [];
+    for (const r of rows) {
+        const key = (re: RegExp) => Object.keys(r).find((k) => re.test(k.trim().toLowerCase()));
+        const name = String(r[key(/church/) ?? ''] ?? '').trim();
+        const raw = String(r[key(/amount|due|fee/) ?? ''] ?? '').replace(/[₦,\s]/g, '');
+        if (!name) continue;
+        const id = byName.get(norm(name));
+        if (id && raw !== '' && Number(raw) >= 0) amounts[id] = raw;
+        else unmatched.push(name);
+    }
+    return { amounts, unmatched };
 }
 
 export const formatDate = (d: string | null) =>

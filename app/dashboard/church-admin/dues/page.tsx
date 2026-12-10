@@ -16,7 +16,16 @@ function YearCard({ y }: { y: DuesYear }) {
         queryFn: async () => (await api.get(`/dues/${y.id}`)).data.data.payments,
         enabled: !!mine && Number(mine.amountPaid) > 0,
     });
-    if (!mine) return null;
+    if (!mine)
+        return (
+            <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5">
+                <p className="text-xs font-semibold tracking-widest uppercase text-slate-400">Annual dues</p>
+                <h2 className="text-2xl font-extrabold text-slate-900 dark:text-slate-100">{y.year}</h2>
+                <p className="text-sm text-slate-500 mt-2">
+                    The association has not set your church&apos;s amount for {y.year} yet. Nothing is owed until it is.
+                </p>
+            </div>
+        );
     const paid = mine.paymentStatus === 'PAID';
     const owing = Math.max(Number(mine.amountDue) - Number(mine.amountPaid), 0);
     const overdue = isOverdue(y, paid);
