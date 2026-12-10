@@ -1,31 +1,39 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import Link from 'next/link';
+import { useQuery } from '@tanstack/react-query';
 import { CheckCircle2, X } from 'lucide-react';
-import { useMyPayments } from '@/lib/payments';
+import api from '@/lib/api';
+import { PaidPayment } from '@/lib/payments';
 import { money } from '@/lib/programmes';
 
 const KEY = 'ogba-seen-payments';
 const DAY = 24 * 60 * 60 * 1000;
 
+const readSeen = (): string[] => {
+    if (typeof window === 'undefined') return [];
+    try {
+        return JSON.parse(localStorage.getItem(KEY) ?? '[]');
+    } catch {
+        return [];
+    }
+};
+
 /** "Payment received" with a receipt link, for a payment made in the last day, until it is dismissed. */
 export default function PaymentBanner() {
-    const { data = [] } = useMyPayments();
-    const [seen, setSeen] = useState<string[] | null>(null);
-    const [now, setNow] = useState(0);
-    useEffect(() => {
-        setNow(Date.now());
-        try {
-            setSeen(JSON.parse(localStorage.getItem(KEY) ?? '[]'));
-        } catch {
-            setSeen([]);
-        }
-    }, []);
-    const fresh = seen && data.find((p) => !seen.includes(p.id) && now - new Date(p.paidAt).getTime() < DAY);
-    if (!fresh) return null;
+    const [seen, setSeen] = useState<string[]>(readSeen);
+    // The list is empty until it loads in the browser, so the server and first client render agree (no banner).
+    const { data: fresh } = useQuery<PaidPayment | null>({
+        queryKey: ['my-payments', 'recent'],
+        queryFn: async () => {
+            const all: PaidPayment[] = (await api.get('/payments/mine')).data.data.payments;
+            return all.find((p) => Date.now() - new Date(p.paidAt).getTime() < DAY) ?? null;
+        },
+    });
+    if (!fresh || seen.includes(fresh.id)) return null;
     const dismiss = () => {
-        const next = [...(seen ?? []), fresh.id].slice(-50);
+        const next = [...seen, fresh.id].slice(-50);
         localStorage.setItem(KEY, JSON.stringify(next));
         setSeen(next);
     };
