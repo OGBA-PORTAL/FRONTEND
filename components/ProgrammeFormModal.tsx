@@ -303,14 +303,14 @@ export default function ProgrammeFormModal({ programme, onClose, onSaved }: { pr
                             </div>
                             <div className="mt-5">
                                 <span className={label}>Who enters</span>
-                                <Segmented value={f.teamMode ? 'team' : 'one'} onChange={(v) => set('teamMode', v === 'team')} options={[{ value: 'one', label: 'Individual members' }, { value: 'team', label: 'Teams' }]} />
+                                <Segmented value={f.teamMode ? 'team' : 'one'} onChange={(v) => set('teamMode', v === 'team')} options={[{ value: 'one', label: 'Individual members' }, { value: 'team', label: 'Church teams' }]} />
                                 {f.teamMode && (
                                     <>
                                         <div className="grid grid-cols-2 gap-3 mt-2">
                                             <input aria-label="Smallest team" type="number" min="1" className={field} value={f.teamMin} onChange={(e) => set('teamMin', e.target.value)} placeholder="Smallest team (default 2)" />
                                             <input aria-label="Largest team" type="number" min="1" className={field} value={f.teamMax} onChange={(e) => set('teamMax', e.target.value)} placeholder="Largest team (default 30)" />
                                         </div>
-                                        <p className="text-xs text-slate-500 dark:text-slate-400 mt-2">Church admins enter a team: a name, a captain and its members. The fee and the places above count per team. The questions below are answered once per team.</p>
+                                        <p className="text-xs text-slate-500 dark:text-slate-400 mt-2">Each church enters one team: the church marching, with its members and an optional captain. The fee and the places above count per church. The questions below are answered once per team.</p>
                                         {teamProblem && <p className="text-xs text-red-600 mt-1">{teamProblem}</p>}
                                     </>
                                 )}

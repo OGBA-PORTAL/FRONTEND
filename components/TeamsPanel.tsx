@@ -58,13 +58,13 @@ export default function TeamsPanel({ programme, scope }: { programme: Programme;
     return (
         <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5">
             <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
-                <h2 className="font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2"><UsersRound className="w-5 h-5 text-amber-500" /> Teams ({list.length})</h2>
-                {scope === 'church' && (
-                    <button onClick={() => setEditing('new')} className="px-3 py-2 rounded-lg bg-blue-600 text-white text-sm flex items-center gap-2"><UsersRound className="w-4 h-4" /> Enter a team</button>
+                <h2 className="font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2"><UsersRound className="w-5 h-5 text-amber-500" /> {scope === 'church' ? 'Our team' : `Churches marching (${list.length})`}</h2>
+                {scope === 'church' && list.length === 0 && !teams.isLoading && (
+                    <button onClick={() => setEditing('new')} className="px-3 py-2 rounded-lg bg-blue-600 text-white text-sm flex items-center gap-2"><UsersRound className="w-4 h-4" /> Enter our team</button>
                 )}
             </div>
             {teams.isLoading ? <Loader2 className="w-5 h-5 animate-spin" /> : list.length === 0 ? (
-                <p className="text-sm text-slate-500">No team entered yet. A team has {min} to {max} members.</p>
+                <p className="text-sm text-slate-500">Your church has not entered yet. A team has {min} to {max} members.</p>
             ) : (
                 <ul className="grid gap-3 md:grid-cols-2">
                     {list.map((t) => {
@@ -80,7 +80,7 @@ export default function TeamsPanel({ programme, scope }: { programme: Programme;
                                         <div className="flex gap-1">
                                             {!locked && <button onClick={() => setEditing(t)} aria-label={`Edit ${t.name}`} className="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"><Pencil className="w-4 h-4" /></button>}
                                             {!locked && Number(t.amountPaid) === 0 && (
-                                                <button onClick={() => window.confirm(`Withdraw ${t.name}?`) && withdraw.mutate(t.id)} aria-label={`Withdraw ${t.name}`} className="p-1.5 rounded-lg text-slate-500 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20"><Trash2 className="w-4 h-4" /></button>
+                                                <button onClick={() => window.confirm(`Withdraw ${t.name} from this event?`) && withdraw.mutate(t.id)} aria-label={`Withdraw ${t.name}`} className="p-1.5 rounded-lg text-slate-500 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20"><Trash2 className="w-4 h-4" /></button>
                                             )}
                                         </div>
                                     )}
@@ -129,7 +129,6 @@ function TeamDialog({ programme, team, onClose, onSaved }: { programme: Programm
     const fields = programme.formFields ?? [];
     const min = programme.teamMin ?? 2;
     const max = programme.teamMax ?? 30;
-    const [name, setName] = useState(team?.name ?? '');
     const [picked, setPicked] = useState<string[]>(team?.members.map((m) => m.id) ?? []);
     const [captain, setCaptain] = useState<string>(team?.captainId ?? '');
     const [values, setValues] = useState<Responses>(team?.responses ?? {});
@@ -150,7 +149,7 @@ function TeamDialog({ programme, team, onClose, onSaved }: { programme: Programm
     const save = useMutation({
         mutationFn: (body: Record<string, unknown>) => (team ? api.patch(`/programmes/${programme.id}/teams/${team.id}`, body) : api.post(`/programmes/${programme.id}/teams`, body)),
         onSuccess: () => {
-            toast.success(team ? 'Team updated' : 'Team entered', team ? 'The changes are saved.' : `${name.trim()} is entered.`);
+            toast.success(team ? 'Team updated' : 'Team entered', team ? 'The changes are saved.' : 'Your church is entered.');
             onSaved();
         },
         onError: (e) => toast.error('Could not save the team', apiMessage(e, 'Please try again.')),
@@ -159,29 +158,24 @@ function TeamDialog({ programme, team, onClose, onSaved }: { programme: Programm
     const sizeProblem = picked.length < min ? `Pick at least ${min} members.` : picked.length > max ? `At most ${max} members.` : null;
     const submit = (e: React.FormEvent) => {
         e.preventDefault();
-        if (name.trim().length < 2) return toast.error('Name the team', 'Give the team a name.');
         if (sizeProblem) return toast.error('Check the members', sizeProblem);
         const missing = missingAnswers(fields, values);
         setErrors(missing);
         if (Object.keys(missing).length) return;
-        save.mutate({ name: name.trim(), memberIds: picked, captainId: captain && picked.includes(captain) ? captain : null, responses: values });
+        save.mutate({ memberIds: picked, captainId: captain && picked.includes(captain) ? captain : null, responses: values });
     };
 
     return (
-        <div className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-3 sm:p-8" onMouseDown={(e) => e.target === e.currentTarget && !save.isPending && onClose()} role="dialog" aria-modal="true" aria-label={team ? 'Edit team' : 'Enter a team'}>
+        <div className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-3 sm:p-8" onMouseDown={(e) => e.target === e.currentTarget && !save.isPending && onClose()} role="dialog" aria-modal="true" aria-label={team ? 'Edit team' : 'Enter our team'}>
             <form onSubmit={submit} className="bg-white dark:bg-slate-900 rounded-3xl w-full max-w-2xl max-h-[calc(100dvh-2rem)] flex flex-col overflow-hidden shadow-2xl">
                 <div className="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-start justify-between gap-4">
                     <div>
-                        <p className="text-[0.68rem] font-semibold tracking-[0.18em] uppercase text-amber-600 dark:text-amber-400">{team ? 'Edit team' : 'Enter a team'}</p>
+                        <p className="text-[0.68rem] font-semibold tracking-[0.18em] uppercase text-amber-600 dark:text-amber-400">{team ? 'Edit our team' : 'Enter our team'}</p>
                         <h2 className="text-lg font-extrabold text-slate-900 dark:text-slate-100 leading-tight">{programme.title}</h2>
                     </div>
                     <button type="button" onClick={onClose} aria-label="Close" className="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800"><X className="w-5 h-5 text-slate-500" /></button>
                 </div>
                 <div className="p-6 overflow-y-auto space-y-5">
-                    <div>
-                        <label htmlFor="team-name" className="block text-sm font-medium text-slate-800 dark:text-slate-100 mb-1.5">Team name <span className="text-red-500">*</span></label>
-                        <input id="team-name" className={input} value={name} onChange={(e) => setName(e.target.value)} maxLength={60} placeholder="e.g. Lions Troop" />
-                    </div>
                     <div>
                         <div className="flex items-center justify-between mb-1.5">
                             <span className="text-sm font-medium text-slate-800 dark:text-slate-100">Members <span className="text-xs font-normal text-slate-400">({picked.length} picked, {min} to {max})</span></span>
@@ -212,7 +206,7 @@ function TeamDialog({ programme, team, onClose, onSaved }: { programme: Programm
                     <div className="flex gap-2">
                         <button type="button" onClick={onClose} disabled={save.isPending} className="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-sm text-slate-700 dark:text-slate-200">Cancel</button>
                         <button disabled={save.isPending} className="px-5 py-2.5 rounded-xl text-sm font-bold bg-[#0e1a45] text-white dark:bg-amber-400 dark:text-[#0e1a45] flex items-center gap-2 disabled:opacity-60">
-                            {save.isPending && <Loader2 className="w-4 h-4 animate-spin" />} {team ? 'Save team' : 'Enter team'}
+                            {save.isPending && <Loader2 className="w-4 h-4 animate-spin" />} {team ? 'Save team' : 'Enter our team'}
                         </button>
                     </div>
                 </div>
