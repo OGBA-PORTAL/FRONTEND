@@ -13,6 +13,7 @@ interface Row {
     firstName: string;
     lastName: string;
     rank: string;
+    password: string;
 }
 interface RowResult {
     row: number;
@@ -23,6 +24,7 @@ interface RowResult {
     error?: string;
     raNumber?: string;
     tempPassword?: string;
+    chosenPassword?: boolean;
 }
 interface Outcome {
     summary: { total: number; ok: number; problems: number };
@@ -30,7 +32,7 @@ interface Outcome {
 }
 
 const MAX_ROWS = 300;
-const emptyRow = (): Row => ({ firstName: '', lastName: '', rank: '' });
+const emptyRow = (): Row => ({ firstName: '', lastName: '', rank: '', password: '' });
 const inputCls =
     'w-full px-3 py-2 border border-slate-200 dark:border-slate-700 dark:bg-slate-800 rounded-lg text-sm focus:outline-none focus:border-blue-500 dark:text-slate-200';
 
@@ -72,7 +74,12 @@ export default function RegisterMembersModal({
     const submit = async (dryRun: boolean) => {
         setBusy(true);
         try {
-            const members = filled.map((r) => ({ firstName: r.firstName.trim(), lastName: r.lastName.trim(), rank: r.rank || null }));
+            const short = filled.find((r) => r.password.trim() !== '' && r.password.trim().length < 6);
+            if (short) {
+                toast.error('Password too short', `${short.firstName} ${short.lastName}: use at least 6 characters, or leave it empty to get a temporary one.`);
+                return;
+            }
+            const members = filled.map((r) => ({ firstName: r.firstName.trim(), lastName: r.lastName.trim(), rank: r.rank || null, password: r.password.trim() || undefined }));
             const res = await api.post('/users/members', { members, dryRun });
             if (dryRun) {
                 setPreview(res.data.data);
@@ -93,9 +100,9 @@ export default function RegisterMembersModal({
             const wb = XLSX.read(await file.arrayBuffer());
             const records = XLSX.utils.sheet_to_json<Record<string, unknown>>(wb.Sheets[wb.SheetNames[0]], { defval: '' });
             const parsed = records
-                .map((r) => ({ firstName: pick(r, 'firstname', 'first'), lastName: pick(r, 'lastname', 'surname', 'last'), rank: pick(r, 'rank', 'currentrank') }))
+                .map((r) => ({ firstName: pick(r, 'firstname', 'first'), lastName: pick(r, 'lastname', 'surname', 'last'), rank: pick(r, 'rank', 'currentrank'), password: pick(r, 'password') }))
                 .filter((r) => r.firstName || r.lastName);
-            if (parsed.length === 0) return toast.error('Nothing found', 'Use the template: columns First Name, Last Name, Rank.');
+            if (parsed.length === 0) return toast.error('Nothing found', 'Use the template: columns First Name, Last Name, Rank, Password (optional).');
             if (parsed.length > MAX_ROWS) return toast.error('Too many rows', `Import at most ${MAX_ROWS} members at a time.`);
             setPreview(null);
             setRows(parsed);
@@ -105,7 +112,7 @@ export default function RegisterMembersModal({
     };
 
     const downloadTemplate = () => {
-        const ws = XLSX.utils.aoa_to_sheet([['First Name', 'Last Name', 'Rank'], ['Samuel', 'Adebayo', ranks[0]?.name ?? '']]);
+        const ws = XLSX.utils.aoa_to_sheet([['First Name', 'Last Name', 'Rank', 'Password'], ['Samuel', 'Adebayo', ranks[0]?.name ?? '', 'leave empty for a temporary one']]);
         const wb = XLSX.utils.book_new();
         XLSX.utils.book_append_sheet(wb, ws, 'Members');
         XLSX.writeFile(wb, 'ra-members-template.xlsx');
@@ -113,7 +120,7 @@ export default function RegisterMembersModal({
 
     const created: Credential[] = (done?.rows ?? [])
         .filter((r) => r.status === 'created' && r.raNumber && r.tempPassword)
-        .map((r) => ({ firstName: r.firstName, lastName: r.lastName, raNumber: r.raNumber!, tempPassword: r.tempPassword! }));
+        .map((r) => ({ firstName: r.firstName, lastName: r.lastName, raNumber: r.raNumber!, tempPassword: r.tempPassword!, chosen: !!r.chosenPassword }));
 
     const download = () => {
         const url = URL.createObjectURL(new Blob([credentialsCsv(created)], { type: 'text/csv' }));
@@ -150,7 +157,7 @@ export default function RegisterMembersModal({
                             </p>
                             <div className="overflow-x-auto">
                                 <table className="w-full text-sm">
-                                    <thead><tr className="text-left text-xs text-slate-500"><th className="py-2">Name</th><th>RA number</th><th>Temporary password</th></tr></thead>
+                                    <thead><tr className="text-left text-xs text-slate-500"><th className="py-2">Name</th><th>RA number</th><th>Password</th></tr></thead>
                                     <tbody>
                                         {done.rows.map((r) => (
                                             <tr key={r.row} className="border-t border-slate-100 dark:border-slate-800">
@@ -183,7 +190,7 @@ export default function RegisterMembersModal({
                                     const res = preview?.rows.find((p) => p.row === filled.indexOf(r) + 1 && filled.includes(r));
                                     return (
                                         <div key={i}>
-                                            <div className="grid grid-cols-[1fr_1fr_1fr_auto] gap-2 items-center">
+                                            <div className="grid grid-cols-[1fr_1fr_1fr_1fr_auto] gap-2 items-center">
                                                 <input className={inputCls} placeholder="First name" value={r.firstName} onChange={(e) => update(i, { firstName: e.target.value })} />
                                                 <input className={inputCls} placeholder="Last name" value={r.lastName} onChange={(e) => update(i, { lastName: e.target.value })} />
                                                 <select className={inputCls} value={ranks.some((k) => k.name === r.rank) ? r.rank : r.rank ? '__other' : ''} onChange={(e) => update(i, { rank: e.target.value })}>
@@ -191,6 +198,7 @@ export default function RegisterMembersModal({
                                                     {r.rank && !ranks.some((k) => k.name === r.rank) && <option value="__other">{r.rank} (not recognised)</option>}
                                                     {ranks.map((k) => <option key={k.id} value={k.name}>{k.name}</option>)}
                                                 </select>
+                                                <input className={inputCls} placeholder="Password (optional)" autoComplete="off" value={r.password} onChange={(e) => update(i, { password: e.target.value })} />
                                                 <button onClick={() => setRows((rs) => (rs.length > 1 ? rs.filter((_, idx) => idx !== i) : rs))} aria-label="Remove row" className="p-2 text-slate-400 hover:text-red-500"><Trash2 className="w-4 h-4" /></button>
                                             </div>
                                             {res && res.status !== 'valid' && <p className="text-xs text-red-600 mt-1 flex items-center gap-1"><AlertCircle className="w-3 h-3" />{res.error}</p>}
@@ -208,7 +216,7 @@ export default function RegisterMembersModal({
                                     <Plus className="w-4 h-4" /> Add more rows
                                 </button>
                             )}
-                            <p className="text-xs text-slate-500 mt-4">Choose each member&apos;s <b>current rank</b>; their next exam will be the next rank up. Leave empty for new members.</p>
+                            <p className="text-xs text-slate-500 mt-4">Choose each member&apos;s <b>current rank</b>; their next exam will be the next rank up. Leave empty for new members. Type a <b>password</b> (at least 6 characters) to choose it yourself, or leave it empty and the system makes a temporary one the member must change at first login.</p>
                             {preview && (
                                 <div className={`mt-4 p-3 rounded-xl text-sm flex items-center gap-2 ${preview.summary.problems ? 'bg-amber-50 text-amber-800 dark:bg-amber-900/20 dark:text-amber-300' : 'bg-emerald-50 text-emerald-700 dark:bg-emerald-900/20 dark:text-emerald-300'}`}>
                                     {preview.summary.problems ? <AlertCircle className="w-4 h-4" /> : <CheckCircle className="w-4 h-4" />}

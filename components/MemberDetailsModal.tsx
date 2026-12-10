@@ -140,11 +140,11 @@ export default function MemberDetailsModal({ user, onClose }: MemberDetailsModal
     });
 
     const resetPasswordMutation = useMutation({
-        mutationFn: (newPass: string) => api.patch(`/users/${user.id}/force-password-reset`, { newPassword: newPass }),
+        mutationFn: (newPass: string) => api.patch(`/users/${user.id}/force-password-reset`, { newPassword: newPass, mustChange: user.role !== 'RA' }),
         onSuccess: () => {
             setIsResettingPassword(false);
             setNewPassword('');
-            toast.success('Password Reset', 'The member\'s password was forcefully updated.');
+            toast.success('Password reset', user.role === 'RA' ? 'The new password works now. Give it to the member; they can change it in their profile.' : 'Done. They must choose a new password at next sign-in.');
         },
         onError: (err: any) => {
             toast.error('Reset Failed', err?.response?.data?.message ?? 'Could not reset password.');

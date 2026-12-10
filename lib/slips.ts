@@ -5,6 +5,8 @@ export interface Credential {
     lastName: string;
     raNumber: string;
     tempPassword: string;
+    /** True when the church admin chose it: the member keeps it. */
+    chosen?: boolean;
 }
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -21,8 +23,8 @@ export async function printSlips(churchName: string, credentials: Credential[]):
                 <div class="church">${esc(churchName)} · OGBA Royal Ambassadors</div>
                 <div class="name">${esc(c.firstName)} ${esc(c.lastName)}</div>
                 <div class="row"><span>RA Number</span><b>${esc(c.raNumber)}</b></div>
-                <div class="row"><span>Temporary password</span><b class="mono">${esc(c.tempPassword)}</b></div>
-                <div class="hint">Sign in, then choose your own new password. Keep it private.</div>
+                <div class="row"><span>${c.chosen ? 'Password' : 'Temporary password'}</span><b class="mono">${esc(c.tempPassword)}</b></div>
+                <div class="hint">${c.chosen ? 'Sign in with this password. You can change it in your profile. Keep it private.' : 'Sign in, then choose your own new password. Keep it private.'}</div>
             </div>
         </div>`,
         )
@@ -50,5 +52,5 @@ export async function printSlips(churchName: string, credentials: Credential[]):
 /** CSV of the credentials so the executive keeps a record. */
 export function credentialsCsv(credentials: Credential[]): string {
     const q = (v: string) => `"${v.replace(/"/g, '""')}"`;
-    return ['First name,Last name,RA number,Temporary password', ...credentials.map((c) => [c.firstName, c.lastName, c.raNumber, c.tempPassword].map(q).join(','))].join('\n');
+    return ['First name,Last name,RA number,Password', ...credentials.map((c) => [c.firstName, c.lastName, c.raNumber, c.tempPassword].map(q).join(','))].join('\n');
 }
