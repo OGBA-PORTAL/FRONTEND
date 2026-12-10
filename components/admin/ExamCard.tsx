@@ -9,12 +9,9 @@ import api from '@/lib/api';
 import { useToast } from '@/context/ToastContext';
 import Link from 'next/link';
 import {
-    Clock,
     CheckCircle,
     Send,
     Eye,
-    Users,
-    Award,
     Trash2,
     PauseCircle,
     PlayCircle,
@@ -108,47 +105,44 @@ export const ExamCard = ({ exam, ranks, statusConfig }: ExamCardProps) => {
                 animate={{ rotateY: isFlipped ? 180 : 0 }}
                 transition={{ duration: 0.6, type: 'spring', stiffness: 260, damping: 20 }}
             >
-                {/* --- FRONT OF CARD --- */}
-                <div
-                    className="absolute inset-0 backface-hidden bg-white dark:bg-slate-900 rounded-2xl border border-slate-100 dark:border-slate-800 overflow-hidden hover:shadow-md transition-shadow flex flex-col"
-                    style={{ boxShadow: '0 2px 12px rgba(0,0,0,0.06)' }}
-                >
-                    {/* Header */}
-                    <div className="p-5 border-b border-slate-50 dark:border-slate-800 h-[100px]">
-                        <div className="flex items-start justify-between gap-2 mb-3">
-                            <h3 className="font-bold text-slate-800 dark:text-slate-200 text-sm leading-snug flex-1 line-clamp-2">
-                                {exam.title}
-                            </h3>
+                {/* --- FRONT: a ticket --- */}
+                <div className="absolute inset-0 backface-hidden flex flex-col overflow-hidden rounded-2xl border border-parade/10 dark:border-white/10 bg-white dark:bg-white/[0.03] transition-colors hover:border-braid">
+                    {/* stub: the rank being examined, as a number */}
+                    <div className="relative flex h-[112px] shrink-0 items-end justify-between bg-parade px-5 pb-3 text-white">
+                        <span className="absolute left-5 top-3 font-label text-[9px] uppercase tracking-[0.24em] text-white/50">
+                            Rank
+                        </span>
+                        <span className="font-display text-[84px] font-black leading-[0.8] text-braid-bright tabular-nums">
+                            {exam.ranks?.level != null ? String(exam.ranks.level).padStart(2, '0') : '--'}
+                        </span>
+                        <div className="pb-1 text-right">
                             <span
-                                className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[10px] font-semibold flex-shrink-0 ${statusClass}`}
+                                className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 font-label text-[9px] uppercase tracking-wider ${statusClass}`}
                             >
-                                <StatusIcon className="w-3 h-3" />
+                                <StatusIcon className="h-3 w-3" />
                                 {cfg.label}
                             </span>
+                            <p className="mt-2 max-w-[9rem] truncate font-display text-lg font-extrabold uppercase leading-none">
+                                {exam.ranks?.name ?? 'No rank'}
+                            </p>
                         </div>
-                        {exam.ranks && (
-                            <div className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
-                                <Award className="w-3.5 h-3.5 text-yellow-500" />
-                                <span>{exam.ranks.name}</span>
-                            </div>
-                        )}
                     </div>
 
-                    {/* Stats Strip */}
-                    <div className="grid grid-cols-3 divide-x divide-slate-100 dark:divide-slate-800 border-b border-slate-100 dark:border-slate-800 h-[64px] shrink-0">
-                        {[
-                            { icon: Clock, label: 'Duration', value: `${exam.duration}m` },
-                            { icon: Users, label: 'Questions', value: exam.questionCount },
-                            { icon: CheckCircle, label: 'Pass Mark', value: `${exam.passMark}%` },
-                        ].map(({ icon: Icon, label, value }) => (
-                            <div key={label} className="p-2 flex flex-col items-center justify-center text-center">
-                                <Icon className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500 mb-0.5" />
-                                <p className="text-xs font-bold text-slate-700 dark:text-slate-300">{value}</p>
-                                <p className="text-[9px] uppercase tracking-wider text-slate-400 dark:text-slate-500">
-                                    {label}
-                                </p>
-                            </div>
-                        ))}
+                    {/* tear line */}
+                    <div className="relative h-0 shrink-0 border-t-2 border-dashed border-parade/20 dark:border-white/20">
+                        <span className="absolute -left-2.5 -top-[11px] h-5 w-5 rounded-full bg-chalk dark:bg-[#050a1c]" />
+                        <span className="absolute -right-2.5 -top-[11px] h-5 w-5 rounded-full bg-chalk dark:bg-[#050a1c]" />
+                    </div>
+
+                    <div className="px-5 pt-4">
+                        <h3 className="line-clamp-2 font-display text-xl font-extrabold uppercase leading-[1.02]">
+                            {exam.title}
+                        </h3>
+                        <p className="mt-2 flex gap-4 font-label text-[10px] uppercase tracking-wider text-parade/55 dark:text-white/45">
+                            <span>{exam.duration} min</span>
+                            <span>{exam.questionCount} questions</span>
+                            <span>{exam.passMark}% to pass</span>
+                        </p>
                     </div>
 
                     {/* Actions */}
@@ -266,15 +260,14 @@ export const ExamCard = ({ exam, ranks, statusConfig }: ExamCardProps) => {
 
                 {/* --- BACK OF CARD (Editor) --- */}
                 <div
-                    className="absolute inset-0 bg-white dark:bg-slate-900 rounded-2xl border-2 border-blue-500/30 overflow-hidden flex flex-col"
+                    className="absolute inset-0 flex flex-col overflow-hidden rounded-2xl border-2 border-braid/60 bg-white dark:bg-[#0b1230]"
                     style={{
                         transform: 'rotateY(180deg)',
                         backfaceVisibility: 'hidden',
                         WebkitBackfaceVisibility: 'hidden',
-                        boxShadow: '0 8px 30px rgba(59, 130, 246, 0.15)',
                     }}
                 >
-                    <div className="p-3 bg-blue-50/50 dark:bg-blue-900/20 border-b border-blue-100 dark:border-blue-900/30 flex justify-between items-center shrink-0">
+                    <div className="flex shrink-0 items-center justify-between border-b border-parade/10 dark:border-white/10 bg-braid/10 p-3">
                         <span className="text-xs font-bold text-blue-800 dark:text-blue-300 flex items-center gap-1.5 shadow-sm">
                             <Settings className="w-3 h-3" /> Quick Edit Settings
                         </span>
@@ -293,7 +286,7 @@ export const ExamCard = ({ exam, ranks, statusConfig }: ExamCardProps) => {
                         <div>
                             <input
                                 {...register('title')}
-                                className="w-full px-2 py-1.5 text-xs border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 rounded outline-none focus:border-blue-400 font-medium"
+                                className="w-full px-3 py-2 text-xs font-medium"
                                 placeholder="Title"
                             />
                         </div>
@@ -303,7 +296,7 @@ export const ExamCard = ({ exam, ranks, statusConfig }: ExamCardProps) => {
                                 <input
                                     {...register('questionCount', { valueAsNumber: true })}
                                     type="number"
-                                    className="w-full px-2 py-1 border border-slate-200 dark:border-slate-700 rounded text-xs outline-none focus:border-blue-400 bg-transparent"
+                                    className="w-full px-3 py-1.5 text-xs"
                                 />
                             </div>
                             <div>
@@ -311,7 +304,7 @@ export const ExamCard = ({ exam, ranks, statusConfig }: ExamCardProps) => {
                                 <input
                                     {...register('passMark', { valueAsNumber: true })}
                                     type="number"
-                                    className="w-full px-2 py-1 border border-slate-200 dark:border-slate-700 rounded text-xs outline-none focus:border-blue-400 bg-transparent"
+                                    className="w-full px-3 py-1.5 text-xs"
                                 />
                             </div>
                         </div>
@@ -321,15 +314,12 @@ export const ExamCard = ({ exam, ranks, statusConfig }: ExamCardProps) => {
                                 <input
                                     {...register('duration', { valueAsNumber: true })}
                                     type="number"
-                                    className="w-full px-2 py-1 border border-slate-200 dark:border-slate-700 rounded text-xs outline-none focus:border-blue-400 bg-transparent"
+                                    className="w-full px-3 py-1.5 text-xs"
                                 />
                             </div>
                             <div>
                                 <label className="text-[9px] text-slate-500 ml-1">Rank Level</label>
-                                <select
-                                    {...register('rankId')}
-                                    className="w-full px-2 py-1 border border-slate-200 dark:border-slate-700 rounded text-xs outline-none focus:border-blue-400 bg-transparent"
-                                >
+                                <select {...register('rankId')} className="w-full px-3 py-1.5 text-xs">
                                     {ranks.map((r) => (
                                         <option key={r.id} value={r.id}>
                                             {r.name}
@@ -343,7 +333,7 @@ export const ExamCard = ({ exam, ranks, statusConfig }: ExamCardProps) => {
                             <button
                                 type="submit"
                                 disabled={updateMutation.isPending}
-                                className="w-full py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-xl flex items-center justify-center gap-1.5 transition-colors"
+                                className="flex w-full items-center justify-center gap-1.5 rounded-lg bg-parade dark:bg-braid py-2 text-xs font-bold text-white dark:text-ink"
                             >
                                 {updateMutation.isPending ? (
                                     <Loader2 className="w-3 h-3 animate-spin" />
