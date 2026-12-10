@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import api from '@/lib/api';
-import { Bell, Check, Loader2 } from 'lucide-react';
+import { Bell, Loader2 } from 'lucide-react';
 import { useToast } from '@/context/ToastContext';
 
 export interface Notification {
@@ -27,14 +27,14 @@ export function NotificationsMenu() {
         refetchInterval: 30000, // Poll every 30 seconds
     });
 
-    const unreadCount = notifications.filter(n => !n.read).length;
+    const unreadCount = notifications.filter((n) => !n.read).length;
 
     // Mutate Single Read
     const markAsRead = useMutation({
         mutationFn: (id: string) => api.patch(`/notifications/${id}/read`),
         onSuccess: () => {
             qc.invalidateQueries({ queryKey: ['notifications'] });
-        }
+        },
     });
 
     // Mutate All Read
@@ -44,7 +44,7 @@ export function NotificationsMenu() {
             qc.invalidateQueries({ queryKey: ['notifications'] });
             toast.success('Done', 'All notifications marked as read.');
             setIsOpen(false);
-        }
+        },
     });
 
     // Handle clicking outside to close
@@ -107,20 +107,23 @@ export function NotificationsMenu() {
                             </div>
                         ) : (
                             <div className="space-y-1">
-                                {notifications.map(n => (
+                                {notifications.map((n) => (
                                     <button
                                         key={n.id}
                                         onClick={() => {
                                             if (!n.read) markAsRead.mutate(n.id);
                                         }}
-                                        className={`w-full text-left p-3 rounded-xl transition-colors ${n.read
-                                            ? 'hover:bg-slate-50 dark:hover:bg-slate-800/50 opacity-70'
-                                            : 'bg-blue-50/50 hover:bg-blue-50 dark:bg-blue-900/10 dark:hover:bg-blue-900/20'
-                                            }`}
+                                        className={`w-full text-left p-3 rounded-xl transition-colors ${
+                                            n.read
+                                                ? 'hover:bg-slate-50 dark:hover:bg-slate-800/50 opacity-70'
+                                                : 'bg-blue-50/50 hover:bg-blue-50 dark:bg-blue-900/10 dark:hover:bg-blue-900/20'
+                                        }`}
                                     >
                                         <div className="flex items-start justify-between gap-3">
                                             <div className="flex-1 min-w-0">
-                                                <p className={`text-sm truncate ${n.read ? 'font-medium text-slate-700 dark:text-slate-300' : 'font-bold text-slate-900 dark:text-white'}`}>
+                                                <p
+                                                    className={`text-sm truncate ${n.read ? 'font-medium text-slate-700 dark:text-slate-300' : 'font-bold text-slate-900 dark:text-white'}`}
+                                                >
                                                     {n.title}
                                                 </p>
                                                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 line-clamp-2 leading-relaxed">
@@ -141,7 +144,9 @@ export function NotificationsMenu() {
                     </div>
 
                     <div className="bg-slate-50 dark:bg-slate-800/50 p-3 pt-2 text-center border-t border-slate-100 dark:border-slate-800">
-                        <span className="text-[11px] text-slate-400 font-semibold uppercase tracking-wider">Real-time Activity</span>
+                        <span className="text-[11px] text-slate-400 font-semibold uppercase tracking-wider">
+                            Real-time Activity
+                        </span>
                     </div>
                 </div>
             )}

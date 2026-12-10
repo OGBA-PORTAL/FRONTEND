@@ -15,14 +15,12 @@ export const Contact = () => {
 
     return (
         <section id="contact" className="py-32 px-6 md:px-10 bg-slate-50 relative overflow-hidden">
-
             {/* Abstract Background Shapes */}
             <div className="absolute top-0 right-[-10%] w-[40%] h-[60%] bg-blue-100/50 rounded-full blur-[120px] pointer-events-none" />
             <div className="absolute bottom-[-10%] left-[-10%] w-[30%] h-[40%] bg-yellow-100/50 rounded-full blur-[100px] pointer-events-none" />
 
             <div className="max-w-7xl mx-auto relative z-10">
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-16 lg:gap-20 items-center">
-
                     {/* Left Side: Context */}
                     <motion.div
                         initial={{ opacity: 0, x: -30 }}
@@ -31,16 +29,19 @@ export const Contact = () => {
                         transition={{ duration: 0.7 }}
                         className="lg:col-span-5"
                     >
-                        <span className="text-yellow-600 font-bold tracking-wider uppercase text-sm mb-3 block">Connect With Us</span>
+                        <span className="text-yellow-600 font-bold tracking-wider uppercase text-sm mb-3 block">
+                            Connect With Us
+                        </span>
                         <h2 className="text-4xl md:text-6xl font-black text-slate-900 tracking-tight leading-[1.1] mb-6">
-                            Let's Start a <br className="hidden md:block" />
+                            Let&apos;s Start a <br className="hidden md:block" />
                             <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-700 to-blue-500">
                                 Conversation
                             </span>
                         </h2>
 
                         <p className="text-lg md:text-xl text-slate-600 mb-12 leading-relaxed font-light">
-                            Have questions about our programs, membership, or upcoming events? Reach out to us and we'll get back to you as soon as possible.
+                            Have questions about our programs, membership, or upcoming events? Reach out to us and
+                            we&apos;ll get back to you as soon as possible.
                         </p>
 
                         <div className="flex flex-col gap-8">
@@ -82,21 +83,26 @@ export const Contact = () => {
                                     <motion.div
                                         initial={{ scale: 0 }}
                                         animate={{ scale: 1 }}
-                                        transition={{ type: "spring", stiffness: 200, damping: 15, delay: 0.1 }}
+                                        transition={{ type: 'spring', stiffness: 200, damping: 15, delay: 0.1 }}
                                         className="w-24 h-24 bg-emerald-50 text-emerald-500 rounded-full flex items-center justify-center mb-6 shadow-inner"
                                     >
                                         <CheckCircle2 size={48} />
                                     </motion.div>
-                                    <h3 className="text-3xl font-bold text-slate-900 mb-3 tracking-tight">Message Received!</h3>
+                                    <h3 className="text-3xl font-bold text-slate-900 mb-3 tracking-tight">
+                                        Message Received!
+                                    </h3>
                                     <p className="text-slate-500 text-lg max-w-sm mb-10 font-light">
-                                        Thank you for reaching out to RA OGBA. We will review your inquiry and be in touch shortly.
+                                        Thank you for reaching out to RA OGBA. We will review your inquiry and be in
+                                        touch shortly.
                                     </p>
                                     <button
                                         onClick={() => setStatus('idle')}
                                         className="text-blue-600 font-bold hover:text-blue-700 transition-colors flex items-center gap-2 group"
                                     >
                                         Send another message
-                                        <span className="transform transition-transform group-hover:translate-x-1">→</span>
+                                        <span className="transform transition-transform group-hover:translate-x-1">
+                                            →
+                                        </span>
                                     </button>
                                 </motion.div>
                             ) : (
@@ -110,7 +116,9 @@ export const Contact = () => {
                                 >
                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                                         <div className="space-y-2">
-                                            <label className="text-sm font-bold text-slate-700 uppercase tracking-widest">Full Name</label>
+                                            <label className="text-sm font-bold text-slate-700 uppercase tracking-widest">
+                                                Full Name
+                                            </label>
                                             <input
                                                 required
                                                 type="text"
@@ -119,7 +127,9 @@ export const Contact = () => {
                                             />
                                         </div>
                                         <div className="space-y-2">
-                                            <label className="text-sm font-bold text-slate-700 uppercase tracking-widest">Email Address</label>
+                                            <label className="text-sm font-bold text-slate-700 uppercase tracking-widest">
+                                                Email Address
+                                            </label>
                                             <input
                                                 required
                                                 type="email"
@@ -129,7 +139,9 @@ export const Contact = () => {
                                         </div>
                                     </div>
                                     <div className="space-y-2">
-                                        <label className="text-sm font-bold text-slate-700 uppercase tracking-widest">Subject</label>
+                                        <label className="text-sm font-bold text-slate-700 uppercase tracking-widest">
+                                            Subject
+                                        </label>
                                         <div className="relative">
                                             <select className="w-full h-14 px-5 rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all text-slate-900 appearance-none cursor-pointer">
                                                 <option>General Inquiry</option>
@@ -138,14 +150,28 @@ export const Contact = () => {
                                                 <option>Portal Support</option>
                                             </select>
                                             <div className="absolute inset-y-0 right-5 flex items-center pointer-events-none text-slate-400">
-                                                <svg width="12" height="8" viewBox="0 0 12 8" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                                    <path d="M1 1.5L6 6.5L11 1.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                                                <svg
+                                                    width="12"
+                                                    height="8"
+                                                    viewBox="0 0 12 8"
+                                                    fill="none"
+                                                    xmlns="http://www.w3.org/2000/svg"
+                                                >
+                                                    <path
+                                                        d="M1 1.5L6 6.5L11 1.5"
+                                                        stroke="currentColor"
+                                                        strokeWidth="2"
+                                                        strokeLinecap="round"
+                                                        strokeLinejoin="round"
+                                                    />
                                                 </svg>
                                             </div>
                                         </div>
                                     </div>
                                     <div className="space-y-2">
-                                        <label className="text-sm font-bold text-slate-700 uppercase tracking-widest">Message</label>
+                                        <label className="text-sm font-bold text-slate-700 uppercase tracking-widest">
+                                            Message
+                                        </label>
                                         <textarea
                                             required
                                             rows={5}
@@ -161,7 +187,12 @@ export const Contact = () => {
                                         >
                                             <span className="relative z-10 flex items-center gap-2">
                                                 {status === 'sending' ? 'Sending...' : 'Send Message'}
-                                                {status !== 'sending' && <Send size={18} className="transform transition-transform group-hover:translate-x-1 group-hover:-translate-y-1" />}
+                                                {status !== 'sending' && (
+                                                    <Send
+                                                        size={18}
+                                                        className="transform transition-transform group-hover:translate-x-1 group-hover:-translate-y-1"
+                                                    />
+                                                )}
                                             </span>
                                         </button>
                                     </div>

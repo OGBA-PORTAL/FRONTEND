@@ -19,6 +19,7 @@ export interface Church {
 }
 
 export interface User {
+    mustChangePassword?: boolean;
     id: string;
     raNumber: string;
     firstName: string;
@@ -47,6 +48,8 @@ export interface Exam {
     examDate?: string;
     ranks?: Rank;
     attemptCount?: number;
+    /** Computed by the server for the signed-in member (published-exams endpoint only). */
+    eligibility?: { eligible: boolean; nextLevel: number; reason?: string };
 }
 
 export interface Question {
@@ -70,6 +73,9 @@ export interface ExamAttempt {
     completedAt?: string;
     passed?: boolean | null;
     isWithheld?: boolean;
+    violationCount?: number;
+    cameraStatus?: 'UNKNOWN' | 'ACTIVE' | 'DENIED' | 'UNAVAILABLE';
+    autoSubmitted?: boolean;
     examScore?: number;
     ltcScore?: number;
     hikingScore?: number;
@@ -115,4 +121,20 @@ export interface ExamAttemptResponse {
     resumed?: boolean;
     startedAt?: string;
     answers?: Record<string, number>;
+}
+
+/** One question in a result review, with what the member chose and what was right. */
+export interface ReviewQuestion {
+    id: string;
+    text: string;
+    isCorrect: boolean;
+    pointsText: string | number;
+    correctOptionId?: string;
+    studentAnswerId?: string;
+    options: { id: string; text: string }[];
+}
+/** What `/results/:attemptId` returns for the review panel. */
+export interface DetailedResult {
+    attempt: ExamAttempt;
+    questions: ReviewQuestion[];
 }

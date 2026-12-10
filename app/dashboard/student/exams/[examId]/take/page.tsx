@@ -4,27 +4,40 @@ import { useState, useEffect, useCallback, use, useRef } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import api from '@/lib/api';
 import { useRouter } from 'next/navigation';
-import { Loader2, Timer, CheckCircle, Save, AlertTriangle, ChevronRight, ChevronLeft, LayoutGrid, PauseCircle } from 'lucide-react';
+import {
+    Loader2,
+    Timer,
+    CheckCircle,
+    Save,
+    AlertTriangle,
+    ChevronRight,
+    ChevronLeft,
+    LayoutGrid,
+    PauseCircle,
+} from 'lucide-react';
 import { StudentQuestion, ExamAttemptResponse } from '@/lib/types';
 import { useToast } from '@/context/ToastContext';
-import { useAuth } from '@/context/AuthContext';
+import ProctorGate from '@/components/exam/ProctorGate';
+import ProctorHud from '@/components/exam/ProctorHud';
+import { CameraResult, useProctor } from '@/lib/proctor/useProctor';
+import { apiMessage } from '@/lib/errors';
 
 // Timer Component
 const ExamTimer = ({ initialSeconds, onExpire }: { initialSeconds: number | null; onExpire: () => void }) => {
-    const [timeLeft, setTimeLeft] = useState<number | null>(null);
+    const [timeLeft, setTimeLeft] = useState<number | null>(initialSeconds);
+    const [seenInitial, setSeenInitial] = useState<number | null>(initialSeconds);
 
-    // Initialize only once when initialSeconds is provided
-    useEffect(() => {
-        if (initialSeconds !== null) {
-            setTimeLeft(initialSeconds);
-        }
-    }, [initialSeconds]);
+    // Adopt a new starting value when the prop changes (render-time sync, not an effect)
+    if (initialSeconds !== seenInitial) {
+        setSeenInitial(initialSeconds);
+        if (initialSeconds !== null) setTimeLeft(initialSeconds);
+    }
 
     useEffect(() => {
         if (timeLeft === null) return;
 
         const interval = setInterval(() => {
-            setTimeLeft(prev => {
+            setTimeLeft((prev) => {
                 if (prev === null) return null;
                 const next = prev - 1;
                 if (next <= 0) {
@@ -48,10 +61,14 @@ const ExamTimer = ({ initialSeconds, onExpire }: { initialSeconds: number | null
     const isLow = timeLeft < 300; // 5 minutes
 
     return (
-        <div className={`font-mono text-xl font-bold flex items-center gap-2 ${isLow ? 'text-red-500 dark:text-red-400 animate-pulse' : 'text-slate-800 dark:text-slate-200'}`}>
+        <div
+            className={`font-mono text-xl font-bold flex items-center gap-2 ${isLow ? 'text-red-500 dark:text-red-400 animate-pulse' : 'text-slate-800 dark:text-slate-200'}`}
+        >
             <Timer className="w-5 h-5" />
             {hours > 0 && <span>{hours.toString().padStart(2, '0')}:</span>}
-            <span>{minutes.toString().padStart(2, '0')}:{seconds.toString().padStart(2, '0')}</span>
+            <span>
+                {minutes.toString().padStart(2, '0')}:{seconds.toString().padStart(2, '0')}
+            </span>
         </div>
     );
 };
@@ -61,7 +78,6 @@ export default function TakeExamPage({ params }: { params: Promise<{ examId: str
     const router = useRouter();
     const qc = useQueryClient();
     const toast = useToast();
-    const { logout } = useAuth();
     const [isLoading, setIsLoading] = useState(true);
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [attemptData, setAttemptData] = useState<ExamAttemptResponse | null>(null);
@@ -74,12 +90,44 @@ export default function TakeExamPage({ params }: { params: Promise<{ examId: str
     const [isPaused, setIsPaused] = useState(false);
     const [showSubmitModal, setShowSubmitModal] = useState(false);
 
-    // Anti-Cheat Refs
-    const violationCountRef = useRef(0);
-    const hasBreached = useRef(false);
+    // Monitoring: set up on the "before you start" screen, active once the attempt exists
+    const [proctorSetup, setProctorSetup] = useState<{ stream: MediaStream | null; camera: CameraResult } | null>(null);
+    const videoRef = useRef<HTMLVideoElement>(null);
+    const answersRef = useRef(answers);
+    useEffect(() => {
+        answersRef.current = answers;
+    });
+    const proctor = useProctor({
+        attemptId: attemptData?.attemptId,
+        active: !!attemptData && !isSubmitting && !isPaused,
+        stream: proctorSetup?.stream ?? null,
+        camera: proctorSetup?.camera ?? 'UNAVAILABLE',
+        videoRef,
+        getAnswers: () => answersRef.current,
+        onAutoSubmitted: () => {
+            setIsSubmitting(true);
+            toast.error('Exam submitted', 'You reached 3 warnings, so your exam was submitted automatically.');
+            router.push('/dashboard/student/results');
+        },
+    });
+
+    // Release the camera and full screen when leaving the exam
+    useEffect(() => {
+        const stream = proctorSetup?.stream;
+        return () => {
+            stream?.getTracks().forEach((t) => t.stop());
+            if (document.fullscreenElement) void document.exitFullscreen().catch(() => undefined);
+        };
+    }, [proctorSetup]);
+
+    // Show the camera in the corner view once it is mounted
+    useEffect(() => {
+        if (videoRef.current && proctorSetup?.stream) videoRef.current.srcObject = proctorSetup.stream;
+    });
 
     // Initial Load
     useEffect(() => {
+        if (!proctorSetup) return;
         let isMounted = true;
         const startExam = async () => {
             try {
@@ -94,9 +142,11 @@ export default function TakeExamPage({ params }: { params: Promise<{ examId: str
                 // Load existing answers if resumed
                 if (data.answers && Object.keys(data.answers).length > 0) {
                     setAnswers(data.answers);
-                    
+
                     // Predict and jump to the first unanswered question
-                    const firstUnansweredIndex = data.questions.findIndex((q: StudentQuestion) => data.answers![q.id] === undefined);
+                    const firstUnansweredIndex = data.questions.findIndex(
+                        (q: StudentQuestion) => data.answers![q.id] === undefined,
+                    );
                     if (firstUnansweredIndex !== -1) {
                         setCurrentQIndex(firstUnansweredIndex);
                     }
@@ -104,14 +154,15 @@ export default function TakeExamPage({ params }: { params: Promise<{ examId: str
 
                 // Set initial seconds for the timer from the server's calculation
                 // Fallback to 60 minutes if something went wrong
-                const safeTimeLeft = data.timeLeftSeconds !== undefined ? data.timeLeftSeconds : (data.duration || 60) * 60;
+                const safeTimeLeft =
+                    data.timeLeftSeconds !== undefined ? data.timeLeftSeconds : (data.duration || 60) * 60;
                 setInitialSeconds(safeTimeLeft);
 
                 setIsLoading(false);
-            } catch (err: any) {
+            } catch (err: unknown) {
                 if (!isMounted) return;
-                console.error("Failed to start exam:", err);
-                const msg = err?.response?.data?.message || 'Failed to load exam';
+                console.error('Failed to start exam:', err);
+                const msg = apiMessage(err, 'Failed to load exam');
                 setError(msg);
                 setIsLoading(false);
                 toast.error('Could Not Load Exam', msg);
@@ -123,8 +174,10 @@ export default function TakeExamPage({ params }: { params: Promise<{ examId: str
         };
 
         startExam();
-        return () => { isMounted = false; };
-    }, [examId, router]);
+        return () => {
+            isMounted = false;
+        };
+    }, [examId, router, proctorSetup]);
 
     // Save Progress Mutation
     const saveMutation = useMutation({
@@ -133,14 +186,14 @@ export default function TakeExamPage({ params }: { params: Promise<{ examId: str
             setIsSaving(true);
             await api.patch('/exams/save', {
                 attemptId: attemptData.attemptId,
-                answers: currentAnswers
+                answers: currentAnswers,
             });
             setIsSaving(false);
         },
         onError: (err) => {
-            console.error("Failed to save progress", err);
+            console.error('Failed to save progress', err);
             setIsSaving(false);
-        }
+        },
     });
 
     // Auto-save debouncer
@@ -167,7 +220,7 @@ export default function TakeExamPage({ params }: { params: Promise<{ examId: str
                     setIsPaused(false);
                 }
             } catch (err) {
-                console.error("Failed to poll exam status", err);
+                console.error('Failed to poll exam status', err);
             }
         }, 5000); // Poll every 5 seconds
 
@@ -181,7 +234,7 @@ export default function TakeExamPage({ params }: { params: Promise<{ examId: str
             setIsSubmitting(true);
             await api.post('/exams/submit', {
                 attemptId: attemptData.attemptId,
-                answers: answers
+                answers: answers,
             });
         },
         onSuccess: () => {
@@ -189,19 +242,19 @@ export default function TakeExamPage({ params }: { params: Promise<{ examId: str
             toast.success('Exam Submitted!', 'Your answers have been saved. Redirecting to your results...');
             router.push('/dashboard/student/results');
         },
-        onError: (err: any) => {
-            console.error("Failed to submit exam", err);
-            const msg = err?.response?.data?.message || 'Failed to submit exam. Please try again.';
+        onError: (err: unknown) => {
+            console.error('Failed to submit exam', err);
+            const msg = apiMessage(err, 'Failed to submit exam. Please try again.');
             setError(msg);
             toast.error('Submission Failed', msg);
             setIsSubmitting(false);
-        }
+        },
     });
 
     const handleAnswer = (optionId: number) => {
         if (isSubmitting) return;
         const qId = questions[currentQIndex].id;
-        setAnswers(prev => ({ ...prev, [qId]: optionId }));
+        setAnswers((prev) => ({ ...prev, [qId]: optionId }));
     };
 
     const handleTimeExpire = useCallback(() => {
@@ -212,15 +265,17 @@ export default function TakeExamPage({ params }: { params: Promise<{ examId: str
 
     // Navigation
     const nextQ = () => {
-        if (currentQIndex < questions.length - 1) setCurrentQIndex(prev => prev + 1);
+        if (currentQIndex < questions.length - 1) setCurrentQIndex((prev) => prev + 1);
     };
     const prevQ = () => {
-        if (currentQIndex > 0) setCurrentQIndex(prev => prev - 1);
+        if (currentQIndex > 0) setCurrentQIndex((prev) => prev - 1);
     };
 
     // Calculate progress
     const answeredCount = Object.keys(answers).length;
     const progress = questions.length > 0 ? (answeredCount / questions.length) * 100 : 0;
+
+    if (!proctorSetup) return <ProctorGate onReady={setProctorSetup} />;
 
     if (isLoading) {
         return (
@@ -240,7 +295,8 @@ export default function TakeExamPage({ params }: { params: Promise<{ examId: str
                     </div>
                     <h2 className="text-2xl font-bold text-slate-800 dark:text-slate-100 mb-3">Exam Paused</h2>
                     <p className="text-slate-500 dark:text-slate-400 mb-8 leading-relaxed">
-                        An administrator has temporarily paused this exam. Your timer is stopped, and you cannot submit or answer questions right now. Please wait until it resumes.
+                        An administrator has temporarily paused this exam. Your timer is stopped, and you cannot submit
+                        or answer questions right now. Please wait until it resumes.
                     </p>
                     <Loader2 className="w-6 h-6 text-slate-400 animate-spin mx-auto" />
                 </div>
@@ -256,8 +312,10 @@ export default function TakeExamPage({ params }: { params: Promise<{ examId: str
                 </div>
                 <h2 className="text-xl font-bold text-slate-800 mb-2">Something went wrong</h2>
                 <p className="text-slate-500 mb-6 max-w-md">{error}</p>
-                <button onClick={() => router.back()}
-                    className="px-6 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-lg transition-colors">
+                <button
+                    onClick={() => router.back()}
+                    className="px-6 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-lg transition-colors"
+                >
                     Go Back
                 </button>
             </div>
@@ -280,9 +338,14 @@ export default function TakeExamPage({ params }: { params: Promise<{ examId: str
                             </h1>
                             <div className="flex items-center gap-2 mt-0.5">
                                 <div className="h-1.5 w-24 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
-                                    <div className="h-full bg-blue-500 transition-all duration-500" style={{ width: `${progress}%` }} />
+                                    <div
+                                        className="h-full bg-blue-500 transition-all duration-500"
+                                        style={{ width: `${progress}%` }}
+                                    />
                                 </div>
-                                <span className="text-xs text-slate-400 dark:text-slate-500 font-medium">{answeredCount}/{questions.length} answered</span>
+                                <span className="text-xs text-slate-400 dark:text-slate-500 font-medium">
+                                    {answeredCount}/{questions.length} answered
+                                </span>
                             </div>
                         </div>
 
@@ -302,7 +365,11 @@ export default function TakeExamPage({ params }: { params: Promise<{ examId: str
                                 className="hidden sm:flex items-center gap-2 px-5 py-2 rounded-xl text-white font-semibold text-sm transition-all hover:opacity-90 active:scale-95 disabled:opacity-50"
                                 style={{ background: 'linear-gradient(135deg, #1e3a8a, #3b82f6)' }}
                             >
-                                {isSubmitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle className="w-4 h-4" />}
+                                {isSubmitting ? (
+                                    <Loader2 className="w-4 h-4 animate-spin" />
+                                ) : (
+                                    <CheckCircle className="w-4 h-4" />
+                                )}
                                 Submit Exam
                             </button>
                         </div>
@@ -311,7 +378,6 @@ export default function TakeExamPage({ params }: { params: Promise<{ examId: str
             </header>
 
             <main className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8 lg:py-10 grid lg:grid-cols-[1fr_300px] gap-8 items-start">
-
                 {/* Question Area */}
                 <div className="space-y-6">
                     <div className="bg-white dark:bg-slate-900 rounded-3xl shadow-sm border border-slate-100 dark:border-slate-800 p-6 sm:p-10 relative overflow-hidden transition-colors">
@@ -338,18 +404,27 @@ export default function TakeExamPage({ params }: { params: Promise<{ examId: str
                                 {currentQ.options.map((opt) => {
                                     const isSelected = answers[currentQ.id] === opt.id;
                                     return (
-                                        <label key={opt.id}
-                                            className={`relative flex items-center p-4 rounded-xl border-2 cursor-pointer transition-all group ${isSelected
-                                                ? 'border-blue-500 bg-blue-50/30 dark:bg-blue-900/20'
-                                                : 'border-slate-100 dark:border-slate-800 hover:border-blue-200 dark:hover:border-blue-700 hover:bg-slate-50 dark:hover:bg-slate-800/50'
-                                                }`}
+                                        <label
+                                            key={opt.id}
+                                            className={`relative flex items-center p-4 rounded-xl border-2 cursor-pointer transition-all group ${
+                                                isSelected
+                                                    ? 'border-blue-500 bg-blue-50/30 dark:bg-blue-900/20'
+                                                    : 'border-slate-100 dark:border-slate-800 hover:border-blue-200 dark:hover:border-blue-700 hover:bg-slate-50 dark:hover:bg-slate-800/50'
+                                            }`}
                                             onClick={() => handleAnswer(opt.id)}
                                         >
-                                            <div className={`w-6 h-6 rounded-full border-2 flex items-center justify-center mr-4 transition-colors ${isSelected ? 'border-blue-500 bg-blue-500' : 'border-slate-300 dark:border-slate-600 group-hover:border-blue-400'
-                                                }`}>
+                                            <div
+                                                className={`w-6 h-6 rounded-full border-2 flex items-center justify-center mr-4 transition-colors ${
+                                                    isSelected
+                                                        ? 'border-blue-500 bg-blue-500'
+                                                        : 'border-slate-300 dark:border-slate-600 group-hover:border-blue-400'
+                                                }`}
+                                            >
                                                 {isSelected && <div className="w-2.5 h-2.5 rounded-full bg-white" />}
                                             </div>
-                                            <span className={`text-base ${isSelected ? 'font-medium text-slate-800 dark:text-slate-200' : 'text-slate-600 dark:text-slate-300'}`}>
+                                            <span
+                                                className={`text-base ${isSelected ? 'font-medium text-slate-800 dark:text-slate-200' : 'text-slate-600 dark:text-slate-300'}`}
+                                            >
                                                 {opt.text}
                                             </span>
                                         </label>
@@ -362,8 +437,10 @@ export default function TakeExamPage({ params }: { params: Promise<{ examId: str
                     {/* Navigation Buttons (Bottom) */}
                     <div className="flex justify-between items-center">
                         <button
-                            onClick={prevQ} disabled={currentQIndex === 0}
-                            className="flex items-center gap-2 px-6 py-3 rounded-xl border-2 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 font-semibold hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
+                            onClick={prevQ}
+                            disabled={currentQIndex === 0}
+                            className="flex items-center gap-2 px-6 py-3 rounded-xl border-2 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 font-semibold hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                        >
                             <ChevronLeft className="w-5 h-5" />
                             Previous
                         </button>
@@ -373,14 +450,20 @@ export default function TakeExamPage({ params }: { params: Promise<{ examId: str
                                 onClick={() => setShowSubmitModal(true)}
                                 disabled={isSubmitting}
                                 className="flex items-center gap-2 px-6 py-3 rounded-xl text-white font-semibold transition-all hover:opacity-90 active:scale-95 disabled:opacity-50"
-                                style={{ background: 'linear-gradient(135deg, #1e3a8a, #3b82f6)' }}>
-                                {isSubmitting ? <Loader2 className="w-5 h-5 animate-spin" /> : <CheckCircle className="w-5 h-5" />}
+                                style={{ background: 'linear-gradient(135deg, #1e3a8a, #3b82f6)' }}
+                            >
+                                {isSubmitting ? (
+                                    <Loader2 className="w-5 h-5 animate-spin" />
+                                ) : (
+                                    <CheckCircle className="w-5 h-5" />
+                                )}
                                 Submit
                             </button>
                         ) : (
                             <button
                                 onClick={nextQ}
-                                className="flex items-center gap-2 px-6 py-3 rounded-xl bg-slate-800 dark:bg-slate-700 text-white font-semibold hover:bg-slate-700 dark:hover:bg-slate-600 transition-colors shadow-lg shadow-slate-200 dark:shadow-none">
+                                className="flex items-center gap-2 px-6 py-3 rounded-xl bg-slate-800 dark:bg-slate-700 text-white font-semibold hover:bg-slate-700 dark:hover:bg-slate-600 transition-colors shadow-lg shadow-slate-200 dark:shadow-none"
+                            >
                                 Next
                                 <ChevronRight className="w-5 h-5" />
                             </button>
@@ -405,12 +488,13 @@ export default function TakeExamPage({ params }: { params: Promise<{ examId: str
                                     <button
                                         key={q.id}
                                         onClick={() => setCurrentQIndex(idx)}
-                                        className={`w-10 h-10 rounded-lg text-sm font-semibold transition-all flex items-center justify-center ${isCurrent
-                                            ? 'ring-2 ring-blue-500 ring-offset-2 dark:ring-offset-slate-900 bg-blue-50 dark:bg-blue-900/40 text-blue-700 dark:text-blue-400'
-                                            : isAnswered
-                                                ? 'bg-blue-500 text-white shadow-md shadow-blue-500/20'
-                                                : 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700'
-                                            }`}
+                                        className={`w-10 h-10 rounded-lg text-sm font-semibold transition-all flex items-center justify-center ${
+                                            isCurrent
+                                                ? 'ring-2 ring-blue-500 ring-offset-2 dark:ring-offset-slate-900 bg-blue-50 dark:bg-blue-900/40 text-blue-700 dark:text-blue-400'
+                                                : isAnswered
+                                                  ? 'bg-blue-500 text-white shadow-md shadow-blue-500/20'
+                                                  : 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700'
+                                        }`}
                                     >
                                         {idx + 1}
                                     </button>
@@ -430,7 +514,6 @@ export default function TakeExamPage({ params }: { params: Promise<{ examId: str
                         </div>
                     </div>
                 </div>
-
             </main>
 
             {/* Mobile Footer for Submit */}
@@ -442,11 +525,20 @@ export default function TakeExamPage({ params }: { params: Promise<{ examId: str
                     onClick={() => setShowSubmitModal(true)}
                     disabled={isSubmitting}
                     className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-white font-bold text-sm transition-all hover:opacity-90 active:scale-95 disabled:opacity-50 shadow-md shadow-blue-500/20"
-                    style={{ background: 'linear-gradient(135deg, #1e3a8a, #3b82f6)' }}>
+                    style={{ background: 'linear-gradient(135deg, #1e3a8a, #3b82f6)' }}
+                >
                     {isSubmitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle className="w-4 h-4" />}
                     Submit Exam
                 </button>
             </div>
+            <ProctorHud
+                videoRef={videoRef}
+                hasCamera={!!proctorSetup.stream}
+                violations={proctor.violations}
+                max={proctor.max}
+                warning={proctor.warning}
+                onDismiss={proctor.dismissWarning}
+            />
             {/* Submit Confirmation Modal */}
             {showSubmitModal && (
                 <div className="fixed inset-0 z-[100] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
@@ -456,21 +548,26 @@ export default function TakeExamPage({ params }: { params: Promise<{ examId: str
                         </div>
                         <h2 className="text-xl font-bold text-slate-800 dark:text-slate-100 mb-2">Submit Exam?</h2>
                         <p className="text-sm text-slate-500 dark:text-slate-400 mb-6 font-medium">
-                            You have answered {answeredCount} out of {questions.length} questions. You cannot change your answers after submitting.
+                            You have answered {answeredCount} out of {questions.length} questions. You cannot change
+                            your answers after submitting.
                         </p>
                         <div className="flex gap-3 mt-4">
-                            <button onClick={() => setShowSubmitModal(false)}
+                            <button
+                                onClick={() => setShowSubmitModal(false)}
                                 disabled={isSubmitting}
-                                className="flex-1 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors disabled:opacity-50">
+                                className="flex-1 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors disabled:opacity-50"
+                            >
                                 Go Back
                             </button>
-                            <button onClick={() => {
-                                setShowSubmitModal(false);
-                                submitMutation.mutate();
-                            }}
+                            <button
+                                onClick={() => {
+                                    setShowSubmitModal(false);
+                                    submitMutation.mutate();
+                                }}
                                 disabled={isSubmitting}
                                 className="flex-1 py-2.5 rounded-xl text-white font-bold transition-all hover:opacity-90 disabled:opacity-50 flex items-center justify-center gap-2"
-                                style={{ background: 'linear-gradient(135deg, #1e3a8a, #3b82f6)' }}>
+                                style={{ background: 'linear-gradient(135deg, #1e3a8a, #3b82f6)' }}
+                            >
                                 {isSubmitting ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Yes, Submit'}
                             </button>
                         </div>
@@ -478,6 +575,5 @@ export default function TakeExamPage({ params }: { params: Promise<{ examId: str
                 </div>
             )}
         </div>
-
     );
 }
