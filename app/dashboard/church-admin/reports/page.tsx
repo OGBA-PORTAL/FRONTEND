@@ -5,7 +5,7 @@ import { useQuery } from '@tanstack/react-query';
 import api from '@/lib/api';
 import { useState, useMemo } from 'react';
 import raLogo from '@/app/assets/ralogo.png';
-import { Loader2, Printer, Search, Award, FileText, Eye, X, CheckCircle, XCircle, Users, LayoutList } from 'lucide-react';
+import { Loader2, Printer, Search, Award, FileText, Eye, X, CheckCircle, XCircle, LayoutList } from 'lucide-react';
 
 import { attemptFinal, attemptPassed, attemptPending } from '@/lib/results';
 const RANK_ORDER = [
@@ -388,7 +388,6 @@ export default function ChurchAdminReportsPage() {
 
                                         <div className="p-5 space-y-10">
                                             {Object.keys(groupedByRank[rankName]).map(examTitle => {
-                                                const examId = `${rankId}/e/${examTitle}`;
                                                 // Always show all exams under a printed rank
                                                 const group = groupedByRank[rankName][examTitle];
                                                 

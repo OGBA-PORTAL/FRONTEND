@@ -6,7 +6,7 @@ import { useAuth } from '@/context/AuthContext';
 import {
     LayoutDashboard, Users, BookOpen, BarChart3,
     Church, LogOut, ChevronRight, Menu, X,
-    Bell, Settings, ChevronDown, PanelLeftClose, PanelLeftOpen, UserCircle, FileText, Home, CalendarDays, Landmark
+    Settings, ChevronDown, PanelLeftClose, PanelLeftOpen, UserCircle, FileText, Home, CalendarDays, Landmark
 } from 'lucide-react';
 import { useState } from 'react';
 import Image from 'next/image';

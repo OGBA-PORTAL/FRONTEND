@@ -5,7 +5,7 @@ import { useQuery } from '@tanstack/react-query';
 import api from '@/lib/api';
 import { useState, useMemo } from 'react';
 import raLogo from '@/app/assets/ralogo.png';
-import { Loader2, Printer, Search, Building2, Award, FileText, Eye, X, CheckCircle, XCircle, TrendingUp, Users, BarChart3, Presentation, Download, LayoutList } from 'lucide-react';
+import { Loader2, Printer, Search, Building2, Award, FileText, Eye, X, CheckCircle, XCircle, TrendingUp, Users, BarChart3, Presentation, Download } from 'lucide-react';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip as RechartsTooltip, ResponsiveContainer, PieChart, Pie, Cell, Legend } from 'recharts';
 import * as XLSX from 'xlsx';
 import { toast } from 'react-hot-toast';
@@ -586,7 +586,6 @@ export default function AdminReportsPage() {
 
                                         <div className="p-5 space-y-10">
                                             {Object.keys(groupedByRank[rankName]).map(examTitle => {
-                                                const examId = `${rankId}/e/${examTitle}`;
                                                 const group = groupedByRank[rankName][examTitle];
 
                                                 return (
@@ -797,7 +796,7 @@ export default function AdminReportsPage() {
                                                         paddingAngle={5}
                                                         dataKey="passed"
                                                         nameKey="name"
-                                                        label={({ cx, cy, midAngle, innerRadius, outerRadius, percent, index }: any) => {
+                                                        label={({ cx, cy, midAngle, innerRadius, outerRadius, percent }: any) => {
                                                             const RADIAN = Math.PI / 180;
                                                             const mAngle = midAngle || 0;
                                                             const radius = innerRadius + (outerRadius - innerRadius) * 0.5;
@@ -942,7 +941,7 @@ export default function AdminReportsPage() {
                                     <p className="text-xs text-slate-300 mt-1">The single highest-scoring individual for every active rank category.</p>
                                 </div>
                                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-0 divide-y md:divide-y-0 md:divide-x divide-slate-100 dark:divide-slate-800">
-                                    {insights.topPerformerPerRank.map((p: any, i: number) => (
+                                    {insights.topPerformerPerRank.map((p: any) => (
                                         <div key={p.rankName} className="p-5 flex flex-col hover:bg-slate-50 dark:hover:bg-slate-800/30 transition-colors border-b lg:border-b-0 border-slate-100 dark:border-slate-800 last:border-b-0">
                                             <div className="flex justify-between items-start mb-3">
                                                 <span className="text-[10px] font-black uppercase tracking-wider text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-900/30 px-2 py-1 rounded">

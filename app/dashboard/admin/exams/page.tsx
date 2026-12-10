@@ -13,7 +13,6 @@ import {
     CheckCircle, FileText, Send, PauseCircle
 } from 'lucide-react';
 import { ExamCard } from '@/components/admin/ExamCard';
-import Link from 'next/link';
 import { useToast } from '@/context/ToastContext';
 
 const createExamSchema = z.object({
@@ -40,7 +39,6 @@ export default function AdminExamsPage() {
     const [search, setSearch] = useState('');
     const [showCreate, setShowCreate] = useState(false);
     const [apiError, setApiError] = useState<string | null>(null);
-    const [confirmDelete, setConfirmDelete] = useState<string | null>(null); // holds exam id pending delete
 
     const { data: exams = [], isLoading } = useQuery<Exam[]>({
         queryKey: ['admin-exams'],

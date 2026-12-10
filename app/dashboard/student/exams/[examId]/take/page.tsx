@@ -7,7 +7,6 @@ import { useRouter } from 'next/navigation';
 import { Loader2, Timer, CheckCircle, Save, AlertTriangle, ChevronRight, ChevronLeft, LayoutGrid, PauseCircle } from 'lucide-react';
 import { StudentQuestion, ExamAttemptResponse } from '@/lib/types';
 import { useToast } from '@/context/ToastContext';
-import { useAuth } from '@/context/AuthContext';
 import ProctorGate from '@/components/exam/ProctorGate';
 import ProctorHud from '@/components/exam/ProctorHud';
 import { CameraResult, useProctor } from '@/lib/proctor/useProctor';
@@ -64,7 +63,6 @@ export default function TakeExamPage({ params }: { params: Promise<{ examId: str
     const router = useRouter();
     const qc = useQueryClient();
     const toast = useToast();
-    const { logout } = useAuth();
     const [isLoading, setIsLoading] = useState(true);
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [attemptData, setAttemptData] = useState<ExamAttemptResponse | null>(null);

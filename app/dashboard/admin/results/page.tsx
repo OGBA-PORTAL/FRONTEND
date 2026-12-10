@@ -6,7 +6,7 @@ import api from '@/lib/api';
 import ProctorCell from '@/components/exam/ProctorCell';
 import { ExamAttempt } from '@/lib/types';
 import { useState } from 'react';
-import { BarChart3, Search, Filter, Loader2, CheckCircle, XCircle, Clock, Trophy, Eye, Trash2, X, ShieldAlert, ShieldCheck, ClipboardCheck } from 'lucide-react';
+import { BarChart3, Search, Loader2, CheckCircle, XCircle, Clock, Trophy, Eye, Trash2, X, ShieldAlert, ShieldCheck, ClipboardCheck } from 'lucide-react';
 import toast from 'react-hot-toast';
 
 import { attemptFailed, attemptFinal, attemptPassed, attemptPending } from '@/lib/results';

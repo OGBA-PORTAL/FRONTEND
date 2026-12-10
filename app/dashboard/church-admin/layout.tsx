@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
 import {
     LayoutDashboard, BookOpen, Award, User, Users,
-    LogOut, ChevronRight, Menu, X, Bell, ChevronDown,
+    LogOut, ChevronRight, Menu, X, ChevronDown,
     PanelLeftClose, PanelLeftOpen, UserCircle, Shield, FileText, Home
     , CalendarDays, Landmark
 } from 'lucide-react';

@@ -137,7 +137,7 @@ export default function ProgrammeTicket({ p, raNumber, busy, onRegister, onCance
                                 )}
                             </>
                         ) : isTeam && p.status === 'PUBLISHED' ? (
-                            <div className={s.closed}>Your church admin enters your church's team for this event.</div>
+                            <div className={s.closed}>Your church admin enters your church&apos;s team for this event.</div>
                         ) : p.status === 'PUBLISHED' && !isFull ? (
                             <>
                                 <button className={s.cta} onClick={onRegister} disabled={busy}>

@@ -9,7 +9,7 @@ import api from '@/lib/api';
 import { useToast } from '@/context/ToastContext';
 import Link from 'next/link';
 import {
-    Clock, CheckCircle, Send, Eye, Users, Award, Trash2, AlertTriangle, PauseCircle, PlayCircle, Undo2, Loader2, FileText, Settings, X, Save
+    Clock, CheckCircle, Send, Eye, Users, Award, Trash2, PauseCircle, PlayCircle, Undo2, Loader2, Settings, X, Save
 } from 'lucide-react';
 
 const updateExamSchema = z.object({
@@ -42,7 +42,7 @@ export const ExamCard = ({ exam, ranks, statusConfig }: ExamCardProps) => {
     if (exam.status === 'PAUSED') statusClass = "bg-orange-100 dark:bg-orange-900/30 text-orange-700 dark:text-orange-400";
     if (exam.status === 'COMPLETED') statusClass = "bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400";
 
-    const { register, handleSubmit, reset, formState: { errors } } = useForm<UpdateExamForm>({
+    const { register, handleSubmit } = useForm<UpdateExamForm>({
         resolver: zodResolver(updateExamSchema),
         defaultValues: {
             title: exam.title,

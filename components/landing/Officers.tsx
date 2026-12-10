@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useRef } from 'react';
-import { motion, useScroll, useTransform } from 'motion/react';
+import { motion, } from 'motion/react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import Link from 'next/link';
 
@@ -53,7 +53,7 @@ export const Officers = () => {
 
     const scroll = (direction: 'left' | 'right') => {
         if (!scrollRef.current) return;
-        const { scrollLeft, clientWidth } = scrollRef.current;
+        const { scrollLeft } = scrollRef.current;
 
         // Calculate the exact width of one card + gap to snap perfectly
         // 280px (w-72) + 24px (gap-6) = 304px

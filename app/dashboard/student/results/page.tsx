@@ -7,7 +7,7 @@ import { ExamAttempt } from '@/lib/types';
 import { useState } from 'react';
 import { BarChart3, CheckCircle, XCircle, Clock, Trophy, Loader2, Eye, X, ShieldAlert } from 'lucide-react';
 
-import { attemptFinal, attemptPassed, attemptPending } from '@/lib/results';
+import { attemptPassed, attemptPending } from '@/lib/results';
 export default function StudentResultsPage() {
     const { data: attempts = [], isLoading } = useQuery<ExamAttempt[]>({
         queryKey: ['my-attempts'],
@@ -39,10 +39,6 @@ export default function StudentResultsPage() {
     const released = completed.filter(a => a.exams?.resultsReleased);
     const pendingReview = completed.filter(a => !a.exams?.resultsReleased);
     
-    const passed = released.filter(attemptPassed).length;
-    const assessed = released.filter(attemptFinal).length;
-    const passRate = assessed > 0 ? Math.round((passed / assessed) * 100) : 0;
-
     return (
         <ProtectedRoute allowedRoles={['RA']}>
             <div className="space-y-5 max-w-4xl mx-auto">

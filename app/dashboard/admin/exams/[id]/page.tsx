@@ -8,7 +8,7 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { useParams, useRouter } from 'next/navigation';
+import { useParams } from 'next/navigation';
 import {
     ArrowLeft, Plus, Trash2, Loader2, BookOpen,
     Clock, Users, CheckCircle, Send, Award, X
@@ -29,7 +29,6 @@ type QuestionForm = z.infer<typeof questionSchema>;
 
 export default function ExamDetailPage() {
     const params = useParams();
-    const router = useRouter();
     const qc = useQueryClient();
     const examId = params.id as string;
     const [showAddQ, setShowAddQ] = useState(false);

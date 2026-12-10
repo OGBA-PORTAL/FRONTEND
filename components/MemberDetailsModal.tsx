@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from 'react';
-import { User, UserRole, Church, Rank } from '@/lib/types';
+import { User, Rank } from '@/lib/types';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import api from '@/lib/api';
 import { useToast } from '@/context/ToastContext';
-import { X, Shield, Building2, BookOpen, CheckCircle, XCircle, AlertCircle, Trash2, UserCog, Calendar, Loader2, Edit3, Save, Key, Eye, EyeOff } from 'lucide-react';
+import { X, Shield, Building2, BookOpen, CheckCircle, AlertCircle, Trash2, UserCog, Calendar, Loader2, Edit3, Save, Key, Eye, EyeOff } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';

@@ -3,15 +3,14 @@
 import ProtectedRoute from '@/components/ProtectedRoute';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import api from '@/lib/api';
-import { User, Church, Rank, UserRole } from '@/lib/types';
+import { User, Church, Rank, } from '@/lib/types';
 import { useState, useMemo, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import {
-    Users, Search, Filter,
-    CheckCircle, XCircle, Loader2, X, UserPlus,
-    Shield, BookOpen, Building2, ChevronRight, GraduationCap, AlertCircle, LayoutGrid, List, MoreVertical, Ban
+    Users, Search, CheckCircle, XCircle, Loader2, X, UserPlus,
+    Shield, BookOpen, Building2, ChevronRight, GraduationCap, AlertCircle, List, MoreVertical, Ban
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { useToast } from '@/context/ToastContext';
