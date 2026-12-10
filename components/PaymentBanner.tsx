@@ -13,14 +13,16 @@ const DAY = 24 * 60 * 60 * 1000;
 export default function PaymentBanner() {
     const { data = [] } = useMyPayments();
     const [seen, setSeen] = useState<string[] | null>(null);
+    const [now, setNow] = useState(0);
     useEffect(() => {
+        setNow(Date.now());
         try {
             setSeen(JSON.parse(localStorage.getItem(KEY) ?? '[]'));
         } catch {
             setSeen([]);
         }
     }, []);
-    const fresh = seen && data.find((p) => !seen.includes(p.id) && Date.now() - new Date(p.paidAt).getTime() < DAY);
+    const fresh = seen && data.find((p) => !seen.includes(p.id) && now - new Date(p.paidAt).getTime() < DAY);
     if (!fresh) return null;
     const dismiss = () => {
         const next = [...(seen ?? []), fresh.id].slice(-50);
