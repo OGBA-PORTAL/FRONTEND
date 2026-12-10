@@ -7,6 +7,7 @@ import api from '@/lib/api';
 import { useState } from 'react';
 import { Award, CheckCircle, XCircle, Clock, Loader2, Eye, X, Search, Filter } from 'lucide-react';
 import { ExamAttempt } from '@/lib/types';
+import ProctorCell from '@/components/exam/ProctorCell';
 
 import { attemptFailed, attemptPassed, attemptPending } from '@/lib/results';
 export default function ChurchAdminResultsPage() {
@@ -119,6 +120,7 @@ export default function ChurchAdminResultsPage() {
                                                 <span className={`text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full ${pending ? 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400' : isPassed ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400' : 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400'}`}>
                                                     {pending ? 'Pending assessment' : isPassed ? 'Passed' : 'Failed'}
                                                 </span>
+                                                <ProctorCell attempt={result} />
                                                 {result.submittedAt && (
                                                     <span className="flex items-center gap-1 text-xs text-slate-400 dark:text-slate-500">
                                                         <Clock className="w-3 h-3" />
