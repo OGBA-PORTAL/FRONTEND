@@ -103,7 +103,6 @@ export default function ProgrammeFormModal({ programme, onClose, onSaved }: { pr
         const onKey = (e: KeyboardEvent) => e.key === 'Escape' && requestClose();
         window.addEventListener('keydown', onKey);
         return () => window.removeEventListener('keydown', onKey);
-        // eslint-disable-next-line react-hooks/exhaustive-deps -- requestClose reads the latest state each render
     });
 
     const dateProblem = f.startsAt && f.endsAt && new Date(f.endsAt) < new Date(f.startsAt) ? 'The end is before the start.' : null;
