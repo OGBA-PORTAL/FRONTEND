@@ -96,7 +96,7 @@ export default function AdminExamsPage() {
                     <button
                         onClick={() => setShowCreate(true)}
                         className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-white text-sm font-semibold transition-all hover:opacity-90 active:scale-95 self-start sm:self-auto"
-                        style={{ background: 'linear-gradient(135deg, #1e3a8a, #3b82f6)' }}
+                        style={{ background: 'linear-gradient(135deg, #0b1b4a, #1f3a8a)' }}
                     >
                         <Plus className="w-4 h-4" />
                         Create Exam
@@ -134,7 +134,7 @@ export default function AdminExamsPage() {
                         <button
                             onClick={() => setShowCreate(true)}
                             className="mt-4 px-5 py-2.5 rounded-xl text-white text-sm font-semibold"
-                            style={{ background: 'linear-gradient(135deg, #1e3a8a, #3b82f6)' }}
+                            style={{ background: 'linear-gradient(135deg, #0b1b4a, #1f3a8a)' }}
                         >
                             Create Exam
                         </button>
@@ -156,7 +156,7 @@ export default function AdminExamsPage() {
                             <div className="flex items-center gap-3">
                                 <div
                                     className="w-10 h-10 rounded-xl flex items-center justify-center"
-                                    style={{ background: 'linear-gradient(135deg, #1e3a8a, #3b82f6)' }}
+                                    style={{ background: 'linear-gradient(135deg, #0b1b4a, #1f3a8a)' }}
                                 >
                                     <BookOpen className="w-5 h-5 text-white" />
                                 </div>
@@ -304,7 +304,7 @@ export default function AdminExamsPage() {
                                     type="submit"
                                     disabled={isSubmitting || createMutation.isPending}
                                     className="flex-1 py-3 rounded-xl text-white text-sm font-semibold flex items-center justify-center gap-2 transition-all hover:opacity-90 disabled:opacity-60"
-                                    style={{ background: 'linear-gradient(135deg, #1e3a8a, #3b82f6)' }}
+                                    style={{ background: 'linear-gradient(135deg, #0b1b4a, #1f3a8a)' }}
                                 >
                                     {isSubmitting || createMutation.isPending ? (
                                         <Loader2 className="w-4 h-4 animate-spin" />

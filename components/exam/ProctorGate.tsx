@@ -117,7 +117,7 @@ export default function ProctorGate({
                         onClick={turnOn}
                         disabled={phase === 'requesting'}
                         className="w-full py-3.5 rounded-xl font-bold text-white flex items-center justify-center gap-2 disabled:opacity-60"
-                        style={{ background: 'linear-gradient(135deg, #1e3a8a, #3b82f6)' }}
+                        style={{ background: 'linear-gradient(135deg, #0b1b4a, #1f3a8a)' }}
                     >
                         {phase === 'requesting' ? (
                             <Loader2 className="w-5 h-5 animate-spin" />

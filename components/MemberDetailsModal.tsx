@@ -277,7 +277,7 @@ export default function MemberDetailsModal({ user, onClose }: MemberDetailsModal
                             <div className="w-24 h-24 rounded-2xl bg-white dark:bg-slate-800 p-1.5 shadow-xl">
                                 <div
                                     className="w-full h-full rounded-xl flex items-center justify-center text-white text-3xl font-bold"
-                                    style={{ background: 'linear-gradient(135deg, #1e3a8a, #3b82f6)' }}
+                                    style={{ background: 'linear-gradient(135deg, #0b1b4a, #1f3a8a)' }}
                                 >
                                     {user.firstName[0]}
                                     {user.lastName[0]}

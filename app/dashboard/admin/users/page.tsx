@@ -306,7 +306,7 @@ export default function AdminUsersPage() {
             <div className="flex items-center gap-4">
                 <div
                     className="w-10 h-10 rounded-xl flex items-center justify-center text-white text-sm font-bold flex-shrink-0 shadow-sm"
-                    style={{ background: 'linear-gradient(135deg, #1e3a8a, #3b82f6)' }}
+                    style={{ background: 'linear-gradient(135deg, #0b1b4a, #1f3a8a)' }}
                 >
                     {user.firstName[0]}
                     {user.lastName[0]}
@@ -371,7 +371,7 @@ export default function AdminUsersPage() {
                                     reset();
                                 }}
                                 className="flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-white text-sm font-bold transition-all hover:opacity-90 active:scale-95 shadow-lg shadow-blue-500/25 flex-1 sm:flex-none"
-                                style={{ background: 'linear-gradient(135deg, #1e3a8a, #3b82f6)' }}
+                                style={{ background: 'linear-gradient(135deg, #0b1b4a, #1f3a8a)' }}
                             >
                                 <UserPlus className="w-4 h-4" />
                                 Register Member
@@ -637,7 +637,7 @@ export default function AdminUsersPage() {
                             <div className="flex items-center gap-4">
                                 <div
                                     className="w-12 h-12 rounded-2xl flex items-center justify-center shadow-lg shadow-blue-500/20"
-                                    style={{ background: 'linear-gradient(135deg, #1e3a8a, #3b82f6)' }}
+                                    style={{ background: 'linear-gradient(135deg, #0b1b4a, #1f3a8a)' }}
                                 >
                                     <UserPlus className="w-6 h-6 text-white" />
                                 </div>
@@ -878,7 +878,7 @@ export default function AdminUsersPage() {
                                         type="submit"
                                         disabled={isSubmitting || createMutation.isPending}
                                         className="flex-[2] py-3.5 rounded-xl text-white font-semibold flex items-center justify-center gap-2 transition-all hover:opacity-90 disabled:opacity-60 shadow-lg shadow-blue-500/25"
-                                        style={{ background: 'linear-gradient(135deg, #1e3a8a, #3b82f6)' }}
+                                        style={{ background: 'linear-gradient(135deg, #0b1b4a, #1f3a8a)' }}
                                     >
                                         {isSubmitting || createMutation.isPending ? (
                                             <Loader2 className="w-5 h-5 animate-spin" />

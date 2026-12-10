@@ -38,7 +38,7 @@ export default function AdminProgrammesPage() {
                     <button
                         onClick={() => setEditing('new')}
                         className="px-5 py-2.5 rounded-xl text-white text-sm font-bold flex items-center gap-2"
-                        style={{ background: 'linear-gradient(135deg, #1e3a8a, #3b82f6)' }}
+                        style={{ background: 'linear-gradient(135deg, #0b1b4a, #1f3a8a)' }}
                     >
                         <Plus className="w-4 h-4" /> New programme
                     </button>

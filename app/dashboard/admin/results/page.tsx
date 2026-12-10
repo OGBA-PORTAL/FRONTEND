@@ -421,7 +421,7 @@ export default function AdminResultsPage() {
                                                         <div
                                                             className="w-8 h-8 rounded-lg flex items-center justify-center text-white text-xs font-bold flex-shrink-0"
                                                             style={{
-                                                                background: 'linear-gradient(135deg, #1e3a8a, #3b82f6)',
+                                                                background: 'linear-gradient(135deg, #0b1b4a, #1f3a8a)',
                                                             }}
                                                         >
                                                             {attempt.users?.firstName?.[0]}

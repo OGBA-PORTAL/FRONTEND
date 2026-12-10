@@ -197,3 +197,27 @@ html.lenis body {
 .lenis.lenis-stopped {
     overflow: hidden;
 }
+
+/*
+ * Dashboard colour scope. Older dashboard pages are written with Tailwind's default blue; inside the shell that blue
+ * becomes the association's uniform navy, so every page matches without being rewritten one by one.
+ */
+.dash-theme {
+    --color-blue-50: #eef1fa;
+    --color-blue-100: #dde3f4;
+    --color-blue-200: #bcc7e8;
+    --color-blue-300: #a3b3e2;
+    --color-blue-400: #7f95d6;
+    --color-blue-500: #3a529e;
+    --color-blue-600: #14296b;
+    --color-blue-700: #0b1b4a;
+    --color-blue-800: #081437;
+    --color-blue-900: #060d26;
+    --color-blue-950: #040a1c;
+}
+.dark .dash-theme,
+.dash-theme.dark {
+    --color-blue-500: #6f87d1;
+    --color-blue-600: #5a73c2;
+    --color-blue-700: #7f95d6;
+}

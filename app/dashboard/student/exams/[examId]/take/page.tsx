@@ -363,7 +363,7 @@ export default function TakeExamPage({ params }: { params: Promise<{ examId: str
                                 onClick={() => setShowSubmitModal(true)}
                                 disabled={isSubmitting}
                                 className="hidden sm:flex items-center gap-2 px-5 py-2 rounded-xl text-white font-semibold text-sm transition-all hover:opacity-90 active:scale-95 disabled:opacity-50"
-                                style={{ background: 'linear-gradient(135deg, #1e3a8a, #3b82f6)' }}
+                                style={{ background: 'linear-gradient(135deg, #0b1b4a, #1f3a8a)' }}
                             >
                                 {isSubmitting ? (
                                     <Loader2 className="w-4 h-4 animate-spin" />
@@ -450,7 +450,7 @@ export default function TakeExamPage({ params }: { params: Promise<{ examId: str
                                 onClick={() => setShowSubmitModal(true)}
                                 disabled={isSubmitting}
                                 className="flex items-center gap-2 px-6 py-3 rounded-xl text-white font-semibold transition-all hover:opacity-90 active:scale-95 disabled:opacity-50"
-                                style={{ background: 'linear-gradient(135deg, #1e3a8a, #3b82f6)' }}
+                                style={{ background: 'linear-gradient(135deg, #0b1b4a, #1f3a8a)' }}
                             >
                                 {isSubmitting ? (
                                     <Loader2 className="w-5 h-5 animate-spin" />
@@ -525,7 +525,7 @@ export default function TakeExamPage({ params }: { params: Promise<{ examId: str
                     onClick={() => setShowSubmitModal(true)}
                     disabled={isSubmitting}
                     className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-white font-bold text-sm transition-all hover:opacity-90 active:scale-95 disabled:opacity-50 shadow-md shadow-blue-500/20"
-                    style={{ background: 'linear-gradient(135deg, #1e3a8a, #3b82f6)' }}
+                    style={{ background: 'linear-gradient(135deg, #0b1b4a, #1f3a8a)' }}
                 >
                     {isSubmitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle className="w-4 h-4" />}
                     Submit Exam
@@ -566,7 +566,7 @@ export default function TakeExamPage({ params }: { params: Promise<{ examId: str
                                 }}
                                 disabled={isSubmitting}
                                 className="flex-1 py-2.5 rounded-xl text-white font-bold transition-all hover:opacity-90 disabled:opacity-50 flex items-center justify-center gap-2"
-                                style={{ background: 'linear-gradient(135deg, #1e3a8a, #3b82f6)' }}
+                                style={{ background: 'linear-gradient(135deg, #0b1b4a, #1f3a8a)' }}
                             >
                                 {isSubmitting ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Yes, Submit'}
                             </button>

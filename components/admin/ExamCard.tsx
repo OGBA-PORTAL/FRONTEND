@@ -176,7 +176,7 @@ export const ExamCard = ({ exam, ranks, statusConfig }: ExamCardProps) => {
                                     onClick={() => actionMutation.mutate({ action: 'PUBLISHED' })}
                                     disabled={actionMutation.isPending}
                                     className="flex-1 flex items-center justify-center py-2 rounded-xl text-white text-xs font-semibold transition-all hover:opacity-90"
-                                    style={{ background: 'linear-gradient(135deg, #1e3a8a, #3b82f6)' }}
+                                    style={{ background: 'linear-gradient(135deg, #0b1b4a, #1f3a8a)' }}
                                 >
                                     <Send className="w-3 h-3 mr-1" /> Publish
                                 </button>
@@ -195,7 +195,7 @@ export const ExamCard = ({ exam, ranks, statusConfig }: ExamCardProps) => {
                                     onClick={() => actionMutation.mutate({ action: 'PUBLISHED' })}
                                     disabled={actionMutation.isPending}
                                     className="flex-1 flex items-center justify-center py-2 rounded-xl text-white text-xs font-semibold"
-                                    style={{ background: 'linear-gradient(135deg, #1e3a8a, #3b82f6)' }}
+                                    style={{ background: 'linear-gradient(135deg, #0b1b4a, #1f3a8a)' }}
                                 >
                                     <PlayCircle className="w-3 h-3 mr-1" /> Resume
                                 </button>

@@ -18,7 +18,7 @@ export default function ProgrammeCard({ p, actions }: { p: Programme; actions?: 
             ) : (
                 <div
                     className="h-40 w-full flex items-center justify-center text-white text-lg font-bold px-4 text-center"
-                    style={{ background: 'linear-gradient(135deg, #1e3a8a, #3b82f6)' }}
+                    style={{ background: 'linear-gradient(135deg, #0b1b4a, #1f3a8a)' }}
                 >
                     {kindName(p)}
                 </div>

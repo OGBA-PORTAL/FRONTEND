@@ -171,7 +171,7 @@ export default function ExamDetailPage() {
                             disabled={publishMutation.isPending || questions.length === 0}
                             title={questions.length === 0 ? 'Add questions before publishing' : ''}
                             className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-white text-sm font-semibold transition-all hover:opacity-90 disabled:opacity-50 flex-shrink-0"
-                            style={{ background: 'linear-gradient(135deg, #1e3a8a, #3b82f6)' }}
+                            style={{ background: 'linear-gradient(135deg, #0b1b4a, #1f3a8a)' }}
                         >
                             {publishMutation.isPending ? (
                                 <Loader2 className="w-4 h-4 animate-spin" />
@@ -270,7 +270,7 @@ export default function ExamDetailPage() {
                                 <button
                                     onClick={() => setShowAddQ(true)}
                                     className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-white text-xs font-semibold transition-all hover:opacity-90"
-                                    style={{ background: 'linear-gradient(135deg, #1e3a8a, #3b82f6)' }}
+                                    style={{ background: 'linear-gradient(135deg, #0b1b4a, #1f3a8a)' }}
                                 >
                                     <Plus className="w-3.5 h-3.5" />
                                     Add Question
@@ -294,7 +294,7 @@ export default function ExamDetailPage() {
                                 <button
                                     onClick={() => setShowAddQ(true)}
                                     className="mt-4 px-5 py-2.5 rounded-xl text-white text-sm font-semibold"
-                                    style={{ background: 'linear-gradient(135deg, #1e3a8a, #3b82f6)' }}
+                                    style={{ background: 'linear-gradient(135deg, #0b1b4a, #1f3a8a)' }}
                                 >
                                     Add First Question
                                 </button>
@@ -483,7 +483,7 @@ export default function ExamDetailPage() {
                                     type="submit"
                                     disabled={isSubmitting || addQuestionMutation.isPending}
                                     className="flex-1 py-3 rounded-xl text-white text-sm font-semibold flex items-center justify-center gap-2 transition-all hover:opacity-90 disabled:opacity-60"
-                                    style={{ background: 'linear-gradient(135deg, #1e3a8a, #3b82f6)' }}
+                                    style={{ background: 'linear-gradient(135deg, #0b1b4a, #1f3a8a)' }}
                                 >
                                     {isSubmitting || addQuestionMutation.isPending ? (
                                         <Loader2 className="w-4 h-4 animate-spin" />

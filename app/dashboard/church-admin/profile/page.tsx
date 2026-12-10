@@ -149,7 +149,7 @@ export default function ChurchAdminProfilePage() {
                             type="submit"
                             disabled={isSubP || profileMutation.isPending}
                             className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-white text-sm font-semibold transition-all hover:opacity-90 disabled:opacity-60"
-                            style={{ background: 'linear-gradient(135deg, #1e3a8a, #3b82f6)' }}
+                            style={{ background: 'linear-gradient(135deg, #0b1b4a, #1f3a8a)' }}
                         >
                             {(isSubP || profileMutation.isPending) && <Loader2 className="w-4 h-4 animate-spin" />}
                             Save Changes
@@ -212,7 +212,7 @@ export default function ChurchAdminProfilePage() {
                             type="submit"
                             disabled={isSubPw || passwordMutation.isPending}
                             className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-white text-sm font-semibold transition-all hover:opacity-90 disabled:opacity-60"
-                            style={{ background: 'linear-gradient(135deg, #1e3a8a, #3b82f6)' }}
+                            style={{ background: 'linear-gradient(135deg, #0b1b4a, #1f3a8a)' }}
                         >
                             {(isSubPw || passwordMutation.isPending) && <Loader2 className="w-4 h-4 animate-spin" />}
                             Change Password
