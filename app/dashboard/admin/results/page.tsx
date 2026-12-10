@@ -3,6 +3,7 @@
 import ProtectedRoute from '@/components/ProtectedRoute';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import api from '@/lib/api';
+import ProctorCell from '@/components/exam/ProctorCell';
 import { ExamAttempt } from '@/lib/types';
 import { useState } from 'react';
 import { BarChart3, Search, Filter, Loader2, CheckCircle, XCircle, Clock, Trophy, Eye, Trash2, X, ShieldAlert, ShieldCheck, ClipboardCheck } from 'lucide-react';
@@ -309,6 +310,7 @@ export default function AdminResultsPage() {
                                         <th className="text-left px-5 py-3.5 text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Exam</th>
                                         <th className="text-left px-5 py-3.5 text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Grade (%)</th>
                                         <th className="text-left px-5 py-3.5 text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Result</th>
+                                        <th className="text-left px-5 py-3.5 text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Monitoring</th>
                                         <th className="text-left px-5 py-3.5 text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Date</th>
                                         <th className="text-right px-5 py-3.5 text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Actions</th>
                                     </tr>
@@ -364,6 +366,7 @@ export default function AdminResultsPage() {
                                                         </span>
                                                     )}
                                                 </td>
+                                                <td className="px-5 py-4"><ProctorCell attempt={attempt} /></td>
                                                 <td className="px-5 py-4">
                                                     <span className="text-sm text-slate-400 dark:text-slate-500 whitespace-nowrap">
                                                         {attempt.submittedAt

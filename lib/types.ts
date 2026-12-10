@@ -73,6 +73,9 @@ export interface ExamAttempt {
     completedAt?: string;
     passed?: boolean | null;
     isWithheld?: boolean;
+    violationCount?: number;
+    cameraStatus?: 'UNKNOWN' | 'ACTIVE' | 'DENIED' | 'UNAVAILABLE';
+    autoSubmitted?: boolean;
     examScore?: number;
     ltcScore?: number;
     hikingScore?: number;
