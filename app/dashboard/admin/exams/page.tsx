@@ -90,6 +90,13 @@ export default function AdminExamsPage() {
 
     const q = search.trim().toLowerCase();
     const filtered = exams.filter((e) => !q || e.title.toLowerCase().includes(q));
+    // open on the lane people use most: live exams, else the first lane that has any
+    const [lane, setLane] = useState<Exam['status'] | null>(null);
+    const activeLane =
+        lane ??
+        (['PUBLISHED', 'DRAFT', 'PAUSED', 'COMPLETED'] as const).find((k) => filtered.some((e) => e.status === k)) ??
+        'DRAFT';
+    const laneItems = filtered.filter((e) => e.status === activeLane);
 
     // live preview of the ticket being built
     const draft = watch();
@@ -133,46 +140,74 @@ export default function AdminExamsPage() {
                         <Loader2 className="h-8 w-8 animate-spin text-braid" />
                     </div>
                 ) : (
-                    <div className="flex snap-x gap-6 overflow-x-auto pb-4 ">
-                        {lanes.map((lane) => {
-                            const items = filtered.filter((e) => e.status === lane.key);
-                            return (
-                                <section key={lane.key} className="w-[340px] shrink-0 snap-start">
-                                    <header className="mb-3 flex items-baseline justify-between border-b-2 border-parade dark:border-white/80 pb-2">
-                                        <h3 className="font-display text-2xl font-extrabold uppercase leading-none">
-                                            {lane.title}
-                                        </h3>
-                                        <span className="font-display text-3xl font-black leading-none tabular-nums text-braid">
-                                            {items.length}
+                    <>
+                        <div
+                            role="tablist"
+                            className="grid grid-cols-2 gap-x-6 border-b border-parade/15 dark:border-white/15 sm:grid-cols-4"
+                        >
+                            {lanes.map((lane) => {
+                                const n = filtered.filter((e) => e.status === lane.key).length;
+                                const on = lane.key === activeLane;
+                                return (
+                                    <button
+                                        key={lane.key}
+                                        role="tab"
+                                        aria-selected={on}
+                                        onClick={() => setLane(lane.key)}
+                                        className={`relative pb-3 pt-1 text-left transition-opacity ${on ? '' : 'opacity-45 hover:opacity-80'}`}
+                                    >
+                                        <span className="flex items-baseline justify-between gap-3">
+                                            <span className="font-display text-3xl font-extrabold uppercase leading-none">
+                                                {lane.title}
+                                            </span>
+                                            <span className="font-display text-4xl font-black leading-none tabular-nums text-braid">
+                                                {n}
+                                            </span>
                                         </span>
-                                    </header>
-                                    <div className="space-y-4">
-                                        {items.map((exam) => (
-                                            <ExamCard
-                                                key={exam.id}
-                                                exam={exam}
-                                                ranks={ranks}
-                                                statusConfig={statusConfig}
+                                        <span className="mt-1 block font-label text-[10px] uppercase tracking-[0.16em] text-parade/55 dark:text-white/45">
+                                            {lane.hint}
+                                        </span>
+                                        {on && (
+                                            <motion.span
+                                                layoutId="lane-underline"
+                                                className="absolute inset-x-0 -bottom-px h-[3px] bg-braid"
+                                                transition={{ type: 'spring', stiffness: 500, damping: 40 }}
                                             />
-                                        ))}
-                                        {items.length === 0 && (
-                                            <div className="rounded-2xl border-2 border-dashed border-parade/15 px-5 py-10 text-center dark:border-white/15">
-                                                <p className="text-sm text-parade/50 dark:text-white/40">{lane.hint}</p>
-                                                {lane.key === 'DRAFT' && !q && (
-                                                    <button
-                                                        onClick={() => setShowCreate(true)}
-                                                        className="mt-3 text-sm font-bold underline decoration-braid decoration-2 underline-offset-4"
-                                                    >
-                                                        Start one
-                                                    </button>
-                                                )}
-                                            </div>
                                         )}
-                                    </div>
-                                </section>
-                            );
-                        })}
-                    </div>
+                                    </button>
+                                );
+                            })}
+                        </div>
+
+                        <motion.div
+                            key={activeLane}
+                            initial={{ opacity: 0, y: 12 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+                            className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4"
+                        >
+                            {laneItems.map((exam) => (
+                                <ExamCard key={exam.id} exam={exam} ranks={ranks} statusConfig={statusConfig} />
+                            ))}
+                            {laneItems.length === 0 && (
+                                <div className="col-span-full rounded-2xl border-2 border-dashed border-parade/15 px-5 py-16 text-center dark:border-white/15">
+                                    <p className="font-display text-3xl font-extrabold uppercase">
+                                        {q
+                                            ? 'No match'
+                                            : `Nothing ${lanes.find((l) => l.key === activeLane)?.title.toLowerCase()}`}
+                                    </p>
+                                    {activeLane === 'DRAFT' && !q && (
+                                        <button
+                                            onClick={() => setShowCreate(true)}
+                                            className="mt-3 text-sm font-bold underline decoration-braid decoration-2 underline-offset-4"
+                                        >
+                                            Start one
+                                        </button>
+                                    )}
+                                </div>
+                            )}
+                        </motion.div>
+                    </>
                 )}
             </div>
 

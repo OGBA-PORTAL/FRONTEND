@@ -272,3 +272,27 @@ html.lenis body {
 .dark .dash-theme :is(input[type='checkbox'], input[type='radio']) {
     accent-color: #d4a93c;
 }
+
+/* Quiet, thin scrollbars in the dashboard instead of the browser default. */
+.dash-theme * {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, #0b1b4a 28%, transparent) transparent;
+}
+.dark .dash-theme * {
+    scrollbar-color: rgb(255 255 255 / 0.22) transparent;
+}
+.dash-theme *::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+.dash-theme *::-webkit-scrollbar-thumb {
+    background: color-mix(in srgb, #0b1b4a 28%, transparent);
+    border-radius: 999px;
+}
+.dark .dash-theme *::-webkit-scrollbar-thumb {
+    background: rgb(255 255 255 / 0.22);
+}
+.dash-theme *::-webkit-scrollbar-track,
+.dash-theme *::-webkit-scrollbar-corner {
+    background: transparent;
+}
