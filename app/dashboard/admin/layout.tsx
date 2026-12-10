@@ -22,6 +22,7 @@ import {
     Home,
     CalendarDays,
     Landmark,
+    AlertTriangle,
     Ticket,
 } from 'lucide-react';
 import { useState } from 'react';
@@ -37,6 +38,7 @@ const navItems = [
     { href: '/dashboard/admin/programmes', label: 'Programmes', icon: CalendarDays },
     { href: '/dashboard/admin/exam-fees', label: 'Exam fees', icon: Ticket },
     { href: '/dashboard/admin/dues', label: 'Annual dues', icon: Landmark },
+    { href: '/dashboard/admin/payments', label: 'Payments to review', icon: AlertTriangle },
     { href: '/dashboard/admin/churches', label: 'Churches', icon: Church },
     { href: '/dashboard/admin/results', label: 'Results', icon: BarChart3 },
     { href: '/dashboard/admin/reports', label: 'Official Reports', icon: FileText },
