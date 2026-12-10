@@ -7,7 +7,7 @@ import { useMyPayments } from '@/lib/payments';
 import { money } from '@/lib/programmes';
 
 export default function ReceiptsPage() {
-    const { data = [], isLoading } = useMyPayments();
+    const { data = [], isLoading, isError, refetch } = useMyPayments();
     return (
         <ProtectedRoute>
             <div className="max-w-2xl mx-auto py-6 space-y-4">
@@ -22,6 +22,13 @@ export default function ReceiptsPage() {
                 </div>
                 {isLoading ? (
                     <Loader2 className="w-6 h-6 animate-spin text-slate-400" aria-hidden />
+                ) : isError ? (
+                    <p className="text-sm text-red-600">
+                        Could not load your receipts.{' '}
+                        <button onClick={() => refetch()} className="underline font-semibold">
+                            Try again
+                        </button>
+                    </p>
                 ) : data.length === 0 ? (
                     <p className="text-sm text-slate-500">No online payments yet.</p>
                 ) : (
