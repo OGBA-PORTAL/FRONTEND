@@ -724,15 +724,15 @@ export default function AdminUsersPage() {
 
             {/* Create User Modal (Retained Original Structure) */}
             {showCreate && (
-                <div className="dash-theme font-body fixed inset-0 z-50 flex items-center justify-center bg-ink/70 p-4 backdrop-blur-sm">
-                    <div className="flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-parade/10 bg-white text-parade shadow-2xl dark:border-white/10 dark:bg-[#0b1230] dark:text-slate-200">
+                <div className="dash-theme font-body fixed inset-0 z-50 flex justify-end bg-ink/70 backdrop-blur-sm animate-in fade-in duration-200">
+                    <div className="flex h-full w-full max-w-xl flex-col bg-chalk text-parade shadow-2xl animate-in slide-in-from-right duration-300 dark:bg-[#07102b] dark:text-slate-200">
                         <div className="flex flex-shrink-0 items-start justify-between gap-4 border-b border-parade/10 px-8 py-6 dark:border-white/10">
                             <div>
                                 <p className="font-label text-[10px] uppercase tracking-[0.24em] text-braid">
                                     New account
                                 </p>
-                                <h2 className="mt-1 font-display text-3xl font-black uppercase leading-none">
-                                    Register a user
+                                <h2 className="mt-1 font-display text-5xl font-black uppercase leading-[0.9]">
+                                    Add to the roll
                                 </h2>
                             </div>
                             <button
@@ -747,8 +747,8 @@ export default function AdminUsersPage() {
                             </button>
                         </div>
 
-                        <div className="p-8 overflow-y-auto custom-scrollbar">
-                            <form onSubmit={handleSubmit(onSubmit)} className="space-y-8">
+                        <div className="flex-1 overflow-y-auto px-8 pb-8 pt-7">
+                            <form onSubmit={handleSubmit(onSubmit)} className="space-y-9">
                                 {apiError && (
                                     <div className="p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800/50 rounded-xl text-red-700 dark:text-red-400 text-sm mb-4 flex items-center gap-2">
                                         <XCircle className="w-4 h-4" />
@@ -757,19 +757,21 @@ export default function AdminUsersPage() {
                                 )}
 
                                 <div>
-                                    <h3 className="mb-3 font-label text-[11px] uppercase tracking-[0.2em] text-parade/60 dark:text-white/55">
-                                        1. Account Type
+                                    <h3 className="mb-4 font-label text-[11px] uppercase tracking-[0.22em] text-braid">
+                                        01 · Account type
                                     </h3>
-                                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                    <div className="space-y-2">
                                         {allowedCreateRoles.map((role) => {
                                             const isActive = selectedRole === role;
+                                            const Icon =
+                                                role === 'RA' ? BookOpen : role === 'CHURCH_ADMIN' ? Building2 : Shield;
                                             return (
                                                 <label
                                                     key={role}
-                                                    className={`relative flex flex-col items-center p-4 rounded-xl border-2 cursor-pointer transition-all ${
+                                                    className={`flex cursor-pointer items-center gap-4 rounded-xl border-2 px-4 py-3.5 transition-colors ${
                                                         isActive
-                                                            ? 'border-blue-500 bg-blue-50/50 dark:bg-blue-900/20 ring-1 ring-blue-500/20'
-                                                            : 'border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600 hover:bg-slate-50 dark:hover:bg-slate-800/50'
+                                                            ? 'border-braid bg-braid/10'
+                                                            : 'border-parade/12 hover:border-parade/30 dark:border-white/12 dark:hover:border-white/30'
                                                     }`}
                                                 >
                                                     <input
@@ -778,72 +780,62 @@ export default function AdminUsersPage() {
                                                         {...register('role')}
                                                         className="sr-only"
                                                     />
-                                                    {role === 'RA' && (
-                                                        <BookOpen
-                                                            className={`w-6 h-6 mb-2 ${isActive ? 'text-blue-600 dark:text-blue-400' : 'text-slate-400'}`}
-                                                        />
-                                                    )}
-                                                    {role === 'CHURCH_ADMIN' && (
-                                                        <Building2
-                                                            className={`w-6 h-6 mb-2 ${isActive ? 'text-blue-600 dark:text-blue-400' : 'text-slate-400'}`}
-                                                        />
-                                                    )}
-                                                    {role === 'ASSOCIATION_OFFICER' && (
-                                                        <Shield
-                                                            className={`w-6 h-6 mb-2 ${isActive ? 'text-blue-600 dark:text-blue-400' : 'text-slate-400'}`}
-                                                        />
-                                                    )}
-
                                                     <span
-                                                        className={`text-sm font-bold ${isActive ? 'text-blue-700 dark:text-blue-400' : 'text-slate-600 dark:text-slate-400'}`}
+                                                        className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg ${isActive ? 'bg-braid text-ink' : 'bg-parade/6 dark:bg-white/8'}`}
                                                     >
-                                                        {role === 'RA'
-                                                            ? 'RA Member'
-                                                            : role === 'CHURCH_ADMIN'
-                                                              ? 'Church Admin'
-                                                              : 'Assoc. Officer'}
+                                                        <Icon className="h-5 w-5" />
                                                     </span>
-                                                    <span className="text-[10px] text-slate-400 dark:text-slate-500 text-center mt-1">
-                                                        {role === 'RA'
-                                                            ? 'Student access'
-                                                            : role === 'CHURCH_ADMIN'
-                                                              ? 'Manages church members'
-                                                              : 'Manages entire zone'}
+                                                    <span className="flex-1">
+                                                        <span className="block font-display text-xl font-extrabold uppercase leading-none">
+                                                            {role === 'RA'
+                                                                ? 'RA member'
+                                                                : role === 'CHURCH_ADMIN'
+                                                                  ? 'Church admin'
+                                                                  : 'Association officer'}
+                                                        </span>
+                                                        <span className="mt-1 block text-xs text-parade/55 dark:text-white/45">
+                                                            {role === 'RA'
+                                                                ? 'Sits exams and joins programmes'
+                                                                : role === 'CHURCH_ADMIN'
+                                                                  ? 'Runs one church and its members'
+                                                                  : 'Works across every church'}
+                                                        </span>
                                                     </span>
+                                                    <span
+                                                        className={`h-5 w-5 rounded-full border-2 ${isActive ? 'border-braid bg-braid shadow-[inset_0_0_0_3px_#0b1b4a]' : 'border-parade/25 dark:border-white/25'}`}
+                                                    />
                                                 </label>
                                             );
                                         })}
                                     </div>
                                 </div>
 
-                                <div className="h-px bg-slate-100 dark:bg-slate-800" />
-
                                 <div>
-                                    <h3 className="text-sm font-bold text-slate-900 dark:text-slate-200 uppercase tracking-wider mb-4">
-                                        2. Personal Information
+                                    <h3 className="mb-4 font-label text-[11px] uppercase tracking-[0.22em] text-braid">
+                                        02 · Who they are
                                     </h3>
                                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                                         <div>
-                                            <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
+                                            <label className="mb-2 block font-label text-[11px] uppercase tracking-[0.18em] text-parade/60 dark:text-white/55">
                                                 First Name <span className="text-red-500">*</span>
                                             </label>
                                             <input
                                                 {...register('firstName')}
                                                 placeholder="e.g. Samuel"
-                                                className="w-full px-4 py-3 border-2 border-slate-200 dark:border-slate-700 dark:bg-slate-800 rounded-xl text-sm focus:outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 dark:text-slate-200 transition-all"
+                                                className="h-12 w-full px-4 text-sm"
                                             />
                                             {errors.firstName && (
                                                 <p className="text-xs text-red-500 mt-1">{errors.firstName.message}</p>
                                             )}
                                         </div>
                                         <div>
-                                            <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
+                                            <label className="mb-2 block font-label text-[11px] uppercase tracking-[0.18em] text-parade/60 dark:text-white/55">
                                                 Last Name <span className="text-red-500">*</span>
                                             </label>
                                             <input
                                                 {...register('lastName')}
                                                 placeholder="e.g. Adebayo"
-                                                className="w-full px-4 py-3 border-2 border-slate-200 dark:border-slate-700 dark:bg-slate-800 rounded-xl text-sm focus:outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 dark:text-slate-200 transition-all"
+                                                className="h-12 w-full px-4 text-sm"
                                             />
                                             {errors.lastName && (
                                                 <p className="text-xs text-red-500 mt-1">{errors.lastName.message}</p>
@@ -854,10 +846,9 @@ export default function AdminUsersPage() {
 
                                 {(selectedRole === 'RA' || selectedRole === 'CHURCH_ADMIN') && (
                                     <>
-                                        <div className="h-px bg-slate-100 dark:bg-slate-800" />
                                         <div>
-                                            <h3 className="text-sm font-bold text-slate-900 dark:text-slate-200 uppercase tracking-wider mb-4">
-                                                3. Assignment Details
+                                            <h3 className="mb-4 font-label text-[11px] uppercase tracking-[0.22em] text-braid">
+                                                03 · Where they belong
                                             </h3>
                                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                                                 {currentUser?.role !== 'CHURCH_ADMIN' && (
@@ -866,14 +857,14 @@ export default function AdminUsersPage() {
                                                             selectedRole === 'CHURCH_ADMIN' ? 'sm:col-span-2' : ''
                                                         }
                                                     >
-                                                        <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
+                                                        <label className="mb-2 block font-label text-[11px] uppercase tracking-[0.18em] text-parade/60 dark:text-white/55">
                                                             Church Assignment <span className="text-red-500">*</span>
                                                         </label>
                                                         <div className="relative">
                                                             <Building2 className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
                                                             <select
                                                                 {...register('churchId')}
-                                                                className="w-full pl-10 pr-4 py-3 border-2 border-slate-200 dark:border-slate-700 dark:bg-slate-800 rounded-xl text-sm focus:outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 appearance-none bg-white transition-all cursor-pointer dark:text-slate-200"
+                                                                className="h-12 w-full appearance-none pl-10 pr-4 text-sm"
                                                             >
                                                                 <option value="">Select Church...</option>
                                                                 {churches.map((c) => (
@@ -900,7 +891,7 @@ export default function AdminUsersPage() {
                                                             currentUser?.role === 'CHURCH_ADMIN' ? 'sm:col-span-2' : ''
                                                         }
                                                     >
-                                                        <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
+                                                        <label className="mb-2 block font-label text-[11px] uppercase tracking-[0.18em] text-parade/60 dark:text-white/55">
                                                             Previous Rank (Already Attained){' '}
                                                             <span className="text-red-500">*</span>
                                                         </label>
@@ -908,7 +899,7 @@ export default function AdminUsersPage() {
                                                             <GraduationCap className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
                                                             <select
                                                                 {...register('rankId')}
-                                                                className="w-full pl-10 pr-4 py-3 border-2 border-slate-200 dark:border-slate-700 dark:bg-slate-800 rounded-xl text-sm focus:outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 appearance-none bg-white transition-all cursor-pointer dark:text-slate-200"
+                                                                className="h-12 w-full appearance-none pl-10 pr-4 text-sm"
                                                             >
                                                                 <option value="">None / N/A (Candidate)</option>
                                                                 {ranks.map((r) => (
@@ -934,7 +925,7 @@ export default function AdminUsersPage() {
                                 )}
 
                                 <div>
-                                    <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
+                                    <label className="mb-2 block font-label text-[11px] uppercase tracking-[0.18em] text-parade/60 dark:text-white/55">
                                         Initial Password <span className="text-red-500">*</span>
                                     </label>
                                     <input
@@ -942,36 +933,35 @@ export default function AdminUsersPage() {
                                         type="password"
                                         autoComplete="new-password"
                                         placeholder="Min. 6 characters"
-                                        className="w-full px-4 py-3 border-2 border-slate-200 dark:border-slate-700 dark:bg-slate-800 rounded-xl text-sm focus:outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 transition-all font-mono dark:text-slate-200"
+                                        className="h-12 w-full px-4 text-sm"
                                     />
                                     {errors.password && (
                                         <p className="text-xs text-red-500 mt-1">{errors.password.message}</p>
                                     )}
                                 </div>
 
-                                <div className="pt-4 flex gap-4">
+                                <div className="sticky bottom-0 -mx-8 flex gap-3 border-t border-parade/10 bg-chalk px-8 py-5 dark:border-white/10 dark:bg-[#07102b]">
                                     <button
                                         type="button"
                                         onClick={() => {
                                             setShowCreate(false);
                                             reset();
                                         }}
-                                        className="flex-1 py-3.5 rounded-xl border-2 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 font-semibold hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
+                                        className="rounded-lg border border-parade/20 px-6 py-3 text-sm font-bold hover:bg-parade/5 dark:border-white/20 dark:hover:bg-white/5"
                                     >
                                         Cancel
                                     </button>
                                     <button
                                         type="submit"
                                         disabled={isSubmitting || createMutation.isPending}
-                                        className="flex-[2] py-3.5 rounded-xl text-white font-semibold flex items-center justify-center gap-2 transition-all hover:opacity-90 disabled:opacity-60 shadow-lg shadow-blue-500/25"
-                                        style={{ background: 'linear-gradient(135deg, #0b1b4a, #1f3a8a)' }}
+                                        className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-parade py-3 text-sm font-bold text-white disabled:opacity-60 dark:bg-braid dark:text-ink"
                                     >
                                         {isSubmitting || createMutation.isPending ? (
                                             <Loader2 className="w-5 h-5 animate-spin" />
                                         ) : (
                                             <UserPlus className="w-5 h-5" />
                                         )}
-                                        Create Account
+                                        Create account
                                     </button>
                                 </div>
                             </form>

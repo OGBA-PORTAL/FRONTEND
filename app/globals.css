@@ -296,3 +296,27 @@ html.lenis body {
 .dash-theme *::-webkit-scrollbar-corner {
     background: transparent;
 }
+
+/* The same quiet scrollbars everywhere, including the page's own. */
+html {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, #0b1b4a 30%, transparent) transparent;
+}
+html.dark {
+    scrollbar-color: rgb(255 255 255 / 0.22) transparent;
+}
+html::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+html::-webkit-scrollbar-thumb {
+    background: color-mix(in srgb, #0b1b4a 30%, transparent);
+    border-radius: 999px;
+}
+html.dark::-webkit-scrollbar-thumb {
+    background: rgb(255 255 255 / 0.22);
+}
+html::-webkit-scrollbar-track,
+html::-webkit-scrollbar-corner {
+    background: transparent;
+}

@@ -22,6 +22,8 @@ const editProfileSchema = z.object({
 });
 type EditProfileForm = z.infer<typeof editProfileSchema>;
 
+const fieldLabel = 'mb-2 block font-label text-[11px] uppercase tracking-[0.18em] text-parade/60 dark:text-white/55';
+
 const roleColors: Record<string, string> = {
     RA: 'bg-parade/8 text-parade dark:bg-white/10 dark:text-white/80',
     CHURCH_ADMIN: 'bg-braid/20 text-[#7a5d12] dark:text-braid-bright',
@@ -305,106 +307,97 @@ export default function MemberDetailsModal({ user, onClose }: MemberDetailsModal
                                 onSubmit={handleSubmit((d) => editProfileMutation.mutate(d))}
                                 className="space-y-6"
                             >
-                                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-2">
-                                    <div>
-                                        <h2 className="text-2xl font-bold text-slate-900 dark:text-slate-100">
-                                            Edit Profile
-                                        </h2>
-                                        <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
-                                            Update {user.firstName}&apos;s information
-                                        </p>
-                                    </div>
+                                <div>
+                                    <p className="font-label text-[10px] uppercase tracking-[0.24em] text-braid">
+                                        Editing
+                                    </p>
+                                    <h3 className="mt-1 font-display text-3xl font-black uppercase leading-none">
+                                        {user.firstName}&apos;s details
+                                    </h3>
                                 </div>
 
-                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                                    <div className="space-y-1.5">
-                                        <label className="text-sm font-semibold text-slate-700 dark:text-slate-300">
-                                            First Name
+                                <div className="grid gap-5 sm:grid-cols-2">
+                                    <div>
+                                        <label htmlFor="ep-first" className={fieldLabel}>
+                                            First name
                                         </label>
                                         <input
+                                            id="ep-first"
                                             {...register('firstName')}
-                                            className={`w-full px-4 py-2.5 rounded-xl border ${errors.firstName ? 'border-red-300 bg-red-50 dark:border-red-900/30' : 'border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-800/50 hover:bg-white'} outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all dark:text-slate-200`}
+                                            className="h-12 w-full px-4 text-sm"
                                             placeholder="e.g. John"
                                         />
                                         {errors.firstName && (
-                                            <p className="text-sm text-red-500 mt-1">{errors.firstName.message}</p>
+                                            <p className="mt-1.5 text-sm text-red-600">{errors.firstName.message}</p>
                                         )}
                                     </div>
-
-                                    <div className="space-y-1.5">
-                                        <label className="text-sm font-semibold text-slate-700 dark:text-slate-300">
-                                            Last Name
+                                    <div>
+                                        <label htmlFor="ep-last" className={fieldLabel}>
+                                            Last name
                                         </label>
                                         <input
+                                            id="ep-last"
                                             {...register('lastName')}
-                                            className={`w-full px-4 py-2.5 rounded-xl border ${errors.lastName ? 'border-red-300 bg-red-50 dark:border-red-900/30' : 'border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-800/50 hover:bg-white'} outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all dark:text-slate-200`}
+                                            className="h-12 w-full px-4 text-sm"
                                             placeholder="e.g. Doe"
                                         />
                                         {errors.lastName && (
-                                            <p className="text-sm text-red-500 mt-1">{errors.lastName.message}</p>
+                                            <p className="mt-1.5 text-sm text-red-600">{errors.lastName.message}</p>
                                         )}
                                     </div>
                                 </div>
 
                                 {user.role === 'RA' && (
-                                    <div className="space-y-1.5">
-                                        <label className="text-sm font-semibold text-slate-700 dark:text-slate-300">
-                                            Current Rank
+                                    <div>
+                                        <label htmlFor="ep-rank" className={fieldLabel}>
+                                            Current rank
                                         </label>
                                         <select
+                                            id="ep-rank"
                                             {...register('rankId')}
-                                            className="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-800 hover:bg-white outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all cursor-pointer dark:text-slate-100 dark:hover:bg-slate-700"
+                                            className="h-12 w-full px-4 text-sm"
                                         >
-                                            <option
-                                                value=""
-                                                className="bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100"
-                                            >
-                                                N/A (Candidate)
-                                            </option>
+                                            <option value="">No rank yet</option>
                                             {ranks.map((r) => (
-                                                <option
-                                                    key={r.id}
-                                                    value={r.id}
-                                                    className="bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100"
-                                                >
-                                                    {r.name}
+                                                <option key={r.id} value={r.id}>
+                                                    {String(r.level).padStart(2, '0')} · {r.name}
                                                 </option>
                                             ))}
                                         </select>
                                         {errors.rankId && (
-                                            <p className="text-sm text-red-500 mt-1">{errors.rankId.message}</p>
+                                            <p className="mt-1.5 text-sm text-red-600">{errors.rankId.message}</p>
                                         )}
                                     </div>
                                 )}
 
-                                <div className="flex gap-3 pt-4 border-t border-slate-100 dark:border-slate-800 mt-6">
+                                <div className="flex gap-3 border-t-2 border-parade pt-5 dark:border-white/70">
                                     <button
                                         type="button"
                                         onClick={() => {
                                             reset();
                                             setIsEditingProfile(false);
                                         }}
-                                        className="flex-1 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-semibold text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition"
+                                        className="rounded-lg border border-parade/20 px-6 py-3 text-sm font-bold hover:bg-parade/5 dark:border-white/20 dark:hover:bg-white/5"
                                     >
                                         Cancel
                                     </button>
                                     <button
                                         type="submit"
                                         disabled={editProfileMutation.isPending}
-                                        className="flex-1 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold transition shadow-md shadow-blue-500/20 flex items-center justify-center gap-2"
+                                        className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-parade py-3 text-sm font-bold text-white disabled:opacity-60 dark:bg-braid dark:text-ink"
                                     >
                                         {editProfileMutation.isPending ? (
-                                            <Loader2 className="w-4 h-4 animate-spin" />
+                                            <Loader2 className="h-4 w-4 animate-spin" />
                                         ) : (
-                                            <Save className="w-4 h-4" />
+                                            <Save className="h-4 w-4" />
                                         )}
-                                        Save Changes
+                                        Save changes
                                     </button>
                                 </div>
                             </form>
                         )}
 
-                        <div className="space-y-6">
+                        <div className={`space-y-6 ${isEditingProfile ? 'hidden' : ''}`}>
                             {/* Details */}
                             <dl className="divide-y divide-parade/10 dark:divide-white/10">
                                 {[

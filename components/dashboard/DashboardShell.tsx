@@ -75,7 +75,7 @@ export default function DashboardShell({
 
     return (
         <div
-            className="dash-theme font-body flex h-[100svh] overflow-hidden bg-chalk dark:bg-[#050a1c] text-parade dark:text-slate-200"
+            className="dash-theme font-body fixed inset-0 flex overflow-hidden bg-chalk dark:bg-[#050a1c] text-parade dark:text-slate-200"
             onTouchStart={(e) => setTouch({ start: e.targetTouches[0].clientX, end: null })}
             onTouchMove={(e) => setTouch((t) => ({ ...t, end: e.targetTouches[0].clientX }))}
             onTouchEnd={swipeEnd}
