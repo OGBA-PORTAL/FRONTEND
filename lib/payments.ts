@@ -1,4 +1,4 @@
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import api from '@/lib/api';
 import { apiMessage } from '@/lib/errors';
 import { useToast } from '@/context/ToastContext';
@@ -6,6 +6,7 @@ import { useToast } from '@/context/ToastContext';
 export type PayKind = 'dues' | 'registrations' | 'teams';
 
 export interface PaymentStatus {
+    id: string;
     status: 'PENDING' | 'PAID' | 'EXPIRED' | 'REVIEW';
     purpose: 'DUES' | 'REGISTRATION' | 'TEAM' | 'EXAM_FEES';
     amount: number;
@@ -23,5 +24,32 @@ export function usePayOnline() {
             (await api.post(`/payments/${kind}/${id}`)).data.data as { checkoutUrl: string },
         onSuccess: (d) => window.location.assign(d.checkoutUrl),
         onError: (e) => toast.error('Could not start the payment', apiMessage(e, 'Please try again.')),
+    });
+}
+
+export interface PaidPayment {
+    id: string;
+    purpose: PaymentStatus['purpose'];
+    label: string;
+    amount: number;
+    paidAt: string;
+}
+export interface Receipt {
+    id: string;
+    receiptNo: string;
+    label: string;
+    amount: number;
+    currency: string;
+    paidAt: string | null;
+    chargeId: string | null;
+    paidBy: string | null;
+    church: string | null;
+    lines: { description: string; amount: number }[];
+}
+
+export function useMyPayments() {
+    return useQuery<PaidPayment[]>({
+        queryKey: ['my-payments'],
+        queryFn: async () => (await api.get('/payments/mine')).data.data.payments,
     });
 }

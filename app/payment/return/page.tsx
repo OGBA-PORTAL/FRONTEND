@@ -52,6 +52,14 @@ function Result() {
             <div className="flex justify-center mb-4">{icon}</div>
             <h1 className="text-xl font-extrabold text-slate-900 dark:text-slate-100">{title}</h1>
             <p className="text-sm text-slate-500 mt-2">{body}</p>
+            {data?.status === 'PAID' && (
+                <Link
+                    href={`/payment/receipt/${data.id}`}
+                    className="inline-block mt-6 mr-2 px-5 py-2.5 rounded-xl border border-blue-600 text-blue-700 dark:text-blue-300 text-sm font-bold"
+                >
+                    View receipt
+                </Link>
+            )}
             <Link
                 href="/dashboard"
                 className="inline-block mt-6 px-5 py-2.5 rounded-xl bg-blue-600 text-white text-sm font-bold"

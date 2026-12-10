@@ -11,6 +11,7 @@ import MemberDetailsModal from '@/components/MemberDetailsModal';
 import InviteAndApprovals from '@/components/InviteAndApprovals';
 import RegisterMembersModal from '@/components/RegisterMembersModal';
 import { useAuth } from '@/context/AuthContext';
+import { useFeeStatuses } from '@/lib/examFees';
 
 const roleColors: Record<string, string> = {
     RA: 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400',
@@ -38,6 +39,7 @@ export default function ChurchMembersPage() {
     const pending = useMemberPage({ status: 'PENDING_ACTIVATION' }, 1, 100);
     const members = list.data?.users ?? [];
     const total = list.data?.total ?? 0;
+    const feeStatus = useFeeStatuses(members.filter((u) => u.status === 'ACTIVE').map((u) => u.id)).data ?? {};
     const isLoading = list.isLoading;
     const everyone = stats.data?.total ?? 0;
 
@@ -82,6 +84,16 @@ export default function ChurchMembersPage() {
                 >
                     {user.role === 'CHURCH_ADMIN' ? 'Church Admin' : 'RA Member'}
                 </span>
+                {feeStatus[user.id] === 'PAID' && (
+                    <span className="hidden sm:inline-flex px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300">
+                        Exam fee paid
+                    </span>
+                )}
+                {feeStatus[user.id] === 'UNPAID' && (
+                    <span className="hidden sm:inline-flex px-2.5 py-1 rounded-lg text-xs font-semibold bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300">
+                        Fee unpaid
+                    </span>
+                )}
                 <span
                     className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold ${statusColors[user.status]}`}
                 >

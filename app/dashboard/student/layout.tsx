@@ -24,6 +24,7 @@ import Image from 'next/image';
 import logo from '@/app/assets/ralogo.png';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { NotificationsMenu } from '@/components/NotificationsMenu';
+import PaymentBanner from '@/components/PaymentBanner';
 
 const navItems = [
     { href: '/dashboard/student', label: 'My Dashboard', icon: LayoutDashboard, exact: true },
@@ -357,6 +358,7 @@ export default function StudentLayout({ children }: { children: React.ReactNode 
                 </header>
 
                 <main className="flex-1 overflow-y-auto p-4 sm:p-6 bg-[#f0f4ff] dark:bg-slate-950 transition-colors">
+                    <PaymentBanner />
                     {children}
                 </main>
             </div>

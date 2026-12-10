@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import ProtectedRoute from '@/components/ProtectedRoute';
 import ExamFeesTable from '@/components/ExamFeesTable';
 import { useFeeRates } from '@/lib/examFees';
@@ -11,6 +12,9 @@ export default function ChurchExamFeesPage() {
         <ProtectedRoute allowedRoles={['CHURCH_ADMIN']}>
             <div className="max-w-5xl space-y-6">
                 <header>
+                    <Link href="/payment/receipts" className="float-right text-sm text-blue-600">
+                        Receipts
+                    </Link>
                     <h1 className="text-3xl font-extrabold text-slate-900 dark:text-slate-100">Exam fees</h1>
                     <p className="text-slate-500 mt-1">
                         Pick the members you are paying for and pay for them together. Members you cannot pay for yet
