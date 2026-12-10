@@ -8,6 +8,7 @@ import raLogo from '@/app/assets/ralogo.png';
 import { Loader2, Printer, Search, Award, FileText, Eye, X, CheckCircle, XCircle, LayoutList } from 'lucide-react';
 
 import { attemptFinal, attemptPassed, attemptPending } from '@/lib/results';
+import { DetailedResult } from '@/lib/types';
 const RANK_ORDER = [
     'n/a (candidate)',
     'assistant intern',
@@ -61,7 +62,7 @@ export default function ChurchAdminReportsPage() {
     const [reviewModalOpen, setReviewModalOpen] = useState(false);
     const [selectedAttemptId, setSelectedAttemptId] = useState<string | null>(null);
 
-    const { data: detailedResult, isLoading: isReviewLoading } = useQuery<any>({
+    const { data: detailedResult, isLoading: isReviewLoading } = useQuery<DetailedResult | null>({
         queryKey: ['church-result-detail', selectedAttemptId],
         queryFn: async () => {
             if (!selectedAttemptId) return null;
@@ -516,14 +517,14 @@ export default function ChurchAdminReportsPage() {
                                     </div>
                                     <div className="space-y-4 pb-12">
                                         <h3 className="font-bold text-slate-800 text-sm">Questions & Answers</h3>
-                                        {detailedResult.questions.map((q: any, i: number) => (
+                                        {detailedResult.questions.map((q, i) => (
                                             <div key={q.id} className={`p-5 rounded-xl border bg-white shadow-sm ${q.isCorrect ? 'border-l-4 border-l-emerald-500 border-slate-200' : 'border-l-4 border-l-red-500 border-slate-200'}`}>
                                                 <div className="flex justify-between gap-4 mb-4">
                                                     <p className="text-sm font-medium text-slate-800 leading-relaxed"><span className="font-bold text-slate-400 mr-2">{i + 1}.</span>{q.text}</p>
                                                     <span className={`text-[10px] font-black uppercase px-2 py-1 rounded-md bg-slate-100 self-start ${q.isCorrect ? 'text-emerald-600' : 'text-red-500'}`}>{q.pointsText} pts</span>
                                                 </div>
                                                 <div className="space-y-2.5">
-                                                    {q.options.map((opt: any) => {
+                                                    {q.options.map((opt) => {
                                                         const isC = opt.id === q.correctOptionId, isS = opt.id === q.studentAnswerId;
                                                         let cls = 'border-slate-100 bg-slate-50 text-slate-600';
                                                         let icon = <div className="w-4 h-4 rounded-full border border-slate-300" />;

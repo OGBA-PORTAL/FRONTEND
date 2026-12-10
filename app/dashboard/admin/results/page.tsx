@@ -4,12 +4,13 @@ import ProtectedRoute from '@/components/ProtectedRoute';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import api from '@/lib/api';
 import ProctorCell from '@/components/exam/ProctorCell';
-import { ExamAttempt } from '@/lib/types';
+import { ExamAttempt, DetailedResult } from '@/lib/types';
 import { useState } from 'react';
 import { BarChart3, Search, Loader2, CheckCircle, XCircle, Clock, Trophy, Eye, Trash2, X, ShieldAlert, ShieldCheck, ClipboardCheck } from 'lucide-react';
 import toast from 'react-hot-toast';
 
 import { attemptFailed, attemptFinal, attemptPassed, attemptPending } from '@/lib/results';
+import { apiMessage } from '@/lib/errors';
 export default function AdminResultsPage() {
     const queryClient = useQueryClient();
     const [search, setSearch] = useState('');
@@ -29,7 +30,7 @@ export default function AdminResultsPage() {
         },
     });
 
-    const { data: detailedResult, isLoading: isReviewLoading } = useQuery<any>({
+    const { data: detailedResult, isLoading: isReviewLoading } = useQuery<DetailedResult | null>({
         queryKey: ['admin-result-detail', selectedAttemptId],
         queryFn: async () => {
             if (!selectedAttemptId) return null;
@@ -48,14 +49,14 @@ export default function AdminResultsPage() {
             toast.success(variables.isWithheld ? 'Result withheld' : 'Result released');
             queryClient.invalidateQueries({ queryKey: ['admin-results'] });
         },
-        onError: (err: any) => {
-            const msg = err.response?.data?.message || 'Failed to update withholding status';
+        onError: (err: unknown) => {
+            const msg = apiMessage(err, 'Failed to update withholding status');
             toast.error(msg);
         }
     });
 
     const bulkAssessmentMutation = useMutation({
-        mutationFn: async (updates: any[]) => {
+        mutationFn: async (updates: { id: string; ltcScore: number; hikingScore: number }[]) => {
             await api.patch('/results/bulk-assessment', { updates });
         },
         onSuccess: () => {
@@ -63,8 +64,8 @@ export default function AdminResultsPage() {
             queryClient.invalidateQueries({ queryKey: ['admin-results'] });
             setBulkModalOpen(false);
         },
-        onError: (err: any) => {
-            const msg = err.response?.data?.message || 'Failed to update bulk assessments';
+        onError: (err: unknown) => {
+            const msg = apiMessage(err, 'Failed to update bulk assessments');
             toast.error(msg);
         }
     });
@@ -78,8 +79,8 @@ export default function AdminResultsPage() {
             queryClient.invalidateQueries({ queryKey: ['admin-results'] });
             setAssessmentModalOpen(false);
         },
-        onError: (err: any) => {
-            const msg = err.response?.data?.message || 'Failed to update assessment';
+        onError: (err: unknown) => {
+            const msg = apiMessage(err, 'Failed to update assessment');
             toast.error(msg);
         }
     });
@@ -93,8 +94,8 @@ export default function AdminResultsPage() {
             queryClient.invalidateQueries({ queryKey: ['admin-results'] });
             setConfirmDeleteId(null);
         },
-        onError: (err: any) => {
-            const msg = err.response?.data?.message || 'Failed to delete result';
+        onError: (err: unknown) => {
+            const msg = apiMessage(err, 'Failed to delete result');
             toast.error(msg);
         }
     });
@@ -520,7 +521,7 @@ export default function AdminResultsPage() {
                                         {/* Questions Breakdown */}
                                         <div className="space-y-4">
                                             <h3 className="font-bold text-slate-800 dark:text-slate-200 text-sm px-1">Questions & Answers</h3>
-                                            {detailedResult.questions.map((q: any, i: number) => (
+                                            {detailedResult.questions.map((q, i) => (
                                                 <div key={q.id} className={`p-5 rounded-xl border ${q.isCorrect ? 'bg-emerald-50 dark:bg-emerald-900/10 border-emerald-100 dark:border-emerald-900/30' : 'bg-red-50 dark:bg-red-900/10 border-red-100 dark:border-red-900/30'}`}>
                                                     <div className="flex justify-between gap-4 mb-3">
                                                         <p className="text-sm font-medium text-slate-800 dark:text-slate-200">
@@ -533,7 +534,7 @@ export default function AdminResultsPage() {
                                                     </div>
 
                                                     <div className="space-y-2 pl-6">
-                                                        {q.options.map((opt: any) => {
+                                                        {q.options.map((opt) => {
                                                             const isCorrectOption = opt.id === q.correctOptionId;
                                                             const isStudentOption = opt.id === q.studentAnswerId;
 

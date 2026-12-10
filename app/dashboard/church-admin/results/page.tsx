@@ -6,7 +6,7 @@ import { useQuery } from '@tanstack/react-query';
 import api from '@/lib/api';
 import { useState } from 'react';
 import { Award, CheckCircle, XCircle, Clock, Loader2, Eye, X, Search, Filter } from 'lucide-react';
-import { ExamAttempt } from '@/lib/types';
+import { ExamAttempt, DetailedResult } from '@/lib/types';
 import ProctorCell from '@/components/exam/ProctorCell';
 
 import { attemptFailed, attemptPassed, attemptPending } from '@/lib/results';
@@ -24,7 +24,7 @@ export default function ChurchAdminResultsPage() {
         }
     });
 
-    const { data: detailedResult, isLoading: isReviewLoading } = useQuery<any>({
+    const { data: detailedResult, isLoading: isReviewLoading } = useQuery<DetailedResult | null>({
         queryKey: ['church-admin-result-detail', selectedAttemptId],
         queryFn: async () => {
             if (!selectedAttemptId) return null;
@@ -39,7 +39,7 @@ export default function ChurchAdminResultsPage() {
         setReviewModalOpen(true);
     };
 
-    const filtered = attempts.filter((a: any) => {
+    const filtered = attempts.filter((a) => {
         const name = `${a.users?.firstName ?? ''} ${a.users?.lastName ?? ''} ${a.exams?.title ?? ''}`.toLowerCase();
         const matchSearch = search === '' || name.includes(search.toLowerCase());
 
@@ -88,7 +88,7 @@ export default function ChurchAdminResultsPage() {
                     </div>
                 ) : (
                     <div className="space-y-3">
-                        {filtered.map((result: any) => {
+                        {filtered.map((result) => {
                             const isPassed = attemptPassed(result);
                             const pending = attemptPending(result);
 
@@ -218,7 +218,7 @@ export default function ChurchAdminResultsPage() {
                                         {/* Questions Breakdown */}
                                         <div className="space-y-4">
                                             <h3 className="font-bold text-slate-800 dark:text-slate-200 text-sm px-1">Questions & Answers</h3>
-                                            {detailedResult.questions.map((q: any, i: number) => (
+                                            {detailedResult.questions.map((q, i) => (
                                                 <div key={q.id} className={`p-5 rounded-xl border ${q.isCorrect ? 'bg-emerald-50 dark:bg-emerald-900/10 border-emerald-100 dark:border-emerald-900/30' : 'bg-red-50 dark:bg-red-900/10 border-red-100 dark:border-red-900/30'}`}>
                                                     <div className="flex justify-between gap-4 mb-3">
                                                         <p className="text-sm font-medium text-slate-800 dark:text-slate-200">
@@ -231,7 +231,7 @@ export default function ChurchAdminResultsPage() {
                                                     </div>
 
                                                     <div className="space-y-2 pl-6">
-                                                        {q.options.map((opt: any) => {
+                                                        {q.options.map((opt) => {
                                                             const isCorrectOption = opt.id === q.correctOptionId;
                                                             const isStudentOption = opt.id === q.studentAnswerId;
 

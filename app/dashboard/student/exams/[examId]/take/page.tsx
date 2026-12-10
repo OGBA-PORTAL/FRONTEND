@@ -10,6 +10,7 @@ import { useToast } from '@/context/ToastContext';
 import ProctorGate from '@/components/exam/ProctorGate';
 import ProctorHud from '@/components/exam/ProctorHud';
 import { CameraResult, useProctor } from '@/lib/proctor/useProctor';
+import { apiMessage } from '@/lib/errors';
 
 // Timer Component
 const ExamTimer = ({ initialSeconds, onExpire }: { initialSeconds: number | null; onExpire: () => void }) => {
@@ -141,10 +142,10 @@ export default function TakeExamPage({ params }: { params: Promise<{ examId: str
                 setInitialSeconds(safeTimeLeft);
 
                 setIsLoading(false);
-            } catch (err: any) {
+            } catch (err: unknown) {
                 if (!isMounted) return;
                 console.error("Failed to start exam:", err);
-                const msg = err?.response?.data?.message || 'Failed to load exam';
+                const msg = apiMessage(err, 'Failed to load exam');
                 setError(msg);
                 setIsLoading(false);
                 toast.error('Could Not Load Exam', msg);
@@ -222,9 +223,9 @@ export default function TakeExamPage({ params }: { params: Promise<{ examId: str
             toast.success('Exam Submitted!', 'Your answers have been saved. Redirecting to your results...');
             router.push('/dashboard/student/results');
         },
-        onError: (err: any) => {
+        onError: (err: unknown) => {
             console.error("Failed to submit exam", err);
-            const msg = err?.response?.data?.message || 'Failed to submit exam. Please try again.';
+            const msg = apiMessage(err, 'Failed to submit exam. Please try again.');
             setError(msg);
             toast.error('Submission Failed', msg);
             setIsSubmitting(false);

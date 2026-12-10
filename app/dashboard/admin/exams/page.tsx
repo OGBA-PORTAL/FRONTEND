@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { ExamCard } from '@/components/admin/ExamCard';
 import { useToast } from '@/context/ToastContext';
+import { apiMessage } from '@/lib/errors';
 
 const createExamSchema = z.object({
     title: z.string().min(3, 'Title must be at least 3 characters'),
@@ -70,8 +71,8 @@ export default function AdminExamsPage() {
             setApiError(null);
             toast.success('Exam Created', `"${vars.title}" has been saved as a draft.`);
         },
-        onError: (err: any) => {
-            const msg = err?.response?.data?.message ?? 'Failed to create exam';
+        onError: (err: unknown) => {
+            const msg = apiMessage(err, 'Failed to create exam');
             setApiError(msg);
             toast.error('Failed to Create Exam', msg);
         },

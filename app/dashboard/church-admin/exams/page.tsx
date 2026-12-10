@@ -72,6 +72,7 @@ function CountdownPanel({ examDate }: { examDate: string }) {
 }
 
 import { useAuth } from '@/context/AuthContext';
+import { apiMessage } from '@/lib/errors';
 
 export default function ChurchAdminExamsPage() {
     const { user } = useAuth();
@@ -98,7 +99,7 @@ export default function ChurchAdminExamsPage() {
             toast.info('Exam Started', 'Good luck! Your time starts now.');
             router.push(`/dashboard/student/exams/${examId}/take`);
         },
-        onError: (err: any) => toast.error('Cannot Start Exam', err?.response?.data?.message ?? 'Could not start the exam.'),
+        onError: (err: unknown) => toast.error('Cannot Start Exam', apiMessage(err, 'Could not start the exam.')),
     });
 
     const getAttempt = (examId: string) => myAttempts.find(a => a.examId === examId);

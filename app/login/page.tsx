@@ -12,6 +12,7 @@ import { useToast } from '@/context/ToastContext';
 import { motion, AnimatePresence } from 'motion/react';
 import logo from '../assets/ralogo.png';
 import background from '../assets/background.png';
+import { apiMessage } from '@/lib/errors';
 
 const loginSchema = z.object({
   raNumber: z.string().min(1, 'RA Number is required'),
@@ -38,8 +39,8 @@ export default function LoginPage() {
     setApiError(null);
     try {
       await login(data.raNumber, data.password);
-    } catch (err: any) {
-      const msg = err?.response?.data?.message || 'Login failed. Please check your credentials.';
+    } catch (err: unknown) {
+      const msg = apiMessage(err, 'Login failed. Please check your credentials.');
       setApiError(msg);
       toast.error('Login Failed', msg);
     }

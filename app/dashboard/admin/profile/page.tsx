@@ -9,6 +9,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { User, Shield, Mail, Phone, Lock, Loader2, CheckCircle, Eye, EyeOff } from 'lucide-react';
+import { apiMessage } from '@/lib/errors';
 
 const profileSchema = z.object({
     firstName: z.string().min(1, 'Required'),
@@ -55,7 +56,7 @@ export default function AdminProfilePage() {
     const profileMutation = useMutation({
         mutationFn: (data: ProfileForm) => api.patch('/users/me', data),
         onSuccess: () => { setProfileSuccess(true); setProfileError(null); setTimeout(() => setProfileSuccess(false), 3000); },
-        onError: (err: any) => setProfileError(err?.response?.data?.message ?? 'Update failed'),
+        onError: (err: unknown) => setProfileError(apiMessage(err, 'Update failed')),
     });
 
     const passwordMutation = useMutation({
@@ -63,7 +64,7 @@ export default function AdminProfilePage() {
         onSuccess: (res) => {
             // Changing the password invalidates older sessions; keep this one alive with the fresh token.
             if (res.data?.token) localStorage.setItem('token', res.data.token); setPasswordSuccess(true); setPasswordError(null); resetPassword(); setTimeout(() => setPasswordSuccess(false), 3000); },
-        onError: (err: any) => setPasswordError(err?.response?.data?.message ?? 'Password change failed'),
+        onError: (err: unknown) => setPasswordError(apiMessage(err, 'Password change failed')),
     });
 
     const initials = `${user?.firstName?.[0] ?? ''}${user?.lastName?.[0] ?? ''}`.toUpperCase();

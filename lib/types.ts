@@ -122,3 +122,19 @@ export interface ExamAttemptResponse {
     startedAt?: string;
     answers?: Record<string, number>;
 }
+
+/** One question in a result review, with what the member chose and what was right. */
+export interface ReviewQuestion {
+    id: string;
+    text: string;
+    isCorrect: boolean;
+    pointsText: string | number;
+    correctOptionId?: string;
+    studentAnswerId?: string;
+    options: { id: string; text: string }[];
+}
+/** What `/results/:attemptId` returns for the review panel. */
+export interface DetailedResult {
+    attempt: ExamAttempt;
+    questions: ReviewQuestion[];
+}

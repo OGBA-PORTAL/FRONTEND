@@ -16,14 +16,21 @@ import { ThemeToggle } from '@/components/ThemeToggle';
 import { NotificationsMenu } from '@/components/NotificationsMenu';
 
 // ── Nav sections ────────────────────────────────────────────────────────────
-const memberNav = [
+interface NavItem {
+    href: string;
+    label: string;
+    icon: typeof LayoutDashboard;
+    exact?: boolean;
+}
+
+const memberNav: NavItem[] = [
     { href: '/dashboard/church-admin', label: 'My Dashboard', icon: LayoutDashboard, exact: true },
     { href: '/dashboard/church-admin/exams', label: 'My Exams', icon: BookOpen },
     { href: '/dashboard/church-admin/results', label: 'My Results', icon: Award },
     { href: '/dashboard/church-admin/profile', label: 'My Profile', icon: User },
 ];
 
-const adminNav = [
+const adminNav: NavItem[] = [
     { href: '/dashboard/church-admin/members', label: 'Church Members', icon: Users },
     { href: '/dashboard/church-admin/programmes', label: 'Programmes', icon: CalendarDays },
     { href: '/dashboard/church-admin/dues', label: 'Annual dues', icon: Landmark },
@@ -56,10 +63,10 @@ export default function ChurchAdminLayout({ children }: { children: React.ReactN
     const initials = `${user?.firstName?.[0] ?? ''}${user?.lastName?.[0] ?? ''}`.toUpperCase();
 
     const allNav = [...memberNav, ...adminNav];
-    const currentPage = allNav.find(n => isActive(n.href, (n as any).exact))?.label ?? 'Dashboard';
+    const currentPage = allNav.find(n => isActive(n.href, n.exact))?.label ?? 'Dashboard';
 
-    const NavLink = ({ item }: { item: typeof memberNav[0] | typeof adminNav[0] }) => {
-        const active = isActive(item.href, (item as any).exact);
+    const NavLink = ({ item }: { item: NavItem }) => {
+        const active = isActive(item.href, item.exact);
         return (
             <Link key={item.href} href={item.href}
                 onClick={() => setMobileOpen(false)}

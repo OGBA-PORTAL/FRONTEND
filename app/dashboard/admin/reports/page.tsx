@@ -11,6 +11,7 @@ import * as XLSX from 'xlsx';
 import { toast } from 'react-hot-toast';
 
 import { attemptFinal, attemptPassed, attemptPending } from '@/lib/results';
+import { DetailedResult } from '@/lib/types';
 const RANK_ORDER = [
     'n/a (candidate)',
     'assistant intern',
@@ -109,7 +110,7 @@ export default function AdminReportsPage() {
         setReviewModalOpen(true);
     };
 
-    const { data: detailedResult, isLoading: isReviewLoading } = useQuery<any>({
+    const { data: detailedResult, isLoading: isReviewLoading } = useQuery<DetailedResult | null>({
         queryKey: ['admin-result-detail', selectedAttemptId],
         queryFn: async () => {
             if (!selectedAttemptId) return null;
@@ -1010,7 +1011,7 @@ export default function AdminReportsPage() {
                                     </div>
                                     <div className="space-y-4 pb-12">
                                         <h3 className="font-bold text-slate-800 dark:text-slate-200 text-sm px-1">Questions & Answers</h3>
-                                        {detailedResult.questions.map((q: any, i: number) => (
+                                        {detailedResult.questions.map((q, i) => (
                                             <div key={q.id} className={`p-5 rounded-xl border bg-white dark:bg-slate-900 shadow-sm ${q.isCorrect ? 'border-l-4 border-l-emerald-500 border-slate-200' : 'border-l-4 border-l-red-500 border-slate-200'}`}>
                                                 <div className="flex justify-between gap-4 mb-4">
                                                     <p className="text-sm font-medium text-slate-800 dark:text-slate-200 leading-relaxed">
@@ -1021,7 +1022,7 @@ export default function AdminReportsPage() {
                                                     </span>
                                                 </div>
                                                 <div className="space-y-2.5">
-                                                    {q.options.map((opt: any) => {
+                                                    {q.options.map((opt) => {
                                                         const isCorrect = opt.id === q.correctOptionId;
                                                         const isStudent = opt.id === q.studentAnswerId;
                                                         let cls = 'border-slate-100 bg-slate-50 text-slate-600';

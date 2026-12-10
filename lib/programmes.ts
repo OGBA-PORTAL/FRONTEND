@@ -88,10 +88,7 @@ export const formatWhen = (iso: string | null) =>
 export const toLocalInput = (iso: string | null) => (iso ? new Date(new Date(iso).getTime() - new Date(iso).getTimezoneOffset() * 60000).toISOString().slice(0, 16) : '');
 export const fromLocalInput = (v: string) => (v ? new Date(v).toISOString() : null);
 
-export function apiMessage(err: unknown, fallback: string): string {
-    const r = (err as { response?: { data?: { message?: string; errors?: { path?: string; message: string }[] } } }).response?.data;
-    return r?.errors?.[0] ? `${r.errors[0].path ? r.errors[0].path + ': ' : ''}${r.errors[0].message}` : (r?.message ?? fallback);
-}
+export { apiMessage } from '@/lib/errors';
 
 // ---------- registration questions ----------
 

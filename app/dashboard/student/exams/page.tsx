@@ -9,6 +9,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useToast } from '@/context/ToastContext';
 import { useState, useEffect } from 'react';
+import { apiMessage } from '@/lib/errors';
 
 // ── Hourglass SVG (animated sand) ──────────────────────────────────────────
 function HourglassIcon({ className }: { className?: string }) {
@@ -129,8 +130,8 @@ export default function StudentExamsPage() {
             toast.info('Exam Started', 'Good luck! Your time starts now.');
             router.push(`/dashboard/student/exams/${examId}/take`);
         },
-        onError: (err: any) => {
-            const msg = err?.response?.data?.message ?? 'Could not start the exam. You may not be eligible yet.';
+        onError: (err: unknown) => {
+            const msg = apiMessage(err, 'Could not start the exam. You may not be eligible yet.');
             toast.error('Cannot Start Exam', msg);
         },
     });

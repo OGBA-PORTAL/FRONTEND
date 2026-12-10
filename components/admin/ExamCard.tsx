@@ -11,6 +11,7 @@ import Link from 'next/link';
 import {
     Clock, CheckCircle, Send, Eye, Users, Award, Trash2, PauseCircle, PlayCircle, Undo2, Loader2, Settings, X, Save
 } from 'lucide-react';
+import { apiMessage } from '@/lib/errors';
 
 const updateExamSchema = z.object({
     title: z.string().min(3, 'Title must be at least 3 characters'),
@@ -62,7 +63,7 @@ export const ExamCard = ({ exam, ranks, statusConfig }: ExamCardProps) => {
             toast.success('Exam Updated', 'The exam properties have been saved.');
             setIsFlipped(false);
         },
-        onError: (err: any) => toast.error('Update Failed', err?.response?.data?.message || 'Failed to update exam'),
+        onError: (err: unknown) => toast.error('Update Failed', apiMessage(err, 'Failed to update exam')),
     });
 
     const actionMutation = useMutation({
@@ -82,7 +83,7 @@ export const ExamCard = ({ exam, ranks, statusConfig }: ExamCardProps) => {
             if (action === 'PAUSED') toast.success('Paused', 'Exam is paused.');
             if (action === 'DRAFT') toast.success('Unpublished', 'Exam has been reverted to Draft.');
         },
-        onError: (err: any) => toast.error('Action Failed', err?.response?.data?.message || 'Something went wrong'),
+        onError: (err: unknown) => toast.error('Action Failed', apiMessage(err, 'Something went wrong')),
     });
 
     return (

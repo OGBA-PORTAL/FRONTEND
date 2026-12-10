@@ -11,6 +11,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { User, Shield, Lock, Loader2, Eye, EyeOff, Award } from 'lucide-react';
 import { useToast } from '@/context/ToastContext';
+import { apiMessage } from '@/lib/errors';
 
 const profileSchema = z.object({
     firstName: z.string().min(1, 'Required'),
@@ -46,7 +47,7 @@ export default function ChurchAdminProfilePage() {
     const profileMutation = useMutation({
         mutationFn: (data: ProfileForm) => api.patch('/users/me', data),
         onSuccess: () => toast.success('Profile Updated', 'Your name has been updated.'),
-        onError: (err: any) => toast.error('Update Failed', err?.response?.data?.message ?? 'Could not update profile.'),
+        onError: (err: unknown) => toast.error('Update Failed', apiMessage(err, 'Could not update profile.')),
     });
 
     const passwordMutation = useMutation({
@@ -54,7 +55,7 @@ export default function ChurchAdminProfilePage() {
         onSuccess: (res) => {
             // Changing the password invalidates older sessions; keep this one alive with the fresh token.
             if (res.data?.token) localStorage.setItem('token', res.data.token); toast.success('Password Changed', 'Your password has been updated.'); resetPw(); },
-        onError: (err: any) => toast.error('Password Change Failed', err?.response?.data?.message ?? 'Could not change password.'),
+        onError: (err: unknown) => toast.error('Password Change Failed', apiMessage(err, 'Could not change password.')),
     });
 
     const initials = `${user?.firstName?.[0] ?? ''}${user?.lastName?.[0] ?? ''}`.toUpperCase();

@@ -3,7 +3,7 @@
 import ProtectedRoute from '@/components/ProtectedRoute';
 import { useQuery } from '@tanstack/react-query';
 import api from '@/lib/api';
-import { ExamAttempt } from '@/lib/types';
+import { ExamAttempt, DetailedResult } from '@/lib/types';
 import { useState } from 'react';
 import { BarChart3, CheckCircle, XCircle, Clock, Trophy, Loader2, Eye, X, ShieldAlert } from 'lucide-react';
 
@@ -20,7 +20,7 @@ export default function StudentResultsPage() {
     const [reviewModalOpen, setReviewModalOpen] = useState(false);
     const [selectedAttemptId, setSelectedAttemptId] = useState<string | null>(null);
 
-    const { data: detailedResult, isLoading: isReviewLoading } = useQuery<any>({
+    const { data: detailedResult, isLoading: isReviewLoading } = useQuery<DetailedResult | null>({
         queryKey: ['student-result-detail', selectedAttemptId],
         queryFn: async () => {
             if (!selectedAttemptId) return null;
@@ -231,7 +231,7 @@ export default function StudentResultsPage() {
                                         {/* Questions Breakdown */}
                                         <div className="space-y-4">
                                             <h3 className="font-bold text-slate-800 dark:text-slate-200 text-sm px-1">Questions & Answers</h3>
-                                            {detailedResult.questions.map((q: any, i: number) => (
+                                            {detailedResult.questions.map((q, i) => (
                                                 <div key={q.id} className={`p-5 rounded-xl border ${q.isCorrect ? 'bg-emerald-50 dark:bg-emerald-900/10 border-emerald-100 dark:border-emerald-900/30' : 'bg-red-50 dark:bg-red-900/10 border-red-100 dark:border-red-900/30'}`}>
                                                     <div className="flex justify-between gap-4 mb-3">
                                                         <p className="text-sm font-medium text-slate-800 dark:text-slate-200">
@@ -244,7 +244,7 @@ export default function StudentResultsPage() {
                                                     </div>
 
                                                     <div className="space-y-2 pl-6">
-                                                        {q.options.map((opt: any) => {
+                                                        {q.options.map((opt) => {
                                                             const isCorrectOption = opt.id === q.correctOptionId;
                                                             const isStudentOption = opt.id === q.studentAnswerId;
 

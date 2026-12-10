@@ -8,6 +8,7 @@ import { useAuth } from '@/context/AuthContext';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
+import { apiMessage } from '@/lib/errors';
 
 interface MemberDetailsModalProps {
     user: User;
@@ -83,8 +84,8 @@ export default function MemberDetailsModal({ user, onClose }: MemberDetailsModal
             setConfirmAction(null);
             onClose();
         },
-        onError: (err: any) => {
-            toast.error('Action Failed', err?.response?.data?.message ?? 'Could not update account status.');
+        onError: (err: unknown) => {
+            toast.error('Action Failed', apiMessage(err, 'Could not update account status.'));
             setConfirmAction(null);
         }
     });
@@ -98,8 +99,8 @@ export default function MemberDetailsModal({ user, onClose }: MemberDetailsModal
             toast.success('Account Deleted', 'The user account has been permanently deleted.');
             onClose();
         },
-        onError: (err: any) => {
-            toast.error('Deletion Failed', err?.response?.data?.message ?? 'Failed to delete user.');
+        onError: (err: unknown) => {
+            toast.error('Deletion Failed', apiMessage(err, 'Failed to delete user.'));
             setConfirmAction(null);
         }
     });
@@ -116,15 +117,15 @@ export default function MemberDetailsModal({ user, onClose }: MemberDetailsModal
             toast.success('Role Updated', `User role has been changed to ${roleLabel}.`);
             onClose();
         },
-        onError: (err: any) => {
-            toast.error('Role Change Failed', err?.response?.data?.message ?? 'Failed to change role.');
+        onError: (err: unknown) => {
+            toast.error('Role Change Failed', apiMessage(err, 'Failed to change role.'));
             setIsChangingRole(false);
         }
     });
 
     const editProfileMutation = useMutation({
         mutationFn: (data: EditProfileForm) => {
-            const payload: any = { ...data };
+            const payload: Record<string, unknown> = { ...data };
             if (!payload.rankId) payload.rankId = null;
             if (!payload.churchId) payload.churchId = null;
             return api.patch(`/users/${user.id}/admin`, payload);
@@ -138,8 +139,8 @@ export default function MemberDetailsModal({ user, onClose }: MemberDetailsModal
             // We normally would update the local `user` reference here, but since the list behind is invalidated, closing is smoother, or just letting the parent pass the new user in. We'll just stay on this screen and let the cache update propagate down eventually if we don't close. Alternatively, we close the modal.
             onClose();
         },
-        onError: (err: any) => {
-            toast.error('Update Failed', err?.response?.data?.message ?? 'Failed to update member profile.');
+        onError: (err: unknown) => {
+            toast.error('Update Failed', apiMessage(err, 'Failed to update member profile.'));
         }
     });
 
@@ -150,8 +151,8 @@ export default function MemberDetailsModal({ user, onClose }: MemberDetailsModal
             setNewPassword('');
             toast.success('Password reset', user.role === 'RA' ? 'The new password works now. Give it to the member; they can change it in their profile.' : 'Done. They must choose a new password at next sign-in.');
         },
-        onError: (err: any) => {
-            toast.error('Reset Failed', err?.response?.data?.message ?? 'Could not reset password.');
+        onError: (err: unknown) => {
+            toast.error('Reset Failed', apiMessage(err, 'Could not reset password.'));
         }
     });
 

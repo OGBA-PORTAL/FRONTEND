@@ -18,6 +18,7 @@ import MemberDetailsModal from '@/components/MemberDetailsModal';
 import BulkConfirmModal from '@/components/BulkConfirmModal';
 import Pager from '@/components/Pager';
 import { PAGE_SIZE, useDebounced, useMemberPage, useMemberStats } from '@/lib/members';
+import { apiMessage } from '@/lib/errors';
 
 // Schema with conditional validation
 const createUserSchema = z.object({
@@ -136,7 +137,7 @@ export default function AdminUsersPage() {
 
     const createMutation = useMutation({
         mutationFn: (data: CreateUserForm) => {
-            const payload: any = { ...data };
+            const payload: Record<string, unknown> = { ...data };
             if (!payload.rankId) payload.rankId = null;
             if (!payload.churchId) payload.churchId = null;
             return api.post('/auth/register', payload);
@@ -149,8 +150,8 @@ export default function AdminUsersPage() {
             const name = res?.data?.data?.user ? `${res.data.data.user.firstName} ${res.data.data.user.lastName}` : 'New member';
             toast.success('Member Registered', `${name}'s account has been created successfully.`);
         },
-        onError: (err: any) => {
-            const msg = err?.response?.data?.message ?? 'Failed to create user';
+        onError: (err: unknown) => {
+            const msg = apiMessage(err, 'Failed to create user');
             setApiError(msg);
             toast.error('Registration Failed', msg);
         },
@@ -177,8 +178,8 @@ export default function AdminUsersPage() {
                 toast.success('Bulk Update Complete', `Successfully suspended ${count} members.`);
             }
         },
-        onError: (err: any) => {
-            toast.error('Bulk Update Failed', err?.response?.data?.message ?? 'Could not complete bulk update');
+        onError: (err: unknown) => {
+            toast.error('Bulk Update Failed', apiMessage(err, 'Could not complete bulk update'));
         }
     });
 

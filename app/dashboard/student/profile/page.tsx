@@ -10,6 +10,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { User, Shield, Mail, Phone, Lock, Loader2, CheckCircle, Eye, EyeOff, Award } from 'lucide-react';
 import { useToast } from '@/context/ToastContext';
+import { apiMessage } from '@/lib/errors';
 
 const profileSchema = z.object({
     firstName: z.string().min(1, 'Required'),
@@ -62,8 +63,8 @@ export default function StudentProfilePage() {
             setTimeout(() => setProfileSuccess(false), 3000);
             toast.success('Profile Updated', 'Your profile information has been saved.');
         },
-        onError: (err: any) => {
-            const msg = err?.response?.data?.message ?? 'Update failed';
+        onError: (err: unknown) => {
+            const msg = apiMessage(err, 'Update failed');
             setProfileError(msg);
             toast.error('Update Failed', msg);
         },
@@ -80,8 +81,8 @@ export default function StudentProfilePage() {
             setTimeout(() => setPasswordSuccess(false), 3000);
             toast.success('Password Changed', 'Your password has been updated successfully.');
         },
-        onError: (err: any) => {
-            const msg = err?.response?.data?.message ?? 'Password change failed';
+        onError: (err: unknown) => {
+            const msg = apiMessage(err, 'Password change failed');
             setPasswordError(msg);
             toast.error('Password Change Failed', msg);
         },

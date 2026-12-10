@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import Link from 'next/link';
 import { useToast } from '@/context/ToastContext';
+import { apiMessage } from '@/lib/errors';
 
 const questionSchema = z.object({
     text: z.string().min(5, 'Question text required'),
@@ -70,20 +71,20 @@ export default function ExamDetailPage() {
             setApiError(null);
             toast.success('Question Added', 'New question has been saved to the exam.');
         },
-        onError: (err: any) => {
-            const msg = err?.response?.data?.message ?? 'Failed to add question';
+        onError: (err: unknown) => {
+            const msg = apiMessage(err, 'Failed to add question');
             setApiError(msg);
             toast.error('Failed to Add Question', msg);
         },
     });
 
     const batchMutation = useMutation({
-        mutationFn: (data: { questions: any[] }) => api.post(`/exams/${examId}/questions/batch`, data),
+        mutationFn: (data: { questions: Record<string, unknown>[] }) => api.post(`/exams/${examId}/questions/batch`, data),
         onSuccess: (res) => {
             qc.invalidateQueries({ queryKey: ['exam-questions', examId] });
             toast.success('Questions Imported', `Successfully imported ${res.data.count} questions!`);
         },
-        onError: (err: any) => toast.error('Import Failed', err?.response?.data?.message ?? 'Failed to import questions'),
+        onError: (err: unknown) => toast.error('Import Failed', apiMessage(err, 'Failed to import questions')),
     });
 
     const deleteQuestionMutation = useMutation({
@@ -92,7 +93,7 @@ export default function ExamDetailPage() {
             qc.invalidateQueries({ queryKey: ['exam-questions', examId] });
             toast.success('Question Deleted', 'The question has been removed from the exam.');
         },
-        onError: (err: any) => toast.error('Delete Failed', err?.response?.data?.message ?? 'Could not delete question'),
+        onError: (err: unknown) => toast.error('Delete Failed', apiMessage(err, 'Could not delete question')),
     });
 
     const publishMutation = useMutation({
@@ -101,7 +102,7 @@ export default function ExamDetailPage() {
             qc.invalidateQueries({ queryKey: ['exam', examId] });
             toast.success('Exam Published', 'The exam is now live and visible to eligible students.');
         },
-        onError: (err: any) => toast.error('Publish Failed', err?.response?.data?.message ?? 'Failed to publish exam'),
+        onError: (err: unknown) => toast.error('Publish Failed', apiMessage(err, 'Failed to publish exam')),
     });
 
     const correctAnswer = watch('correctAnswer');
@@ -250,7 +251,8 @@ export default function ExamDetailPage() {
                         <div className="divide-y divide-slate-50 dark:divide-slate-800">
                             {questions.map((q, i) => {
                                 // Maps 0->A, 1->B, 2->C, 3->D
-                                const correctLetter = q.correctAnswer || (q as any).correctOption !== undefined ? ['A', 'B', 'C', 'D'][(q as any).correctOption] : undefined;
+                                const legacyIndex = (q as { correctOption?: number }).correctOption; // older questions stored an index
+                                const correctLetter = q.correctAnswer || (legacyIndex !== undefined ? ['A', 'B', 'C', 'D'][legacyIndex] : undefined);
 
                                 return (
                                     <div key={q.id} className="px-5 py-4">
