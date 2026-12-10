@@ -194,6 +194,11 @@ export default function RegisterMembersModal({
                                                 <button onClick={() => setRows((rs) => (rs.length > 1 ? rs.filter((_, idx) => idx !== i) : rs))} aria-label="Remove row" className="p-2 text-slate-400 hover:text-red-500"><Trash2 className="w-4 h-4" /></button>
                                             </div>
                                             {res && res.status !== 'valid' && <p className="text-xs text-red-600 mt-1 flex items-center gap-1"><AlertCircle className="w-3 h-3" />{res.error}</p>}
+                                            {res && res.status === 'valid' && (
+                                                res.rankName
+                                                    ? <p className="text-xs text-emerald-600 mt-1">Ready · current rank {res.rankName}, next exam: the rank after it</p>
+                                                    : <p className="text-xs text-amber-600 mt-1">Ready · no rank chosen, starts as a new member (first exam)</p>
+                                            )}
                                         </div>
                                     );
                                 })}
