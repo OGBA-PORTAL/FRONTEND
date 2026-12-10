@@ -1,117 +1,133 @@
 'use client';
 
-import React from 'react';
+import { useState } from 'react';
+import Image, { StaticImageData } from 'next/image';
 import { motion } from 'motion/react';
+import quiz from '@/app/assets/quiz.png';
+import ltc from '@/app/assets/ltc.png';
 import camp from '@/app/assets/camp.png';
 import parade from '@/app/assets/parade.png';
-import ltc from '@/app/assets/ltc.png';
 import sport from '@/app/assets/sport.png';
-import quiz from '@/app/assets/quiz.png';
+import { Eyebrow, MaskLines } from './ui';
 
-interface ProgramCardProps {
+interface Programme {
     title: string;
-    description: string;
-    image: string;
-    index: number;
+    tag: string;
+    text: string;
+    image: StaticImageData;
 }
 
-const ProgramCard = ({ title, description, image, index }: ProgramCardProps) => {
-    return (
-        <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: '-50px' }}
-            transition={{ duration: 0.6, delay: index * 0.15 }}
-            whileHover={{ y: -8 }}
-            className="group flex flex-col bg-white rounded-3xl overflow-hidden shadow-[0_4px_20px_rgb(0,0,0,0.03)] hover:shadow-[0_20px_40px_rgb(0,0,0,0.08)] border border-slate-100 transition-all duration-300 h-full"
-        >
-            <div className="relative w-full aspect-[4/3] overflow-hidden bg-slate-100">
-                <motion.div
-                    whileHover={{ scale: 1.05 }}
-                    transition={{ duration: 0.4 }}
-                    className="w-full h-full bg-cover bg-center"
-                    style={{ backgroundImage: `url("${image}")` }}
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-blue-950/80 via-blue-950/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-            </div>
-
-            <div className="p-8 md:p-10 flex flex-col flex-1 relative bg-white">
-                <div className="absolute top-0 left-8 right-8 h-px bg-gradient-to-r from-transparent via-slate-200 to-transparent transform -translate-y-px" />
-                <h3 className="text-2xl font-bold text-slate-900 mb-4 group-hover:text-blue-700 transition-colors">
-                    {title}
-                </h3>
-                <p className="text-slate-600 leading-relaxed font-light">{description}</p>
-            </div>
-        </motion.div>
-    );
-};
+const programmes: Programme[] = [
+    {
+        title: 'Missions Training',
+        tag: 'Outreach',
+        text: 'Royal Ambassadors share love and serve their communities. Through visits, support and evangelism, members learn compassion, service and how to spread the message of Christ.',
+        image: quiz,
+    },
+    {
+        title: 'Leadership Development',
+        tag: 'Training',
+        text: 'Mentorship, learning sessions and practical activities give members the knowledge and character to lead, with discipline and a heart for service.',
+        image: ltc,
+    },
+    {
+        title: 'Camps & Conferences',
+        tag: 'Gathering',
+        text: 'RAs come together to learn, grow and build friendships. Outdoor activities, devotion and teamwork build courage, discipline and a deeper walk with God.',
+        image: camp,
+    },
+    {
+        title: 'Parade Competition',
+        tag: 'Discipline',
+        text: 'Coordinated marching and commands show discipline and unity. It builds confidence, orderliness and pride in the uniform.',
+        image: parade,
+    },
+    {
+        title: 'Sport Competition',
+        tag: 'Brotherhood',
+        text: 'One of our most exciting programmes: energy, teamwork and friendship. Beyond winning, it teaches unity and the spirit of brotherhood while keeping bodies strong.',
+        image: sport,
+    },
+];
 
 export const Programs = () => {
+    const [active, setActive] = useState(0);
+
     return (
-        <section id="programs" className="relative py-32 px-6 md:px-10 bg-slate-50">
-            {/* Background Layering */}
-            <div className="absolute top-0 left-0 w-full h-full bg-gradient-to-b from-slate-50 to-white z-0 pointer-events-none" />
-
-            <div className="max-w-7xl mx-auto relative z-10">
-                <motion.div
-                    initial={{ opacity: 0, scale: 0.95 }}
-                    whileInView={{ opacity: 1, scale: 1 }}
-                    viewport={{ once: true }}
-                    transition={{ duration: 0.7 }}
-                    className="text-center mb-20"
-                >
-                    <span className="text-blue-600 font-bold tracking-wider uppercase text-sm mb-3 block">
-                        What We Do
-                    </span>
-                    <h2 className="text-4xl md:text-5xl lg:text-6xl font-black text-slate-900 tracking-tight">
-                        Our Core Programs
-                    </h2>
-                    <p className="mt-6 text-xl text-slate-500 max-w-2xl mx-auto font-light leading-relaxed">
-                        Discover the activities that forge character, build strength, and deepen faith within the Royal
-                        Ambassadors.
+        <section id="programs" className="relative bg-parade text-white py-28 md:py-40 overflow-hidden">
+            <div className="mx-auto max-w-7xl px-6 md:px-10">
+                <div className="flex flex-col md:flex-row md:items-end justify-between gap-8 mb-14 md:mb-20">
+                    <div>
+                        <Eyebrow tone="light">What we do</Eyebrow>
+                        <h2 className="mt-6 font-display font-black uppercase text-[clamp(2.8rem,8vw,7.5rem)] leading-[0.88]">
+                            <MaskLines
+                                lines={[
+                                    'Five ways we',
+                                    <span key="f" className="text-braid-bright">
+                                        forge character.
+                                    </span>,
+                                ]}
+                            />
+                        </h2>
+                    </div>
+                    <p className="max-w-sm font-body text-white/65 leading-relaxed">
+                        Activities that build strength, deepen faith and shape the kind of young men a church and a
+                        nation can trust.
                     </p>
-                </motion.div>
-
-                {/* 3-column top row */}
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 md:gap-10 mb-8 md:mb-10 items-stretch">
-                    <ProgramCard
-                        index={0}
-                        title="Missions Training"
-                        description="Mission Outreach is a program where Royal Ambassadors actively share love and serve their communities. Through visits, support, and evangelism, members learn the importance of compassion, service, and spreading the message of Christ."
-                        image={quiz.src}
-                    />
-                    <ProgramCard
-                        index={1}
-                        title="Leadership Development"
-                        description="Equips members with the knowledge and character needed to lead. Through mentorship, learning sessions, and practical activities, members develop strong leadership skills, discipline, and a heart for service."
-                        image={ltc.src}
-                    />
-                    <ProgramCard
-                        index={2}
-                        title="Camps & Conferences"
-                        description="A special time where RAs gather to learn, grow, and build stronger friendships. Through outdoor activities, devotion, and teamwork, members develop courage, discipline, and a deeper relationship with God."
-                        image={camp.src}
-                    />
                 </div>
 
-                {/* 2-column bottom row, centered visually via grid logic */}
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-8 md:gap-10 items-stretch">
-                    <div className="lg:col-start-3 lg:col-span-4 h-full">
-                        <ProgramCard
-                            index={3}
-                            title="Parade Competition"
-                            description="Showcases discipline and unity. Through well-coordinated marching and commands, members demonstrate teamwork, leadership, and dedication. It builds confidence, orderliness, and pride."
-                            image={parade.src}
-                        />
-                    </div>
-                    <div className="lg:col-span-4 h-full">
-                        <ProgramCard
-                            index={4}
-                            title="Sport Competition"
-                            description="One of our most exciting programs. It creates an atmosphere of energy, teamwork, and friendship. Beyond winning, it teaches unity and the spirit of brotherhood while keeping our bodies strong."
-                            image={sport.src}
-                        />
-                    </div>
+                <div className="flex flex-col lg:flex-row gap-3 h-[860px] lg:h-[640px]">
+                    {programmes.map((p, i) => {
+                        const on = active === i;
+                        return (
+                            <button
+                                key={p.title}
+                                onClick={() => setActive(i)}
+                                onMouseEnter={() => setActive(i)}
+                                onFocus={() => setActive(i)}
+                                aria-expanded={on}
+                                aria-label={p.title}
+                                style={{ flexGrow: on ? 6 : 1 }}
+                                className="group relative min-h-0 min-w-0 basis-0 overflow-hidden rounded-3xl text-left transition-[flex-grow] duration-[900ms] ease-[cubic-bezier(0.76,0,0.24,1)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-braid-bright"
+                            >
+                                <Image
+                                    src={p.image}
+                                    alt=""
+                                    fill
+                                    sizes="(min-width:1024px) 60vw, 100vw"
+                                    className={`object-cover transition-[filter,transform] duration-[1200ms] ease-out ${on ? 'grayscale-0 scale-100' : 'grayscale scale-110'}`}
+                                />
+                                <div
+                                    className={`absolute inset-0 transition-opacity duration-700 ${on ? 'opacity-100 bg-gradient-to-t from-ink via-ink/50 to-transparent' : 'opacity-100 bg-ink/65'}`}
+                                />
+
+                                {/* Closed: the name, set along the panel */}
+                                <span
+                                    className={`absolute font-display font-extrabold uppercase text-2xl tracking-wide text-white/90 transition-opacity duration-500 left-6 top-1/2 -translate-y-1/2 lg:left-1/2 lg:-translate-x-1/2 lg:[writing-mode:vertical-rl] lg:rotate-180 lg:text-3xl ${on ? 'opacity-0' : 'opacity-100'}`}
+                                >
+                                    {p.title}
+                                </span>
+
+                                {/* Open: the full story */}
+                                <motion.div
+                                    initial={false}
+                                    animate={{ opacity: on ? 1 : 0, y: on ? 0 : 24 }}
+                                    transition={{ duration: 0.7, delay: on ? 0.35 : 0, ease: [0.16, 1, 0.3, 1] }}
+                                    className="absolute inset-x-0 bottom-0 p-6 md:p-10 pointer-events-none"
+                                >
+                                    <p className="font-label text-[11px] uppercase tracking-[0.28em] text-braid-bright">
+                                        {p.tag}
+                                    </p>
+                                    <h3 className="mt-2 font-display font-black uppercase text-[clamp(2.2rem,4.6vw,4.4rem)] leading-[0.92]">
+                                        {p.title}
+                                    </h3>
+                                    <p className="mt-4 max-w-lg font-body text-white/80 leading-relaxed text-sm md:text-base">
+                                        {p.text}
+                                    </p>
+                                </motion.div>
+                            </button>
+                        );
+                    })}
                 </div>
             </div>
         </section>

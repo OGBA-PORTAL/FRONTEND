@@ -1,9 +1,10 @@
 'use client';
 
-import React, { useRef } from 'react';
-import { motion } from 'motion/react';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
-import Link from 'next/link';
+import { useEffect, useRef, useState } from 'react';
+import Image, { StaticImageData } from 'next/image';
+import { animate, motion, useMotionValue, useTransform } from 'motion/react';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
+import { Eyebrow, MaskLines } from './ui';
 
 import director from '@/app/assets/director.png';
 import vice from '@/app/assets/vice.png';
@@ -25,145 +26,163 @@ import mission2 from '@/app/assets/mission2.png';
 import coun from '@/app/assets/coun.png';
 import junior from '@/app/assets/junior.png';
 
-const officers = [
-    { name: 'Amb. Ezekiel Ogunmola', role: 'Director', img: director.src },
-    { name: 'Amb. Akande Damilola', role: 'Vice Director', img: vice.src },
-    { name: 'Amb. Ogunesan Johnson', role: 'General Secretary', img: sec.src },
-    { name: 'Amb. Adewale Idowu', role: 'Recording Secretary', img: rec.src },
-    { name: 'Amb. Adegoke Damilare', role: 'Treasurer', img: treasurer.src },
-    { name: 'Amb. Ige Kehinde', role: 'Financial Secretary', img: finan.src },
-    { name: 'Amb. Samuel Adewale', role: 'Missions Coordinator 1', img: mission1.src },
-    { name: 'Amb. Ajayi Christopher', role: 'Missions Coordinator 2', img: mission2.src },
-    { name: 'Amb. Sunday Damilare', role: 'Public Relations Officer', img: pro.src },
-    { name: 'Amb. Aderemi Timothy', role: 'Ranking Coordinator', img: ranking.src },
-    { name: 'Amb. Taiwo Adewuyi', role: 'Commander 1', img: comm1.src },
-    { name: 'Amb. Owoade Ayomide', role: 'Commander 2', img: comm2.src },
-    { name: 'Amb. Oladipupo Toyin', role: 'Sport/Band Major', img: band.src },
+interface Officer {
+    name: string;
+    role: string;
+    img?: StaticImageData;
+}
+
+const officers: Officer[] = [
+    { name: 'Amb. Ezekiel Ogunmola', role: 'Director', img: director },
+    { name: 'Amb. Akande Damilola', role: 'Vice Director', img: vice },
+    { name: 'Amb. Ogunesan Johnson', role: 'General Secretary', img: sec },
+    { name: 'Amb. Adewale Idowu', role: 'Recording Secretary', img: rec },
+    { name: 'Amb. Adegoke Damilare', role: 'Treasurer', img: treasurer },
+    { name: 'Amb. Ige Kehinde', role: 'Financial Secretary', img: finan },
+    { name: 'Amb. Samuel Adewale', role: 'Missions Coordinator 1', img: mission1 },
+    { name: 'Amb. Ajayi Christopher', role: 'Missions Coordinator 2', img: mission2 },
+    { name: 'Amb. Sunday Damilare', role: 'Public Relations Officer', img: pro },
+    { name: 'Amb. Aderemi Timothy', role: 'Ranking Coordinator', img: ranking },
+    { name: 'Amb. Taiwo Adewuyi', role: 'Commander 1', img: comm1 },
+    { name: 'Amb. Owoade Ayomide', role: 'Commander 2', img: comm2 },
+    { name: 'Amb. Oladipupo Toyin', role: 'Sport/Band Major', img: band },
     { name: 'Amb. Bankole Ajibade', role: 'Custodian' },
-    { name: 'Amb. Awolola Stephen', role: 'ASVC', img: asvc.src },
-    { name: 'Amb.Adepoju Daniel', role: 'Junior & Intermediate president', img: junior.src },
-    { name: 'Coun. Oyelowo Ireti', role: 'Pleni. cord/IPD', img: exofficio.src },
-    { name: 'Amb. Oyebode Isaiah', role: 'Ex officio', img: ex.src },
-    { name: 'Coun. Oyeyinka Tobiloba', role: 'Conference Auditor', img: conference.src },
-    { name: 'Coun. Moronkola Olaoluwa', role: 'Counselor', img: coun.src },
+    { name: 'Amb. Awolola Stephen', role: 'ASVC', img: asvc },
+    { name: 'Amb. Adepoju Daniel', role: 'Junior & Intermediate President', img: junior },
+    { name: 'Coun. Oyelowo Ireti', role: 'Pleni. Coord / IPD', img: exofficio },
+    { name: 'Amb. Oyebode Isaiah', role: 'Ex officio', img: ex },
+    { name: 'Coun. Oyeyinka Tobiloba', role: 'Conference Auditor', img: conference },
+    { name: 'Coun. Moronkola Olaoluwa', role: 'Counselor', img: coun },
 ];
 
+const initials = (n: string) =>
+    n
+        .replace(/^(Amb\.|Coun\.)\s*/, '')
+        .split(' ')
+        .map((w) => w[0])
+        .slice(0, 2)
+        .join('');
+
 export const Officers = () => {
-    const scrollRef = useRef<HTMLDivElement | null>(null);
+    const viewport = useRef<HTMLDivElement>(null);
+    const track = useRef<HTMLDivElement>(null);
+    const [limit, setLimit] = useState(0);
+    const x = useMotionValue(0);
+    const progress = useTransform(x, [-(limit || 1), 0], [1, 0]);
 
-    const scroll = (direction: 'left' | 'right') => {
-        if (!scrollRef.current) return;
-        const { scrollLeft } = scrollRef.current;
+    useEffect(() => {
+        const measure = () => {
+            if (!viewport.current || !track.current) return;
+            setLimit(Math.max(track.current.scrollWidth - viewport.current.clientWidth, 0));
+        };
+        measure();
+        const ro = new ResizeObserver(measure);
+        if (viewport.current) ro.observe(viewport.current);
+        window.addEventListener('resize', measure);
+        return () => {
+            ro.disconnect();
+            window.removeEventListener('resize', measure);
+        };
+    }, []);
 
-        // Calculate the exact width of one card + gap to snap perfectly
-        // 280px (w-72) + 24px (gap-6) = 304px
-        const cardWidth = 304;
-
-        const scrollTo = direction === 'left' ? Math.max(0, scrollLeft - cardWidth * 2) : scrollLeft + cardWidth * 2;
-
-        scrollRef.current.scrollTo({ left: scrollTo, behavior: 'smooth' });
+    const slide = (dir: 1 | -1) => {
+        const next = Math.min(0, Math.max(-limit, x.get() - dir * 680));
+        animate(x, next, { type: 'spring', stiffness: 120, damping: 24 });
     };
 
     return (
-        <section id="officers" className="py-32 px-6 md:px-10 bg-white relative overflow-hidden">
-            <div className="max-w-[1400px] mx-auto flex flex-col items-center">
-                <motion.div
-                    initial={{ opacity: 0, y: 20 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true }}
-                    transition={{ duration: 0.6 }}
-                    className="text-center mb-16"
-                >
-                    <span className="text-yellow-600 font-bold tracking-wider uppercase text-sm mb-3 block">
-                        Leadership
-                    </span>
-                    <h2 className="text-4xl md:text-5xl font-black text-slate-900 tracking-tight">
-                        Association Officers
-                    </h2>
-                </motion.div>
-
-                <div className="relative w-full mb-16 group">
-                    {/* Navigation Buttons (visible on hover or focus) */}
-                    <div className="absolute inset-y-0 left-0 w-24 bg-gradient-to-r from-white to-transparent z-10 pointer-events-none" />
-                    <div className="absolute inset-y-0 right-0 w-24 bg-gradient-to-l from-white to-transparent z-10 pointer-events-none" />
-
-                    <button
-                        onClick={() => scroll('left')}
-                        className="absolute left-0 top-1/2 -translate-y-1/2 z-20 w-14 h-14 flex items-center justify-center rounded-full bg-white shadow-[0_8px_30px_rgb(0,0,0,0.12)] text-blue-900 border border-slate-100 hover:scale-110 active:scale-95 transition-all cursor-pointer opacity-0 group-hover:opacity-100 disabled:opacity-0 focus:opacity-100"
-                    >
-                        <ChevronLeft size={28} strokeWidth={2.5} />
-                    </button>
-
-                    <button
-                        onClick={() => scroll('right')}
-                        className="absolute right-0 top-1/2 -translate-y-1/2 z-20 w-14 h-14 flex items-center justify-center rounded-full bg-white shadow-[0_8px_30px_rgb(0,0,0,0.12)] text-blue-900 border border-slate-100 hover:scale-110 active:scale-95 transition-all cursor-pointer opacity-0 group-hover:opacity-100 disabled:opacity-0 focus:opacity-100"
-                    >
-                        <ChevronRight size={28} strokeWidth={2.5} />
-                    </button>
-
-                    {/* Draggable Carousel */}
-                    <motion.div
-                        ref={scrollRef}
-                        className="w-full overflow-x-auto flex gap-6 pb-12 pt-4 px-4 snap-x snap-mandatory hide-scrollbar cursor-grab active:cursor-grabbing"
-                        whileTap={{ cursor: 'grabbing' }}
-                    >
-                        {officers.map((officer, i) => (
-                            <motion.div
-                                initial={{ opacity: 0, y: 20 }}
-                                whileInView={{ opacity: 1, y: 0 }}
-                                viewport={{ once: true, margin: '100px' }}
-                                transition={{ duration: 0.5, delay: i * 0.05 }}
-                                key={i}
-                                className="snap-center shrink-0 w-72 flex flex-col items-center bg-slate-50 rounded-[2rem] p-8 border border-slate-100 shadow-[0_4px_20px_rgb(0,0,0,0.03)] hover:shadow-[0_10px_30px_rgb(0,0,0,0.08)] hover:-translate-y-2 transition-all duration-300"
+        <section id="officers" className="relative bg-chalk text-parade py-28 md:py-40 overflow-hidden">
+            <div className="mx-auto max-w-7xl px-6 md:px-10">
+                <div className="flex flex-col md:flex-row md:items-end justify-between gap-8 mb-12 md:mb-16">
+                    <div>
+                        <Eyebrow>Leadership</Eyebrow>
+                        <h2 className="mt-6 font-display font-black uppercase text-[clamp(2.8rem,8vw,7.5rem)] leading-[0.88]">
+                            <MaskLines
+                                lines={[
+                                    'The officers',
+                                    <span key="w" className="text-braid">
+                                        who lead us.
+                                    </span>,
+                                ]}
+                            />
+                        </h2>
+                    </div>
+                    <div className="flex items-center gap-3">
+                        {[-1, 1].map((d) => (
+                            <button
+                                key={d}
+                                onClick={() => slide(d as 1 | -1)}
+                                aria-label={d === 1 ? 'Next officers' : 'Previous officers'}
+                                className="w-14 h-14 rounded-full border border-parade/25 hover:bg-parade hover:text-white hover:border-parade transition-colors flex items-center justify-center"
                             >
-                                <div className="relative w-36 h-36 rounded-full overflow-hidden mb-6 p-1 bg-gradient-to-br from-yellow-400 to-blue-600 shadow-md">
-                                    <div className="w-full h-full rounded-full bg-white overflow-hidden p-1 border border-white">
-                                        <div
-                                            className="w-full h-full bg-cover bg-slate-200 rounded-full"
-                                            style={{
-                                                backgroundImage: `url('${officer.img}')`,
-                                                backgroundPosition: 'center 10%',
-                                            }}
-                                        ></div>
-                                    </div>
-                                </div>
-                                <h3 className="text-xl font-bold text-slate-900 text-center mb-1">{officer.name}</h3>
-                                <p className="text-sm text-yellow-600 font-bold uppercase tracking-wider text-center">
-                                    {officer.role}
-                                </p>
-                            </motion.div>
+                                {d === 1 ? <ArrowRight className="w-5 h-5" /> : <ArrowLeft className="w-5 h-5" />}
+                            </button>
                         ))}
-                    </motion.div>
+                    </div>
                 </div>
+            </div>
 
+            <div ref={viewport} className="overflow-hidden pl-[max(1.5rem,calc((100vw-80rem)/2+2.5rem))]">
                 <motion.div
-                    initial={{ opacity: 0, y: 10 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true }}
-                    transition={{ duration: 0.5, delay: 0.2 }}
+                    ref={track}
+                    style={{ x }}
+                    drag="x"
+                    dragConstraints={{ left: -limit, right: 0 }}
+                    dragElastic={0.08}
+                    dragTransition={{ power: 0.25, timeConstant: 260 }}
+                    className="flex gap-5 pr-10 cursor-grab active:cursor-grabbing w-max"
                 >
-                    <Link
-                        href="/login"
-                        className="inline-flex cursor-pointer items-center justify-center rounded-2xl h-14 px-12 bg-blue-950 text-white hover:bg-yellow-500 hover:text-blue-950 transition-colors font-bold text-lg shadow-[0_8px_20px_rgb(0,0,0,0.1)] hover:-translate-y-1"
-                    >
-                        Sign In to Member Portal
-                    </Link>
+                    {officers.map((o, i) => (
+                        <motion.article
+                            key={o.name}
+                            initial={{ opacity: 0, y: 40 }}
+                            whileInView={{ opacity: 1, y: 0 }}
+                            viewport={{ once: true, margin: '0px 100px 0px 0px' }}
+                            transition={{ duration: 0.8, delay: Math.min(i, 5) * 0.07, ease: [0.16, 1, 0.3, 1] }}
+                            className="group w-[260px] md:w-[310px] shrink-0 select-none"
+                        >
+                            <div className="relative aspect-[3/4] overflow-hidden rounded-2xl bg-parade">
+                                {o.img ? (
+                                    <Image
+                                        src={o.img}
+                                        alt={`${o.name}, ${o.role}`}
+                                        fill
+                                        sizes="310px"
+                                        draggable={false}
+                                        className="object-cover object-top grayscale group-hover:grayscale-0 group-hover:scale-[1.05] transition-[filter,transform] duration-700 ease-out"
+                                    />
+                                ) : (
+                                    <div className="absolute inset-0 flex items-center justify-center font-display font-black text-8xl text-braid-bright">
+                                        {initials(o.name)}
+                                    </div>
+                                )}
+                                <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-ink/70 to-transparent" />
+                                <span className="absolute left-4 top-4 font-label text-[10px] uppercase tracking-[0.2em] bg-chalk/90 text-parade rounded-full px-3 py-1">
+                                    {String(i + 1).padStart(2, '0')}
+                                </span>
+                            </div>
+                            <h3 className="mt-5 font-display font-extrabold uppercase text-2xl leading-tight">
+                                {o.name}
+                            </h3>
+                            <p className="mt-1 font-label text-[11px] uppercase tracking-[0.18em] text-braid">
+                                {o.role}
+                            </p>
+                        </motion.article>
+                    ))}
                 </motion.div>
             </div>
 
-            <style
-                dangerouslySetInnerHTML={{
-                    __html: `
-        .hide-scrollbar::-webkit-scrollbar {
-          display: none;
-        }
-        .hide-scrollbar {
-          -ms-overflow-style: none;
-          scrollbar-width: none;
-        }
-      `,
-                }}
-            />
+            <div className="mx-auto max-w-7xl px-6 md:px-10 mt-12">
+                <div className="h-px bg-parade/15 relative overflow-hidden rounded-full">
+                    <motion.div
+                        style={{ scaleX: progress }}
+                        className="absolute inset-0 origin-left bg-parade h-[3px] -top-px"
+                    />
+                </div>
+                <p className="mt-3 font-label text-[11px] uppercase tracking-[0.2em] text-parade/50">
+                    Drag or use the arrows
+                </p>
+            </div>
         </section>
     );
 };

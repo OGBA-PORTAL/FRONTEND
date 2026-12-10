@@ -5,6 +5,39 @@
 @theme {
     --color-background-light: #f0f4ff;
     --color-background-dark: #020617;
+
+    /* Landing page palette, taken from the uniform: parade navy, braid gold, chalk */
+    --color-ink: #060d26;
+    --color-parade: #0b1b4a;
+    --color-braid: #d4a93c;
+    --color-braid-bright: #f1c84b;
+    --color-chalk: #eceff6;
+}
+
+@theme inline {
+    --font-display: 'Big Shoulders Variable', 'Arial Narrow', sans-serif;
+    --font-body: 'Hanken Grotesk Variable', ui-sans-serif, system-ui, sans-serif;
+    --font-label: 'Spline Sans Mono Variable', ui-monospace, monospace;
+}
+
+@keyframes marquee {
+    from {
+        transform: translateX(0);
+    }
+    to {
+        transform: translateX(-50%);
+    }
+}
+@keyframes spin-slow {
+    to {
+        transform: rotate(360deg);
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .marquee-track,
+    .spin-slow {
+        animation: none !important;
+    }
 }
 
 @layer base {
@@ -151,4 +184,16 @@
         opacity: 1;
         transform: translateY(0);
     }
+}
+
+/* Smooth scrolling (Lenis) */
+html.lenis,
+html.lenis body {
+    height: auto;
+}
+.lenis.lenis-smooth {
+    scroll-behavior: auto !important;
+}
+.lenis.lenis-stopped {
+    overflow: hidden;
 }
