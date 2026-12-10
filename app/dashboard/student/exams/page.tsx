@@ -9,7 +9,6 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useToast } from '@/context/ToastContext';
 import { useState, useEffect } from 'react';
-import { useAuth } from '@/context/AuthContext';
 
 // ── Hourglass SVG (animated sand) ──────────────────────────────────────────
 function HourglassIcon({ className }: { className?: string }) {
@@ -103,7 +102,6 @@ function CountdownPanel({ examDate }: { examDate: string }) {
 
 // ── Main page ───────────────────────────────────────────────────────────────
 export default function StudentExamsPage() {
-    const { user } = useAuth();
     const qc = useQueryClient();
     const router = useRouter();
     const toast = useToast();
@@ -141,7 +139,6 @@ export default function StudentExamsPage() {
     const isCompleted = (attempt?: ExamAttempt) => !!attempt?.submittedAt;
     const isStarted = (attempt?: ExamAttempt) => !!attempt && !attempt.submittedAt;
 
-    const userRankLevel = user?.ranks?.level ?? 0;
 
     const handleStartClick = (exam: Exam) => {
         startMutation.mutate(exam.id);
@@ -168,10 +165,7 @@ export default function StudentExamsPage() {
                     </div>
                 ) : (
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        {exams.filter(exam => {
-                            const lvl = exam.ranks?.level ?? 1;
-                            return lvl === userRankLevel + 1; // Only show promotion exams
-                        }).map(exam => {
+                        {exams.filter(exam => exam.eligibility?.eligible).map(exam => { // server decides eligibility (A4)
                             const attempt = getAttempt(exam.id);
                             const completed = isCompleted(attempt);
                             const started = isStarted(attempt);
@@ -186,13 +180,10 @@ export default function StudentExamsPage() {
                             })();
 
                             const isPaused = exam.status === 'PAUSED';
-                            const examRankLevel = exam.ranks?.level ?? 1;
-                            const isEligible = examRankLevel <= userRankLevel + 1;
-                            const isLocked = !isEligible && !isPaused; // Don't show locked if it's paused
 
                             return (
                                 <div key={exam.id}
-                                    className={`bg-white dark:bg-slate-900 rounded-2xl border overflow-hidden transition-colors ${isFuture ? 'border-amber-100 dark:border-amber-900/40' : (isPaused ? 'border-orange-200 dark:border-orange-900/50' : (isLocked ? 'border-slate-100 dark:border-slate-800 opacity-80' : 'border-slate-100 dark:border-slate-800'))}`}
+                                    className={`bg-white dark:bg-slate-900 rounded-2xl border overflow-hidden transition-colors ${isFuture ? 'border-amber-100 dark:border-amber-900/40' : (isPaused ? 'border-orange-200 dark:border-orange-900/50' : 'border-slate-100 dark:border-slate-800')}`}
                                     style={{ boxShadow: '0 2px 12px rgba(0,0,0,0.06)' }}>
 
                                     {/* Header */}
@@ -275,11 +266,6 @@ export default function StudentExamsPage() {
                                             <div className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-orange-100 dark:bg-orange-900/30 text-orange-600 dark:text-orange-400 text-sm font-semibold cursor-not-allowed select-none border border-orange-200 dark:border-orange-800">
                                                 <Lock className="w-4 h-4" />
                                                 Exam Paused by Admin
-                                            </div>
-                                        ) : isLocked ? (
-                                            <div className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-500 text-sm font-semibold cursor-not-allowed select-none border border-slate-200 dark:border-slate-700">
-                                                <Lock className="w-4 h-4" />
-                                                Locked (Requires Rank)
                                             </div>
                                         ) : isFuture ? (
                                             <div className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-amber-100 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400 text-sm font-semibold cursor-not-allowed select-none">

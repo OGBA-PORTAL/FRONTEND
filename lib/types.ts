@@ -47,6 +47,8 @@ export interface Exam {
     examDate?: string;
     ranks?: Rank;
     attemptCount?: number;
+    /** Computed by the server for the signed-in member (published-exams endpoint only). */
+    eligibility?: { eligible: boolean; nextLevel: number; reason?: string };
 }
 
 export interface Question {
