@@ -8,6 +8,7 @@ import { useState } from 'react';
 import { Award, CheckCircle, XCircle, Clock, Loader2, Eye, X, Search, Filter } from 'lucide-react';
 import { ExamAttempt } from '@/lib/types';
 
+import { attemptFailed, attemptPassed, attemptPending } from '@/lib/results';
 export default function ChurchAdminResultsPage() {
     const [search, setSearch] = useState('');
     const [filter, setFilter] = useState('');
@@ -41,13 +42,11 @@ export default function ChurchAdminResultsPage() {
         const name = `${a.users?.firstName ?? ''} ${a.users?.lastName ?? ''} ${a.exams?.title ?? ''}`.toLowerCase();
         const matchSearch = search === '' || name.includes(search.toLowerCase());
 
-        const isPassed = a.score !== null && a.exams?.passMark !== undefined
-            ? a.score >= a.exams.passMark
-            : !!a.passed;
+        const isPassed = attemptPassed(a);
 
         const matchFilter = filter === '' ||
             (filter === 'PASSED' && isPassed) ||
-            (filter === 'FAILED' && !isPassed && a.submittedAt);
+            (filter === 'FAILED' && attemptFailed(a));
         return matchSearch && matchFilter;
     });
 
@@ -89,18 +88,19 @@ export default function ChurchAdminResultsPage() {
                 ) : (
                     <div className="space-y-3">
                         {filtered.map((result: any) => {
-                            const isPassed = result.score !== null && result.exams?.passMark !== undefined
-                                ? result.score >= result.exams.passMark
-                                : !!result.passed;
+                            const isPassed = attemptPassed(result);
+                            const pending = attemptPending(result);
 
                             return (
                                 <div key={result.id} className="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row gap-5 sm:items-center justify-between hover:bg-slate-50/50 dark:hover:bg-slate-800/50 transition-colors"
                                     style={{ boxShadow: '0 2px 12px rgba(0,0,0,0.06)' }}>
                                     <div className="flex items-start gap-4 flex-1">
-                                        <div className={`w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0 ${isPassed ? 'bg-emerald-100 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400' : 'bg-red-100 dark:bg-red-900/30 text-red-500 dark:text-red-400'}`}>
-                                            {isPassed
-                                                ? <CheckCircle className="w-6 h-6" />
-                                                : <XCircle className="w-6 h-6" />
+                                        <div className={`w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0 ${pending ? 'bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400' : isPassed ? 'bg-emerald-100 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400' : 'bg-red-100 dark:bg-red-900/30 text-red-500 dark:text-red-400'}`}>
+                                            {pending
+                                                ? <Clock className="w-6 h-6" />
+                                                : isPassed
+                                                    ? <CheckCircle className="w-6 h-6" />
+                                                    : <XCircle className="w-6 h-6" />
                                             }
                                         </div>
                                         <div className="flex-1 min-w-0">
@@ -116,8 +116,8 @@ export default function ChurchAdminResultsPage() {
                                                 {result.exams?.title ?? 'Exam'}
                                             </p>
                                             <div className="flex items-center gap-3 mt-2 flex-wrap">
-                                                <span className={`text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full ${isPassed ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400' : 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400'}`}>
-                                                    {isPassed ? 'Passed' : 'Failed'}
+                                                <span className={`text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full ${pending ? 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400' : isPassed ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400' : 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400'}`}>
+                                                    {pending ? 'Pending assessment' : isPassed ? 'Passed' : 'Failed'}
                                                 </span>
                                                 {result.submittedAt && (
                                                     <span className="flex items-center gap-1 text-xs text-slate-400 dark:text-slate-500">
@@ -173,9 +173,7 @@ export default function ChurchAdminResultsPage() {
                                     <>
                                         {/* Review Header Stats */}
                                         {(() => {
-                                            const isPassed = detailedResult.attempt.score !== null && detailedResult.attempt.exams?.passMark !== undefined
-                                                ? detailedResult.attempt.score >= detailedResult.attempt.exams.passMark
-                                                : !!detailedResult.attempt.passed;
+                                            const isPassed = attemptPassed(detailedResult.attempt);
                                             
                                             return (
                                                 <div className="bg-slate-50 dark:bg-slate-800/50 rounded-xl p-5 border border-slate-100 dark:border-slate-800">

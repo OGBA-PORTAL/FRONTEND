@@ -10,6 +10,7 @@ import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip as RechartsTooltip,
 import * as XLSX from 'xlsx';
 import { toast } from 'react-hot-toast';
 
+import { attemptFinal, attemptPassed, attemptPending } from '@/lib/results';
 const RANK_ORDER = [
     'n/a (candidate)',
     'assistant intern',
@@ -87,7 +88,7 @@ export default function AdminReportsPage() {
                     'LTC Score (10)': a.ltcScore || 0,
                     'Hiking Score (10)': a.hikingScore || 0,
                     'Final Total (100)': a.score,
-                    'Passed': a.passed ? 'YES' : 'NO',
+                    'Passed': attemptPending(a) ? 'PENDING' : attemptPassed(a) ? 'YES' : 'NO',
                     'Date': new Date(a.submittedAt).toLocaleDateString()
                 };
             }
@@ -146,25 +147,28 @@ export default function AdminReportsPage() {
             }
 
             const group = grouping[rankName][examTitle];
-            const didPass = a._livePassed;
+            const assessed = attemptFinal(a);
+            const didPass = attemptPassed(a);
 
             group.members.push({
                 attemptId: a.id,
                 name: `${a.users.firstName} ${a.users.lastName}`,
                 church: a.users?.churches?.name || 'Unknown Church',
                 raNumber: a.users.raNumber,
-                score: a.score,
+                // Un-assessed attempts have no final score yet: shown as "Pending", never as a failure
+                score: assessed ? a.score : null,
                 examScore: a.examScore,
                 ltcScore: a.ltcScore,
                 hikingScore: a.hikingScore,
-                passed: didPass
+                passed: assessed ? didPass : null
             });
 
             group.stats.total++;
             if (didPass) group.stats.passed++;
-            else group.stats.failed++;
-            group.stats.totalScore += (a.score || 0);
-            group.stats.avgScore = Math.round(group.stats.totalScore / group.stats.total);
+            else if (assessed) group.stats.failed++;
+            if (assessed) group.stats.totalScore += (a.score || 0);
+            const assessedCount = group.stats.passed + group.stats.failed;
+            group.stats.avgScore = assessedCount > 0 ? Math.round(group.stats.totalScore / assessedCount) : 0;
         });
         return grouping;
     }, [rawData]);
@@ -173,9 +177,11 @@ export default function AdminReportsPage() {
     const filteredRanks = ranks.filter(r => r.toLowerCase().includes(searchTerm.toLowerCase()));
 
     const insights = useMemo(() => {
-        if (!rawData.length) return null;
+        // Insights cover assessed attempts only; pending ones would distort pass rates and averages.
+        const assessedData = rawData.filter(attemptFinal);
+        if (!assessedData.length) return null;
 
-        const totalCandidates = rawData.length;
+        const totalCandidates = assessedData.length;
         let totalPassed = 0;
         let totalScore = 0;
         
@@ -184,8 +190,8 @@ export default function AdminReportsPage() {
         const rankStats: Record<string, { total: number, passed: number, score: number, topPerformers: any[] }> = {};
         const topCandidates: any[] = [];
 
-        rawData.forEach((a: any) => {
-            const didPass = a._livePassed;
+        assessedData.forEach((a: any) => {
+            const didPass = attemptPassed(a);
             if (didPass) totalPassed++;
             totalScore += (a.score || 0);
 
@@ -994,11 +1000,11 @@ export default function AdminReportsPage() {
                                             <div className="flex gap-4">
                                                 <div className="text-right">
                                                     <p className="text-xs text-slate-500">Score</p>
-                                                    <p className={`text-lg font-bold ${detailedResult.attempt.passed ? 'text-emerald-500' : 'text-red-500'}`}>{detailedResult.attempt.score}%</p>
+                                                    <p className={`text-lg font-bold ${attemptPassed(detailedResult.attempt) ? 'text-emerald-500' : 'text-red-500'}`}>{detailedResult.attempt.score}%</p>
                                                 </div>
                                                 <div className="text-right">
                                                     <p className="text-xs text-slate-500">Result</p>
-                                                    <p className={`text-lg font-bold ${detailedResult.attempt.passed ? 'text-emerald-500' : 'text-red-500'}`}>{detailedResult.attempt.passed ? 'PASSED' : 'FAILED'}</p>
+                                                    <p className={`text-lg font-bold ${attemptPending(detailedResult.attempt) ? 'text-blue-500' : attemptPassed(detailedResult.attempt) ? 'text-emerald-500' : 'text-red-500'}`}>{attemptPending(detailedResult.attempt) ? 'PENDING' : attemptPassed(detailedResult.attempt) ? 'PASSED' : 'FAILED'}</p>
                                                 </div>
                                             </div>
                                         </div>

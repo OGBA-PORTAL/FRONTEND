@@ -7,6 +7,7 @@ import { useState, useMemo } from 'react';
 import raLogo from '@/app/assets/ralogo.png';
 import { Loader2, Printer, Search, Award, FileText, Eye, X, CheckCircle, XCircle, Users, LayoutList } from 'lucide-react';
 
+import { attemptFinal, attemptPassed, attemptPending } from '@/lib/results';
 const RANK_ORDER = [
     'n/a (candidate)',
     'assistant intern',
@@ -105,21 +106,23 @@ export default function ChurchAdminReportsPage() {
             }
 
             const group = grouping[rankName][examTitle];
-            const didPass = a._livePassed; // from our backend fix
+            const assessed = attemptFinal(a);
+            const didPass = attemptPassed(a);
 
             group.members.push({
                 attemptId: a.id,
                 name: `${a.users.firstName} ${a.users.lastName}`,
                 raNumber: a.users.raNumber,
-                score: a.score,
-                passed: didPass
+                score: assessed ? a.score : null,
+                passed: assessed ? didPass : null
             });
 
             group.stats.total++;
             if (didPass) group.stats.passed++;
-            else group.stats.failed++;
-            group.stats.totalScore += (a.score || 0);
-            group.stats.avgScore = Math.round(group.stats.totalScore / group.stats.total);
+            else if (assessed) group.stats.failed++;
+            if (assessed) group.stats.totalScore += (a.score || 0);
+            const assessedCount = group.stats.passed + group.stats.failed;
+            group.stats.avgScore = assessedCount > 0 ? Math.round(group.stats.totalScore / assessedCount) : 0;
         });
         return grouping;
     }, [rawData]);
@@ -503,11 +506,11 @@ export default function ChurchAdminReportsPage() {
                                             <div className="flex gap-4">
                                                 <div className="text-right">
                                                     <p className="text-xs text-slate-500">Score</p>
-                                                    <p className={`text-lg font-bold ${detailedResult.attempt.passed ? 'text-emerald-500' : 'text-red-500'}`}>{detailedResult.attempt.score}%</p>
+                                                    <p className={`text-lg font-bold ${attemptPassed(detailedResult.attempt) ? 'text-emerald-500' : 'text-red-500'}`}>{detailedResult.attempt.score}%</p>
                                                 </div>
                                                 <div className="text-right">
                                                     <p className="text-xs text-slate-500">Result</p>
-                                                    <p className={`text-lg font-bold ${detailedResult.attempt.passed ? 'text-emerald-500' : 'text-red-500'}`}>{detailedResult.attempt.passed ? 'PASSED' : 'FAILED'}</p>
+                                                    <p className={`text-lg font-bold ${attemptPending(detailedResult.attempt) ? 'text-blue-500' : attemptPassed(detailedResult.attempt) ? 'text-emerald-500' : 'text-red-500'}`}>{attemptPending(detailedResult.attempt) ? 'PENDING' : attemptPassed(detailedResult.attempt) ? 'PASSED' : 'FAILED'}</p>
                                                 </div>
                                             </div>
                                         </div>

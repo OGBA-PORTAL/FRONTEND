@@ -7,6 +7,7 @@ import { ExamAttempt } from '@/lib/types';
 import { useState } from 'react';
 import { BarChart3, CheckCircle, XCircle, Clock, Trophy, Loader2, Eye, X, ShieldAlert } from 'lucide-react';
 
+import { attemptFinal, attemptPassed, attemptPending } from '@/lib/results';
 export default function StudentResultsPage() {
     const { data: attempts = [], isLoading } = useQuery<ExamAttempt[]>({
         queryKey: ['my-attempts'],
@@ -38,12 +39,9 @@ export default function StudentResultsPage() {
     const released = completed.filter(a => a.exams?.resultsReleased);
     const pendingReview = completed.filter(a => !a.exams?.resultsReleased);
     
-    const passed = released.filter(a => {
-        return a.score !== null && a.exams?.passMark !== undefined
-            ? a.score >= a.exams.passMark
-            : !!a.passed;
-    }).length;
-    const passRate = released.length > 0 ? Math.round((passed / released.length) * 100) : 0;
+    const passed = released.filter(attemptPassed).length;
+    const assessed = released.filter(attemptFinal).length;
+    const passRate = assessed > 0 ? Math.round((passed / assessed) * 100) : 0;
 
     return (
         <ProtectedRoute allowedRoles={['RA']}>
@@ -121,13 +119,18 @@ export default function StudentResultsPage() {
                                                 <ShieldAlert className="w-3 h-3" />
                                                 Withheld
                                             </span>
+                                        ) : attempt.exams?.resultsReleased && attemptPending(attempt) ? (
+                                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 border border-blue-100 dark:border-blue-800">
+                                                <Clock className="w-3 h-3" />
+                                                Pending assessment
+                                            </span>
                                         ) : attempt.exams?.resultsReleased ? (
                                             <div className="flex flex-col items-end gap-1">
                                                 <div className="flex items-center gap-2">
                                                     <span className="text-xl font-bold text-slate-800 dark:text-slate-200">
                                                         {attempt.score}%
                                                     </span>
-                                                    {attempt.score !== null && attempt.exams?.passMark !== undefined && attempt.score >= attempt.exams.passMark ? (
+                                                    {attemptPassed(attempt) ? (
                                                         <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400">
                                                             <Trophy className="w-3 h-3" />
                                                             PASSED
@@ -189,9 +192,7 @@ export default function StudentResultsPage() {
                                     <>
                                         {/* Review Header Stats */}
                                         {(() => {
-                                            const isPassed = detailedResult.attempt.score !== null && detailedResult.attempt.exams?.passMark !== undefined
-                                                ? detailedResult.attempt.score >= detailedResult.attempt.exams.passMark
-                                                : !!detailedResult.attempt.passed;
+                                            const isPassed = attemptPassed(detailedResult.attempt);
                                             
                                             return (
                                                 <div className="bg-slate-50 dark:bg-slate-800/50 rounded-xl p-5 border border-slate-100 dark:border-slate-800">

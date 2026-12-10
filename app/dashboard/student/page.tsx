@@ -8,6 +8,7 @@ import { ExamAttempt } from '@/lib/types';
 import { BookOpen, Award, CheckCircle, Clock, AlertCircle, ArrowRight, ShieldCheck, PlayCircle } from 'lucide-react';
 import Link from 'next/link';
 
+import { attemptFinal, attemptPassed } from '@/lib/results';
 export default function StudentDashboardPage() {
     const { user } = useAuth();
 
@@ -25,14 +26,13 @@ export default function StudentDashboardPage() {
     
     // Calculate pass rate purely from released scores
     const passedAttempts = released.filter(a => 
-        a.score !== null && a.exams?.passMark !== undefined 
-            ? a.score >= a.exams.passMark 
-            : !!a.passed
+        attemptPassed(a)
     );
     const passed = passedAttempts.length;
 
     // Circular Progress Math
-    const passRate = released.length > 0 ? Math.round((passed / released.length) * 100) : 0;
+    const assessedCount = released.filter(attemptFinal).length; // pending assessment is neither pass nor fail
+    const passRate = assessedCount > 0 ? Math.round((passed / assessedCount) * 100) : 0;
     const strokeDashoffset = 251.2 - (251.2 * passRate) / 100;
 
     const statusIcon = (status: string) => {

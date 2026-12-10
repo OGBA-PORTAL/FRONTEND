@@ -8,6 +8,7 @@ import { useState } from 'react';
 import { BarChart3, Search, Filter, Loader2, CheckCircle, XCircle, Clock, Trophy, Eye, Trash2, X, ShieldAlert, ShieldCheck, ClipboardCheck } from 'lucide-react';
 import toast from 'react-hot-toast';
 
+import { attemptFailed, attemptFinal, attemptPassed, attemptPending } from '@/lib/results';
 export default function AdminResultsPage() {
     const queryClient = useQueryClient();
     const [search, setSearch] = useState('');
@@ -124,29 +125,24 @@ export default function AdminResultsPage() {
         const name = `${a.users?.firstName ?? ''} ${a.users?.lastName ?? ''} ${a.exams?.title ?? ''}`.toLowerCase();
         const matchSearch = search === '' || name.includes(search.toLowerCase());
 
-        const isPassed = a.score !== null && a.exams?.passMark !== undefined
-            ? a.score >= a.exams.passMark
-            : !!a.passed;
+        const isPassed = attemptPassed(a);
 
         const matchFilter = filter === '' ||
             (filter === 'PASSED' && isPassed) ||
-            (filter === 'FAILED' && !isPassed && a.submittedAt) ||
+            (filter === 'FAILED' && attemptFailed(a)) ||
             (filter === 'PENDING' && !a.submittedAt);
         return matchSearch && matchFilter;
     });
 
     const totalPassed = attempts.filter(a => {
-        return a.score !== null && a.exams?.passMark !== undefined
-            ? a.score >= a.exams.passMark
-            : !!a.passed;
+        return attemptPassed(a);
     }).length;
     const totalFailed = attempts.filter(a => {
         if (!a.submittedAt) return false;
-        return a.score !== null && a.exams?.passMark !== undefined
-            ? a.score < a.exams.passMark
-            : !a.passed;
+        return attemptFailed(a);
     }).length;
-    const passRate = attempts.length > 0 ? Math.round((totalPassed / attempts.length) * 100) : 0;
+    const totalAssessed = attempts.filter(attemptFinal).length;
+    const passRate = totalAssessed > 0 ? Math.round((totalPassed / totalAssessed) * 100) : 0;
 
     const churchStats = attempts.reduce((acc, attempt) => {
         const churchId = attempt.users?.churchId;
@@ -157,14 +153,12 @@ export default function AdminResultsPage() {
             acc[churchId] = { id: churchId, name: churchName, passed: 0, failed: 0, total: 0 };
         }
         
-        const isPassed = attempt.score !== null && attempt.exams?.passMark !== undefined
-            ? attempt.score >= attempt.exams.passMark
-            : !!attempt.passed;
+        const isPassed = attemptPassed(attempt);
             
         acc[churchId].total += 1;
         if (isPassed) {
             acc[churchId].passed += 1;
-        } else if (attempt.submittedAt) {
+        } else if (attemptFailed(attempt)) {
             acc[churchId].failed += 1;
         }
         
@@ -321,9 +315,8 @@ export default function AdminResultsPage() {
                                 </thead>
                                 <tbody className="divide-y divide-slate-50 dark:divide-slate-800">
                                     {filtered.map(attempt => {
-                                        const isPassed = attempt.score !== null && attempt.exams?.passMark !== undefined
-                                            ? attempt.score >= attempt.exams.passMark
-                                            : !!attempt.passed;
+                                        const isPassed = attemptPassed(attempt);
+                                        const pending = attemptPending(attempt);
 
                                         return (
                                             <tr key={attempt.id} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/50 transition-colors">
@@ -348,7 +341,7 @@ export default function AdminResultsPage() {
                                                     {attempt.submittedAt ? (
                                                         <div className="flex items-center gap-2">
                                                             <div className="w-16 h-1.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
-                                                                <div className={`h-full rounded-full ${isPassed ? 'bg-emerald-500' : 'bg-red-400'}`}
+                                                                <div className={`h-full rounded-full ${pending ? 'bg-blue-400' : isPassed ? 'bg-emerald-500' : 'bg-red-400'}`}
                                                                     style={{ width: `${attempt.score ?? 0}%` }} />
                                                             </div>
                                                             <span className="text-sm font-bold text-slate-700 dark:text-slate-300">{attempt.score ?? 0}%</span>
@@ -361,9 +354,9 @@ export default function AdminResultsPage() {
                                                 </td>
                                                 <td className="px-5 py-4">
                                                     {attempt.submittedAt ? (
-                                                        <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold ${attempt.isWithheld ? 'bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400' : (isPassed ? 'bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400' : 'bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400')}`}>
-                                                            {attempt.isWithheld ? <ShieldAlert className="w-3 h-3" /> : (isPassed ? <CheckCircle className="w-3 h-3" /> : <XCircle className="w-3 h-3" />)}
-                                                            {attempt.isWithheld ? 'Withheld' : (isPassed ? 'Passed' : 'Failed')}
+                                                        <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold ${attempt.isWithheld ? 'bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400' : pending ? 'bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400' : (isPassed ? 'bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400' : 'bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400')}`}>
+                                                            {attempt.isWithheld ? <ShieldAlert className="w-3 h-3" /> : pending ? <Clock className="w-3 h-3" /> : (isPassed ? <CheckCircle className="w-3 h-3" /> : <XCircle className="w-3 h-3" />)}
+                                                            {attempt.isWithheld ? 'Withheld' : pending ? 'Pending assessment' : (isPassed ? 'Passed' : 'Failed')}
                                                         </span>
                                                     ) : (
                                                         <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-400">
@@ -481,9 +474,7 @@ export default function AdminResultsPage() {
                                     <>
                                         {/* Review Header Stats */}
                                         {(() => {
-                                            const isPassed = detailedResult.attempt.score !== null && detailedResult.attempt.exams?.passMark !== undefined
-                                                ? detailedResult.attempt.score >= detailedResult.attempt.exams.passMark
-                                                : !!detailedResult.attempt.passed;
+                                            const isPassed = attemptPassed(detailedResult.attempt);
                                             
                                             return (
                                                 <div className="bg-slate-50 dark:bg-slate-800/50 rounded-xl p-5 border border-slate-100 dark:border-slate-800">
@@ -513,8 +504,8 @@ export default function AdminResultsPage() {
                                                             </div>
                                                             <div className="text-right">
                                                                 <p className="text-xs text-slate-500">Result</p>
-                                                                <p className={`text-lg font-bold ${isPassed ? 'text-emerald-500' : 'text-red-500'}`}>
-                                                                    {isPassed ? 'PASSED' : 'FAILED'}
+                                                                <p className={`text-lg font-bold ${attemptPending(detailedResult.attempt) ? 'text-blue-500' : isPassed ? 'text-emerald-500' : 'text-red-500'}`}>
+                                                                    {attemptPending(detailedResult.attempt) ? 'PENDING' : isPassed ? 'PASSED' : 'FAILED'}
                                                                 </p>
                                                             </div>
                                                         </div>
