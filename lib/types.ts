@@ -19,6 +19,7 @@ export interface Church {
 }
 
 export interface User {
+    mustChangePassword?: boolean;
     id: string;
     raNumber: string;
     firstName: string;

@@ -28,6 +28,10 @@ api.interceptors.request.use(
 api.interceptors.response.use(
     (response) => response,
     (error) => {
+        const mustChange = error.response?.status === 403 && String(error.response?.data?.message ?? '').startsWith('PASSWORD_CHANGE_REQUIRED');
+        if (mustChange && typeof window !== 'undefined' && window.location.pathname !== '/change-password') {
+            window.location.href = '/change-password';
+        }
         if (error.response?.status === 401) {
             if (typeof window !== 'undefined') {
                 localStorage.removeItem('token');

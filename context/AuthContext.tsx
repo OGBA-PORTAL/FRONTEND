@@ -72,6 +72,11 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         setToken(newToken);
         setUser(data.user);
 
+        if (data.user.mustChangePassword) {
+            router.push('/change-password');
+            return;
+        }
+
         // Role-based redirect
         const role = data.user.role as UserRole;
         if (role === 'SYSTEM_ADMIN' || role === 'ASSOCIATION_OFFICER') {

@@ -4,26 +4,14 @@ import ProtectedRoute from '@/components/ProtectedRoute';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import api from '@/lib/api';
 import { useState } from 'react';
-import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { z } from 'zod';
 import {
-    Users, Plus, X, Loader2, UserCheck, UserX,
-    Search, Award, CheckCircle, Clock, Shield, BookOpen, Building2, ChevronRight, AlertCircle, List, UserPlus, MoreVertical, Ban
-} from 'lucide-react';
+    Users, Plus, Loader2, Search, Award, CheckCircle, Shield, BookOpen, ChevronRight, AlertCircle } from 'lucide-react';
 import { useToast } from '@/context/ToastContext';
-import { Rank, User } from '@/lib/types';
+import { User } from '@/lib/types';
 import MemberDetailsModal from '@/components/MemberDetailsModal';
+import RegisterMembersModal from '@/components/RegisterMembersModal';
 import BulkConfirmModal from '@/components/BulkConfirmModal';
 import { useAuth } from '@/context/AuthContext';
-
-const registerSchema = z.object({
-    firstName: z.string().min(2, 'First name required'),
-    lastName: z.string().min(2, 'Last name required'),
-    password: z.string().min(6, 'Password must be at least 6 characters'),
-    rankId: z.string().optional(),
-});
-type RegisterForm = z.infer<typeof registerSchema>;
 
 const roleColors: Record<string, string> = {
     RA: 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400',
@@ -57,36 +45,6 @@ export default function ChurchMembersPage() {
             const res = await api.get('/users');
             // Show all members in the same church (backend already filters for church admins, but let's be safe and allow both RA and CHURCH_ADMIN to be visible)
             return res.data.data.users.filter((u: User) => u.role === 'RA' || u.role === 'CHURCH_ADMIN');
-        },
-    });
-
-    const { data: ranks = [] } = useQuery<Rank[]>({
-        queryKey: ['ranks'],
-        queryFn: async () => {
-            const res = await api.get('/ranks');
-            return res.data.data.ranks;
-        },
-        enabled: showRegister
-    });
-
-    const { register, handleSubmit, reset, formState: { errors, isSubmitting } } = useForm<RegisterForm>({
-        resolver: zodResolver(registerSchema),
-    });
-
-    const registerMutation = useMutation({
-        mutationFn: (data: RegisterForm) => {
-            const payload: any = { ...data, role: 'RA' };
-            if (!payload.rankId) payload.rankId = null;
-            return api.post('/auth/signup', payload);
-        },
-        onSuccess: (_, vars) => {
-            qc.invalidateQueries({ queryKey: ['church-members'] });
-            setShowRegister(false);
-            reset();
-            toast.success('Member Registered', `${vars.firstName} ${vars.lastName} has been added to your church.`);
-        },
-        onError: (err: any) => {
-            toast.error('Registration Failed', err?.response?.data?.message ?? 'Could not register member.');
         },
     });
 
@@ -196,7 +154,7 @@ export default function ChurchMembersPage() {
                         <p className="text-slate-500 dark:text-slate-400 text-sm mt-1">Manage all {members.length} registered members in your church.</p>
                     </div>
                     <div className="flex items-center gap-3 relative">
-                        <button onClick={() => { setShowRegister(true); reset(); }}
+                        <button onClick={() => setShowRegister(true)}
                             className="flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-white text-sm font-bold transition-all hover:opacity-90 active:scale-95 shadow-lg shadow-blue-500/25 sm:w-auto w-full"
                             style={{ background: 'linear-gradient(135deg, #1e3a8a, #3b82f6)' }}>
                             <Plus className="w-4 h-4" />
@@ -311,85 +269,12 @@ export default function ChurchMembersPage() {
                 />
             )}
 
-            {/* Register Member Modal */}
             {showRegister && (
-                <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-                    <div className="bg-white dark:bg-slate-900 rounded-3xl shadow-2xl w-full max-w-md overflow-hidden flex flex-col animate-in fade-in zoom-in-95 duration-200 transition-colors">
-
-                        <div className="p-6 border-b border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/50 flex items-center justify-between flex-shrink-0">
-                            <div className="flex items-center gap-4">
-                                <div className="w-12 h-12 rounded-2xl flex items-center justify-center shadow-lg shadow-blue-500/20"
-                                    style={{ background: 'linear-gradient(135deg, #1e3a8a, #3b82f6)' }}>
-                                    <UserPlus className="w-6 h-6 text-white" />
-                                </div>
-                                <div>
-                                    <h2 className="text-xl font-bold text-slate-800 dark:text-slate-100">Add Member</h2>
-                                    <p className="text-slate-500 dark:text-slate-400 text-sm">Register an RA in your church</p>
-                                </div>
-                            </div>
-                            <button onClick={() => { setShowRegister(false); reset(); }}
-                                className="w-9 h-9 flex items-center justify-center rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors">
-                                <X className="w-5 h-5 text-slate-500 dark:text-slate-400" />
-                            </button>
-                        </div>
-
-                        <div className="p-8 overflow-y-auto custom-scrollbar">
-                            <form onSubmit={handleSubmit(d => registerMutation.mutate(d))} className="space-y-6">
-                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                                    <div>
-                                        <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">First Name <span className="text-red-500">*</span></label>
-                                        <input {...register('firstName')} placeholder="e.g. Samuel"
-                                            className="w-full px-4 py-3 border-2 border-slate-200 dark:border-slate-700 dark:bg-slate-800 rounded-xl text-sm focus:outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 dark:text-slate-200 transition-all" />
-                                        {errors.firstName && <p className="text-xs text-red-500 mt-1">{errors.firstName.message}</p>}
-                                    </div>
-                                    <div>
-                                        <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">Last Name <span className="text-red-500">*</span></label>
-                                        <input {...register('lastName')} placeholder="e.g. Adebayo"
-                                            className="w-full px-4 py-3 border-2 border-slate-200 dark:border-slate-700 dark:bg-slate-800 rounded-xl text-sm focus:outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 dark:text-slate-200 transition-all" />
-                                        {errors.lastName && <p className="text-xs text-red-500 mt-1">{errors.lastName.message}</p>}
-                                    </div>
-                                </div>
-
-                                <div>
-                                    <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">Previous Rank</label>
-                                    <div className="relative">
-                                        <Award className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-                                        <select {...register('rankId')}
-                                            className="w-full pl-10 pr-4 py-3 border-2 border-slate-200 dark:border-slate-700 dark:bg-slate-800 rounded-xl text-sm focus:outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 appearance-none bg-white transition-all cursor-pointer dark:text-slate-200">
-                                            <option value="">None / N/A (Candidate)</option>
-                                            {ranks.map((r: Rank) => (
-                                                <option key={r.id} value={r.id}>{r.name}</option>
-                                            ))}
-                                        </select>
-                                        <div className="absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none">
-                                            <ChevronRight className="w-4 h-4 text-slate-400 rotate-90" />
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div>
-                                    <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">Initial Password <span className="text-red-500">*</span></label>
-                                    <input {...register('password')} type="password" autoComplete="new-password" placeholder="Min. 6 characters"
-                                        className="w-full px-4 py-3 border-2 border-slate-200 dark:border-slate-700 dark:bg-slate-800 rounded-xl text-sm focus:outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 transition-all font-mono dark:text-slate-200" />
-                                    {errors.password && <p className="text-xs text-red-500 mt-1">{errors.password.message}</p>}
-                                </div>
-
-                                <div className="pt-4 flex gap-4">
-                                    <button type="button" onClick={() => { setShowRegister(false); reset(); }}
-                                        className="flex-1 py-3.5 rounded-xl border-2 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 font-semibold hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors">
-                                        Cancel
-                                    </button>
-                                    <button type="submit" disabled={isSubmitting || registerMutation.isPending}
-                                        className="flex-[2] py-3.5 rounded-xl text-white font-semibold flex items-center justify-center gap-2 transition-all hover:opacity-90 disabled:opacity-60 shadow-lg shadow-blue-500/25"
-                                        style={{ background: 'linear-gradient(135deg, #1e3a8a, #3b82f6)' }}>
-                                        {(isSubmitting || registerMutation.isPending) ? <Loader2 className="w-5 h-5 animate-spin" /> : <UserCheck className="w-5 h-5" />}
-                                        Register
-                                    </button>
-                                </div>
-                            </form>
-                        </div>
-                    </div>
-                </div>
+                <RegisterMembersModal
+                    churchName={currentUser?.churches?.name ?? 'Your church'}
+                    onClose={() => setShowRegister(false)}
+                    onRegistered={() => qc.invalidateQueries({ queryKey: ['church-members'] })}
+                />
             )}
         </ProtectedRoute>
     );
