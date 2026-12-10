@@ -9,6 +9,7 @@ import { useToast } from '@/context/ToastContext';
 import ProgrammeCard from '@/components/ProgrammeCard';
 import CheckInPanel from '@/components/CheckInPanel';
 import RegistrationFields from '@/components/RegistrationFields';
+import PromotionsPanel from '@/components/PromotionsPanel';
 import TeamsPanel from '@/components/TeamsPanel';
 import { Programme, RegistrationRow, Responses, answerText, apiMessage, isPaidProgramme, missingAnswers, money } from '@/lib/programmes';
 import { User } from '@/lib/types';
@@ -133,6 +134,8 @@ export default function ProgrammeManager({ id, scope }: { id: string; scope: 'as
             </div>
 
             <CheckInPanel programmeId={id} onChecked={refresh} />
+
+            {scope === 'association' && programme.type === 'RA_WEEK' && <PromotionsPanel programmeId={id} />}
 
             {isTeam && <TeamsPanel programme={programme} scope={scope} />}
 
