@@ -1,53 +1,26 @@
-'use client'
-import React from 'react';
-import { 
-  UserCircle, 
-  User, 
-  FileEdit, 
-  Github, 
-  Linkedin, 
-  Facebook ,
-  LogOut
-} from 'lucide-react';
-import Link from "next/link"
-import Header from '../../components/header';
+'use client';
 
-const StudentPortal = () => {
-  return (
-    <>    <Header/>
-   <div className="min-h-screen flex flex-col">
-      
-      
-      <main className="flex-grow flex flex-col items-center justify-center p-6 text-center">
-        <div className="max-w-4xl w-full">
-          <div className="mb-12">
-            <h1 className="text-4xl md:text-6xl font-bold text-slate-900 text-black mb-4">
-              Welcome to your dashboard
-            </h1>
-            <p className="text-xl text-slate-500 dark:text-slate-400">
-              Royal Ambassadors of Ogbomoso Goshen Baptist Association Student Portal
-            </p>
-          </div>
-          
-          <div className="flex flex-col items-center justify-center p-12 border-2 border-dashed border-slate-200 dark:border-slate-800 rounded-3xl  backdrop-blur-sm">
-            <div className="bg-primary/5 p-8 rounded-full mb-6 animate-bounce">
-              <svg className="w-32 h-32 text-primary/20 dark:text-primary/10" fill="none" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
-                <path d="M42.1739 20.1739L27.8261 5.82609C29.1366 7.13663 28.3989 10.1876 26.2002 13.7654C24.8538 15.9564 22.9595 18.3449 20.6522 20.6522C18.3449 22.9595 15.9564 24.8538 13.7654 26.2002C10.1876 28.3989 7.13663 29.1366 5.82609 27.8261L20.1739 42.1739C21.4845 43.4845 24.5355 42.7467 28.1133 40.548C30.3042 39.2016 32.6927 37.3073 35 35C37.3073 32.6927 39.2016 30.3042 40.548 28.1133C42.7467 24.5355 43.4845 21.4845 42.1739 20.1739Z" fill="currentColor"></path>
-              </svg>
-            </div>
-            <h2 className="text-2xl font-semibold text-slate-400 text-black mb-2">Ready to begin?</h2>
-            <p className="text-slate-400 text-black max-w-sm mx-auto">
-              Please select an option from the navigation menu above to manage your profile or take your exams.
-            </p>
-          </div>
+import { useEffect } from 'react';
+import { useRouter } from 'next/navigation';
+import { Loader2 } from 'lucide-react';
+import { useAuth } from '@/context/AuthContext';
+
+/** /dashboard has no content of its own: send each signed-in user to the dashboard for their role. */
+export default function DashboardIndexPage() {
+    const { user, isLoading } = useAuth();
+    const router = useRouter();
+
+    useEffect(() => {
+        if (isLoading) return;
+        if (!user) router.replace('/login');
+        else if (user.role === 'SYSTEM_ADMIN' || user.role === 'ASSOCIATION_OFFICER') router.replace('/dashboard/admin');
+        else if (user.role === 'CHURCH_ADMIN') router.replace('/dashboard/church-admin');
+        else router.replace('/dashboard/student');
+    }, [user, isLoading, router]);
+
+    return (
+        <div className="flex min-h-screen items-center justify-center">
+            <Loader2 className="h-6 w-6 animate-spin text-slate-400" />
         </div>
-      </main>
-      
-   
-    </div>
-    </>
-
-  );
-};
-
-export default StudentPortal;
+    );
+}
