@@ -8,6 +8,7 @@ import { BookOpen, Play, Clock, CheckCircle, Award, Loader2, Users, Lock, Trophy
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useToast } from '@/context/ToastContext';
+import ExamAccessNotice from '@/components/ExamAccessNotice';
 import { useState, useEffect } from 'react';
 import { apiMessage } from '@/lib/errors';
 
@@ -296,6 +297,8 @@ export default function StudentExamsPage() {
                                                     <Play className="w-4 h-4" />
                                                     Continue Exam
                                                 </Link>
+                                            ) : exam.access && !exam.access.ok ? (
+                                                <ExamAccessNotice access={exam.access} />
                                             ) : isPaused ? (
                                                 <div className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-orange-100 dark:bg-orange-900/30 text-orange-600 dark:text-orange-400 text-sm font-semibold cursor-not-allowed select-none border border-orange-200 dark:border-orange-800">
                                                     <Lock className="w-4 h-4" />

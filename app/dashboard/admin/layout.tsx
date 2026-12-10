@@ -22,6 +22,7 @@ import {
     Home,
     CalendarDays,
     Landmark,
+    Ticket,
 } from 'lucide-react';
 import { useState } from 'react';
 import Image from 'next/image';
@@ -34,6 +35,7 @@ const navItems = [
     { href: '/dashboard/admin/exams', label: 'Exam Management', icon: BookOpen },
     { href: '/dashboard/admin/users', label: 'Members', icon: Users },
     { href: '/dashboard/admin/programmes', label: 'Programmes', icon: CalendarDays },
+    { href: '/dashboard/admin/exam-fees', label: 'Exam fees', icon: Ticket },
     { href: '/dashboard/admin/dues', label: 'Annual dues', icon: Landmark },
     { href: '/dashboard/admin/churches', label: 'Churches', icon: Church },
     { href: '/dashboard/admin/results', label: 'Results', icon: BarChart3 },

@@ -22,6 +22,7 @@ import {
     Home,
     CalendarDays,
     Landmark,
+    Ticket,
 } from 'lucide-react';
 import { useState } from 'react';
 import Image from 'next/image';
@@ -47,6 +48,7 @@ const memberNav: NavItem[] = [
 const adminNav: NavItem[] = [
     { href: '/dashboard/church-admin/members', label: 'Church Members', icon: Users },
     { href: '/dashboard/church-admin/programmes', label: 'Programmes', icon: CalendarDays },
+    { href: '/dashboard/church-admin/exam-fees', label: 'Exam fees', icon: Ticket },
     { href: '/dashboard/church-admin/dues', label: 'Annual dues', icon: Landmark },
     { href: '/dashboard/church-admin/reports', label: 'Official Reports', icon: FileText },
 ];

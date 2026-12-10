@@ -10,7 +10,7 @@ import api from '@/lib/api';
 import { PaymentStatus } from '@/lib/payments';
 import { money } from '@/lib/programmes';
 
-const WHAT = { DUES: 'annual dues', REGISTRATION: 'programme fee', TEAM: 'team fee' } as const;
+const WHAT = { DUES: 'annual dues', REGISTRATION: 'programme fee', TEAM: 'team fee', EXAM_FEES: 'exam fees' } as const;
 
 function Result() {
     const params = useSearchParams();
