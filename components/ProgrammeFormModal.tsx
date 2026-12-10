@@ -83,6 +83,13 @@ export default function ProgrammeFormModal({ programme, onClose, onSaved }: { pr
         isJoint: programme?.isJoint ?? false,
         status: (programme?.status ?? 'DRAFT') as ProgrammeStatus,
     });
+    const [initial] = useState(f);
+    const dirty = JSON.stringify(f) !== JSON.stringify(initial) || !!file;
+    const requestClose = () => {
+        if (busy) return;
+        if (dirty && !window.confirm('Discard your changes?')) return;
+        onClose();
+    };
     const set = <K extends keyof typeof f>(k: K, v: (typeof f)[K]) => setF((s) => ({ ...s, [k]: v }));
 
     useEffect(() => {
@@ -93,10 +100,11 @@ export default function ProgrammeFormModal({ programme, onClose, onSaved }: { pr
     }, [file]);
 
     useEffect(() => {
-        const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+        const onKey = (e: KeyboardEvent) => e.key === 'Escape' && requestClose();
         window.addEventListener('keydown', onKey);
         return () => window.removeEventListener('keydown', onKey);
-    }, [onClose]);
+        // eslint-disable-next-line react-hooks/exhaustive-deps -- requestClose reads the latest state each render
+    });
 
     const dateProblem = f.startsAt && f.endsAt && new Date(f.endsAt) < new Date(f.startsAt) ? 'The end is before the start.' : null;
     const deadlineProblem = f.startsAt && f.registrationDeadline && new Date(f.registrationDeadline) > new Date(f.startsAt) ? 'Registration should close before the programme starts.' : null;
@@ -167,14 +175,14 @@ export default function ProgrammeFormModal({ programme, onClose, onSaved }: { pr
     const statusHint = STATUS_OPTIONS.find((o) => o.value === f.status)?.hint;
 
     return (
-        <div className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-stretch sm:items-center justify-center sm:p-6" role="dialog" aria-modal="true" aria-label={programme ? 'Edit programme' : 'New programme'}>
-            <form onSubmit={save} className="bg-white dark:bg-slate-900 sm:rounded-3xl w-full max-w-[78rem] max-h-[100dvh] sm:max-h-[calc(100dvh-3rem)] flex flex-col overflow-hidden shadow-2xl">
+        <div onMouseDown={(e) => e.target === e.currentTarget && requestClose()} className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-3 sm:p-10" role="dialog" aria-modal="true" aria-label={programme ? 'Edit programme' : 'New programme'}>
+            <form onSubmit={save} className="bg-white dark:bg-slate-900 rounded-2xl sm:rounded-3xl w-full max-w-[72rem] max-h-[calc(100dvh-1.5rem)] sm:max-h-[calc(100dvh-5rem)] flex flex-col overflow-hidden shadow-2xl">
                 <header className="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
                     <div>
                         <p className="text-[0.68rem] font-semibold tracking-[0.18em] uppercase text-amber-600 dark:text-amber-400">{programme ? 'Edit programme' : 'New programme'}</p>
                         <h2 className="text-xl font-extrabold text-slate-900 dark:text-slate-100 leading-tight">{f.title.trim() || 'Untitled programme'}</h2>
                     </div>
-                    <button type="button" onClick={onClose} aria-label="Close" className="p-2 rounded-xl text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800">
+                    <button type="button" onClick={requestClose} aria-label="Close (Esc)" className="p-2 rounded-xl text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800">
                         <X className="w-5 h-5" />
                     </button>
                 </header>
@@ -312,7 +320,7 @@ export default function ProgrammeFormModal({ programme, onClose, onSaved }: { pr
                 <footer className="px-6 py-4 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
                     <p className="text-xs text-red-600 min-h-4">{f.title.trim().length >= 2 ? problem : ''}</p>
                     <div className="flex gap-2">
-                        <button type="button" onClick={onClose} className="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800">Cancel</button>
+                        <button type="button" onClick={requestClose} className="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800">Cancel</button>
                         <button disabled={busy || !!problem} className="px-6 py-2.5 rounded-xl text-sm font-bold flex items-center gap-2 bg-[#0e1a45] text-white dark:bg-amber-400 dark:text-[#0e1a45] disabled:opacity-50 hover:brightness-110 transition">
                             {busy && <Loader2 className="w-4 h-4 animate-spin" />}
                             {programme ? 'Save changes' : f.status === 'PUBLISHED' ? 'Create and open' : 'Create programme'}
