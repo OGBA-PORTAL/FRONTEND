@@ -116,7 +116,7 @@ export default function ProgrammeTicket({ p, raNumber, busy, onRegister, onCance
                         {mine ? (
                             <>
                                 <div className={s.pass}>
-                                    {qr ? <img className={s.qr} src={qr} alt={`QR code for ${raNumber}`} /> : <div className={s.qrSkeleton} />}
+                                    {qrImage}
                                     <div>
                                         <div className={s.admit}>Admit one</div>
                                         <div className={s.ra}>{raNumber}</div>
