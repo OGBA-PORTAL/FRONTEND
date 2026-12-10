@@ -8,6 +8,9 @@ import { Loader2, Timer, CheckCircle, Save, AlertTriangle, ChevronRight, Chevron
 import { StudentQuestion, ExamAttemptResponse } from '@/lib/types';
 import { useToast } from '@/context/ToastContext';
 import { useAuth } from '@/context/AuthContext';
+import ProctorGate from '@/components/exam/ProctorGate';
+import ProctorHud from '@/components/exam/ProctorHud';
+import { CameraResult, useProctor } from '@/lib/proctor/useProctor';
 
 // Timer Component
 const ExamTimer = ({ initialSeconds, onExpire }: { initialSeconds: number | null; onExpire: () => void }) => {
@@ -74,12 +77,44 @@ export default function TakeExamPage({ params }: { params: Promise<{ examId: str
     const [isPaused, setIsPaused] = useState(false);
     const [showSubmitModal, setShowSubmitModal] = useState(false);
 
-    // Anti-Cheat Refs
-    const violationCountRef = useRef(0);
-    const hasBreached = useRef(false);
+    // Monitoring: set up on the "before you start" screen, active once the attempt exists
+    const [proctorSetup, setProctorSetup] = useState<{ stream: MediaStream | null; camera: CameraResult } | null>(null);
+    const videoRef = useRef<HTMLVideoElement>(null);
+    const answersRef = useRef(answers);
+    useEffect(() => {
+        answersRef.current = answers;
+    });
+    const proctor = useProctor({
+        attemptId: attemptData?.attemptId,
+        active: !!attemptData && !isSubmitting && !isPaused,
+        stream: proctorSetup?.stream ?? null,
+        camera: proctorSetup?.camera ?? 'UNAVAILABLE',
+        videoRef,
+        getAnswers: () => answersRef.current,
+        onAutoSubmitted: () => {
+            setIsSubmitting(true);
+            toast.error('Exam submitted', 'You reached 3 warnings, so your exam was submitted automatically.');
+            router.push('/dashboard/student/results');
+        },
+    });
+
+    // Release the camera and full screen when leaving the exam
+    useEffect(() => {
+        const stream = proctorSetup?.stream;
+        return () => {
+            stream?.getTracks().forEach((t) => t.stop());
+            if (document.fullscreenElement) void document.exitFullscreen().catch(() => undefined);
+        };
+    }, [proctorSetup]);
+
+    // Show the camera in the corner view once it is mounted
+    useEffect(() => {
+        if (videoRef.current && proctorSetup?.stream) videoRef.current.srcObject = proctorSetup.stream;
+    });
 
     // Initial Load
     useEffect(() => {
+        if (!proctorSetup) return;
         let isMounted = true;
         const startExam = async () => {
             try {
@@ -124,7 +159,7 @@ export default function TakeExamPage({ params }: { params: Promise<{ examId: str
 
         startExam();
         return () => { isMounted = false; };
-    }, [examId, router]);
+    }, [examId, router, proctorSetup]);
 
     // Save Progress Mutation
     const saveMutation = useMutation({
@@ -221,6 +256,8 @@ export default function TakeExamPage({ params }: { params: Promise<{ examId: str
     // Calculate progress
     const answeredCount = Object.keys(answers).length;
     const progress = questions.length > 0 ? (answeredCount / questions.length) * 100 : 0;
+
+    if (!proctorSetup) return <ProctorGate onReady={setProctorSetup} />;
 
     if (isLoading) {
         return (
@@ -447,6 +484,7 @@ export default function TakeExamPage({ params }: { params: Promise<{ examId: str
                     Submit Exam
                 </button>
             </div>
+            <ProctorHud videoRef={videoRef} hasCamera={!!proctorSetup.stream} violations={proctor.violations} max={proctor.max} warning={proctor.warning} onDismiss={proctor.dismissWarning} />
             {/* Submit Confirmation Modal */}
             {showSubmitModal && (
                 <div className="fixed inset-0 z-[100] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
