@@ -139,8 +139,8 @@ export default function ProgrammeManager({ id, scope }: { id: string; scope: 'as
         onError: fail,
     });
 
-    if (report.isLoading || regs.isLoading) return <Loader2 className="w-6 h-6 animate-spin text-slate-400" />;
-    if (!programme || !report.data) return <p className="text-slate-500">Programme not found.</p>;
+    if (report.isLoading || regs.isLoading) return <Loader2 className="h-6 w-6 animate-spin text-braid" />;
+    if (!programme || !report.data) return <p className="text-parade/60">Programme not found.</p>;
 
     const rows = regs.data ?? [];
     const fields = programme.formFields ?? [];
@@ -163,16 +163,25 @@ export default function ProgrammeManager({ id, scope }: { id: string; scope: 'as
         XLSX.writeFile(wb, `${programme.title.replace(/[^\w]+/g, '-')}-register.xlsx`);
     };
 
-    const tile = (label: string, value: string | number) => (
-        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4">
-            <div className="text-xs text-slate-500">{label}</div>
-            <div className="text-2xl font-extrabold text-slate-900 dark:text-slate-100">{value}</div>
-        </div>
-    );
+    const stats: [string, string | number][] = [
+        ['Registered', report.data.totals.registered],
+        ['Attended', report.data.totals.attended],
+        ...(paid ? ([['Fully paid', report.data.totals.paid]] as [string, number][]) : []),
+        ...(programme.isJoint ? ([['Guests', report.data.totals.guests]] as [string, number][]) : []),
+        ...(paid ? ([['Collected', money(report.data.totals.collected)]] as [string, string][]) : []),
+    ];
+    const plain = stats.filter(([l]) => l !== 'Collected');
+    const lonely = plain.length % 2 === 1 ? plain[plain.length - 1][0] : null;
+    const heading =
+        'border-b-2 border-parade pb-3 font-display text-3xl font-black uppercase leading-none dark:border-white/70';
+    const ghost =
+        'inline-flex items-center gap-2 rounded-lg border border-parade/20 px-4 py-2.5 text-sm font-bold hover:bg-parade/5 disabled:opacity-50 dark:border-white/20 dark:hover:bg-white/5';
+    const solid =
+        'inline-flex items-center gap-2 rounded-lg bg-parade px-4 py-2.5 text-sm font-bold text-white disabled:opacity-60 dark:bg-braid dark:text-ink';
 
     return (
-        <div className="space-y-6">
-            <div className="grid gap-5 lg:grid-cols-[320px_1fr]">
+        <div className="space-y-10">
+            <div className="grid gap-5 lg:grid-cols-[340px_1fr]">
                 <ProgrammeCard
                     p={{
                         ...programme,
@@ -180,12 +189,18 @@ export default function ProgrammeManager({ id, scope }: { id: string; scope: 'as
                         guestCount: report.data.totals.guests,
                     }}
                 />
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 content-start">
-                    {tile('Registered', report.data.totals.registered)}
-                    {tile('Attended', report.data.totals.attended)}
-                    {paid && tile('Fully paid', report.data.totals.paid)}
-                    {paid && tile('Collected', money(report.data.totals.collected))}
-                    {programme.isJoint && tile('Guests', report.data.totals.guests)}
+                <div className="grid grid-cols-2 content-start self-start overflow-hidden rounded-2xl bg-parade text-white sm:grid-cols-3">
+                    {stats.map(([label, value]) => (
+                        <div
+                            key={label}
+                            className={`border-b border-r border-white/10 p-5 ${label === 'Collected' || label === lonely ? 'col-span-2' : ''} ${label === lonely ? 'sm:col-span-1' : ''}`}
+                        >
+                            <p className="font-label text-[10px] uppercase tracking-[0.18em] text-white/55">{label}</p>
+                            <p className="mt-2 font-display text-5xl font-black leading-none text-braid-bright">
+                                {value}
+                            </p>
+                        </div>
+                    ))}
                 </div>
             </div>
 
@@ -195,216 +210,206 @@ export default function ProgrammeManager({ id, scope }: { id: string; scope: 'as
 
             {isTeam && <TeamsPanel programme={programme} scope={scope} />}
 
-            <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5">
-                <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
-                    <h2 className="font-bold text-slate-800 dark:text-slate-100">
-                        {isTeam ? `Everyone entered (${rows.length})` : `Register (${rows.length})`}
+            <section>
+                <div className="flex flex-wrap items-end justify-between gap-3 border-b-2 border-parade pb-3 dark:border-white/70">
+                    <h2 className="font-display text-3xl font-black uppercase leading-none">
+                        {isTeam ? 'Everyone entered' : 'Register'} <span className="text-braid">{rows.length}</span>
                     </h2>
                     <div className="flex gap-2">
                         {scope === 'church' && !isTeam && (
-                            <button
-                                onClick={() => setAdding(true)}
-                                className="px-3 py-2 rounded-lg bg-blue-600 text-white text-sm flex items-center gap-2"
-                            >
-                                <UserPlus className="w-4 h-4" /> Add members
+                            <button onClick={() => setAdding(true)} className={solid}>
+                                <UserPlus className="h-4 w-4" /> Add members
                             </button>
                         )}
-                        <button
-                            onClick={exportXlsx}
-                            disabled={!rows.length}
-                            className="px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 text-sm flex items-center gap-2 dark:text-slate-200 disabled:opacity-50"
-                        >
-                            <Download className="w-4 h-4" /> Excel
+                        <button onClick={exportXlsx} disabled={!rows.length} className={ghost}>
+                            <Download className="h-4 w-4" /> Excel
                         </button>
                     </div>
                 </div>
                 {rows.length === 0 ? (
-                    <p className="text-sm text-slate-500">Nobody registered yet.</p>
+                    <div className="py-12 text-center">
+                        <p className="font-display text-4xl font-black uppercase">Nobody yet</p>
+                        <p className="mt-2 text-sm text-parade/60 dark:text-white/50">
+                            Registered members will appear here.
+                        </p>
+                    </div>
                 ) : (
+                    <ul className="divide-y divide-parade/10 dark:divide-white/10">
+                        {rows.map((r) => (
+                            <li
+                                key={r.id}
+                                className="flex flex-col gap-3 py-4 sm:flex-row sm:items-start sm:justify-between"
+                            >
+                                <div className="min-w-0">
+                                    <p className="font-bold">
+                                        {r.member?.firstName} {r.member?.lastName}
+                                    </p>
+                                    <p className="font-label text-[10px] uppercase tracking-[0.14em] text-parade/55 dark:text-white/45">
+                                        {r.member?.raNumber}
+                                        {scope === 'association' && ` · ${r.churchName}`}
+                                    </p>
+                                    {fields.length > 0 && (
+                                        <p className="mt-1 text-xs text-parade/65 dark:text-white/55">
+                                            {fields
+                                                .map((q) => [q.label, answerText(q, r.responses?.[q.id])])
+                                                .filter(([, a]) => a)
+                                                .map(([l, a]) => `${l}: ${a}`)
+                                                .join(' · ')}
+                                        </p>
+                                    )}
+                                </div>
+                                <div className="flex flex-wrap items-center gap-x-5 gap-y-2 sm:justify-end">
+                                    {paid && !isTeam && (
+                                        <div className="text-sm">
+                                            <span
+                                                className={`inline-flex rounded-full px-2.5 py-1 font-label text-[10px] uppercase tracking-[0.12em] ${
+                                                    r.paymentStatus === 'PAID'
+                                                        ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400'
+                                                        : 'bg-braid/20'
+                                                }`}
+                                            >
+                                                {r.paymentStatus === 'PAID' ? 'Paid' : 'Pending'}
+                                            </span>
+                                            <p className="mt-1 text-xs text-parade/55 dark:text-white/45">
+                                                {money(Number(r.amountPaid))} of {money(Number(programme.fee))}
+                                            </p>
+                                            {r.paymentStatus !== 'PAID' && scope !== 'association' && (
+                                                <button
+                                                    onClick={() =>
+                                                        payOnline.mutate({ kind: 'registrations', id: r.id })
+                                                    }
+                                                    disabled={payOnline.isPending}
+                                                    className="mt-1 inline-flex items-center gap-1 text-xs font-bold underline decoration-braid decoration-2 underline-offset-4"
+                                                >
+                                                    <Wallet className="h-3 w-3" /> Pay online
+                                                </button>
+                                            )}
+                                            {r.paymentStatus !== 'PAID' &&
+                                                scope === 'association' &&
+                                                (payFor === r.userId ? (
+                                                    <form
+                                                        className="mt-1 flex gap-1"
+                                                        onSubmit={(e) => {
+                                                            e.preventDefault();
+                                                            const v = Number(amount);
+                                                            if (v > 0) pay.mutate({ userId: r.userId, value: v });
+                                                        }}
+                                                    >
+                                                        <input
+                                                            autoFocus
+                                                            type="number"
+                                                            min="1"
+                                                            value={amount}
+                                                            onChange={(e) => setAmount(e.target.value)}
+                                                            placeholder="₦"
+                                                            className="w-24 px-2 py-1 text-sm"
+                                                        />
+                                                        <button className="rounded-lg bg-parade px-3 text-xs font-bold text-white dark:bg-braid dark:text-ink">
+                                                            {pay.isPending ? '…' : 'Save'}
+                                                        </button>
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => setPayFor(null)}
+                                                            className="text-xs opacity-60"
+                                                        >
+                                                            Cancel
+                                                        </button>
+                                                    </form>
+                                                ) : (
+                                                    <button
+                                                        onClick={() => {
+                                                            setPayFor(r.userId);
+                                                            setAmount(
+                                                                String(
+                                                                    Math.max(
+                                                                        Number(programme.fee) - Number(r.amountPaid),
+                                                                        0,
+                                                                    ),
+                                                                ),
+                                                            );
+                                                        }}
+                                                        className="mt-1 inline-flex items-center gap-1 text-xs font-bold underline decoration-braid decoration-2 underline-offset-4"
+                                                    >
+                                                        <Wallet className="h-3 w-3" /> Record payment
+                                                    </button>
+                                                ))}
+                                        </div>
+                                    )}
+                                    <span
+                                        className={`font-label text-[10px] uppercase tracking-[0.14em] ${r.checkedInAt ? 'text-emerald-600 dark:text-emerald-400' : 'text-parade/40 dark:text-white/35'}`}
+                                    >
+                                        {r.checkedInAt ? 'Attended' : 'Not yet'}
+                                    </span>
+                                    {!isTeam && !r.checkedInAt && Number(r.amountPaid) === 0 && (
+                                        <button
+                                            onClick={() => remove.mutate(r.userId)}
+                                            aria-label="Remove"
+                                            className="rounded-lg p-1.5 text-parade/40 hover:bg-red-500/10 hover:text-red-500 dark:text-white/40"
+                                        >
+                                            <Trash2 className="h-4 w-4" />
+                                        </button>
+                                    )}
+                                </div>
+                            </li>
+                        ))}
+                    </ul>
+                )}
+            </section>
+
+            {scope === 'association' && report.data.byChurch.length > 0 && (
+                <section>
+                    <h2 className={heading}>By church</h2>
                     <div className="overflow-x-auto">
-                        <table className="w-full text-sm">
+                        <table className="w-full min-w-[420px] text-sm">
                             <thead>
-                                <tr className="text-left text-xs text-slate-500">
-                                    <th className="py-2">Member</th>
-                                    {scope === 'association' && <th>Church</th>}
-                                    {paid && !isTeam && <th>Payment</th>}
-                                    <th>Attended</th>
-                                    <th />
+                                <tr className="text-left font-label text-[10px] uppercase tracking-[0.16em] text-parade/55 dark:text-white/45">
+                                    <th className="py-3 font-normal">Church</th>
+                                    <th className="font-normal">Registered</th>
+                                    <th className="font-normal">Attended</th>
+                                    {paid && <th className="font-normal">Paid</th>}
+                                    {paid && <th className="font-normal">Collected</th>}
                                 </tr>
                             </thead>
                             <tbody>
-                                {rows.map((r) => (
+                                {report.data.byChurch.map((c) => (
                                     <tr
-                                        key={r.id}
-                                        className="border-t border-slate-100 dark:border-slate-800 align-top"
+                                        key={c.churchId ?? 'none'}
+                                        className="border-t border-parade/10 dark:border-white/10"
                                     >
-                                        <td className="py-2 dark:text-slate-200">
-                                            {r.member?.firstName} {r.member?.lastName}
-                                            <div className="text-xs text-slate-400 font-mono">{r.member?.raNumber}</div>
-                                            {fields.length > 0 && (
-                                                <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                                                    {fields
-                                                        .map((q) => [q.label, answerText(q, r.responses?.[q.id])])
-                                                        .filter(([, a]) => a)
-                                                        .map(([l, a]) => `${l}: ${a}`)
-                                                        .join(' · ')}
-                                                </div>
-                                            )}
-                                        </td>
-                                        {scope === 'association' && (
-                                            <td className="dark:text-slate-300">{r.churchName}</td>
-                                        )}
-                                        {paid && !isTeam && (
-                                            <td>
-                                                <span
-                                                    className={
-                                                        r.paymentStatus === 'PAID'
-                                                            ? 'text-emerald-600'
-                                                            : 'text-amber-600'
-                                                    }
-                                                >
-                                                    {r.paymentStatus === 'PAID' ? 'Paid' : 'Pending'}
-                                                </span>
-                                                <div className="text-xs text-slate-400">
-                                                    {money(Number(r.amountPaid))} of {money(Number(programme.fee))}
-                                                </div>
-                                                {r.paymentStatus !== 'PAID' && scope !== 'association' && (
-                                                    <button
-                                                        onClick={() =>
-                                                            payOnline.mutate({ kind: 'registrations', id: r.id })
-                                                        }
-                                                        disabled={payOnline.isPending}
-                                                        className="text-xs text-blue-600 font-semibold flex items-center gap-1 mt-1"
-                                                    >
-                                                        <Wallet className="w-3 h-3" /> Pay online
-                                                    </button>
-                                                )}
-                                                {r.paymentStatus !== 'PAID' &&
-                                                    scope === 'association' &&
-                                                    (payFor === r.userId ? (
-                                                        <form
-                                                            className="flex gap-1 mt-1"
-                                                            onSubmit={(e) => {
-                                                                e.preventDefault();
-                                                                const v = Number(amount);
-                                                                if (v > 0) pay.mutate({ userId: r.userId, value: v });
-                                                            }}
-                                                        >
-                                                            <input
-                                                                autoFocus
-                                                                type="number"
-                                                                min="1"
-                                                                value={amount}
-                                                                onChange={(e) => setAmount(e.target.value)}
-                                                                placeholder="₦"
-                                                                className="w-24 px-2 py-1 border border-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 rounded text-sm"
-                                                            />
-                                                            <button className="px-2 py-1 rounded bg-emerald-600 text-white text-xs">
-                                                                {pay.isPending ? '…' : 'Save'}
-                                                            </button>
-                                                            <button
-                                                                type="button"
-                                                                onClick={() => setPayFor(null)}
-                                                                className="text-xs text-slate-500"
-                                                            >
-                                                                Cancel
-                                                            </button>
-                                                        </form>
-                                                    ) : (
-                                                        <button
-                                                            onClick={() => {
-                                                                setPayFor(r.userId);
-                                                                setAmount(
-                                                                    String(
-                                                                        Math.max(
-                                                                            Number(programme.fee) -
-                                                                                Number(r.amountPaid),
-                                                                            0,
-                                                                        ),
-                                                                    ),
-                                                                );
-                                                            }}
-                                                            className="text-xs text-blue-600 flex items-center gap-1 mt-1"
-                                                        >
-                                                            <Wallet className="w-3 h-3" /> Record payment
-                                                        </button>
-                                                    ))}
+                                        <td className="py-3 font-bold">{c.churchName}</td>
+                                        <td className="font-display text-2xl font-extrabold">{c.registered}</td>
+                                        <td className="font-display text-2xl font-extrabold">{c.attended}</td>
+                                        {paid && <td className="font-display text-2xl font-extrabold">{c.paid}</td>}
+                                        {paid && (
+                                            <td className="font-display text-2xl font-extrabold">
+                                                {money(c.collected)}
                                             </td>
                                         )}
-                                        <td>
-                                            {r.checkedInAt ? (
-                                                <span className="text-emerald-600">Yes</span>
-                                            ) : (
-                                                <span className="text-slate-400">No</span>
-                                            )}
-                                        </td>
-                                        <td className="text-right">
-                                            {!isTeam && !r.checkedInAt && Number(r.amountPaid) === 0 && (
-                                                <button
-                                                    onClick={() => remove.mutate(r.userId)}
-                                                    aria-label="Remove"
-                                                    className="p-1 text-slate-400 hover:text-red-500"
-                                                >
-                                                    <Trash2 className="w-4 h-4" />
-                                                </button>
-                                            )}
-                                        </td>
                                     </tr>
                                 ))}
                             </tbody>
                         </table>
                     </div>
-                )}
-            </div>
-
-            {scope === 'association' && report.data.byChurch.length > 0 && (
-                <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5">
-                    <h2 className="font-bold text-slate-800 dark:text-slate-100 mb-3">By church</h2>
-                    <table className="w-full text-sm">
-                        <thead>
-                            <tr className="text-left text-xs text-slate-500">
-                                <th className="py-2">Church</th>
-                                <th>Registered</th>
-                                <th>Attended</th>
-                                {paid && <th>Paid</th>}
-                                {paid && <th>Collected</th>}
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {report.data.byChurch.map((c) => (
-                                <tr
-                                    key={c.churchId ?? 'none'}
-                                    className="border-t border-slate-100 dark:border-slate-800 dark:text-slate-200"
-                                >
-                                    <td className="py-2">{c.churchName}</td>
-                                    <td>{c.registered}</td>
-                                    <td>{c.attended}</td>
-                                    {paid && <td>{c.paid}</td>}
-                                    {paid && <td>{money(c.collected)}</td>}
-                                </tr>
-                            ))}
-                        </tbody>
-                    </table>
-                </div>
+                </section>
             )}
 
             {scope === 'association' && programme.isJoint && (
-                <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5">
-                    <h2 className="font-bold text-slate-800 dark:text-slate-100 mb-1">Guests (Lydia Ambassadors)</h2>
-                    <p className="text-xs text-slate-500 mb-3">
+                <section>
+                    <h2 className={heading}>Guests · Lydia Ambassadors</h2>
+                    <p className="mt-3 text-sm text-parade/60 dark:text-white/50">
                         Guests attend this programme but are not portal members. One name per line.
                     </p>
-                    <div className="flex flex-wrap gap-2 mb-3">
+                    <div className="mt-3 flex flex-wrap gap-2">
                         {(guestsQ.data ?? []).map((g) => (
                             <span
                                 key={g.id}
-                                className="px-3 py-1 rounded-full bg-purple-50 text-purple-700 text-sm flex items-center gap-2"
+                                className="inline-flex items-center gap-2 rounded-full bg-purple-500/12 px-3 py-1 text-sm font-semibold text-purple-700 dark:text-purple-300"
                             >
                                 {g.name}
                                 <button
                                     onClick={() => removeGuest.mutate(g.id)}
                                     aria-label="Remove guest"
-                                    className="text-purple-400 hover:text-red-500"
+                                    className="opacity-60 hover:text-red-500 hover:opacity-100"
                                 >
                                     ×
                                 </button>
@@ -416,46 +421,53 @@ export default function ProgrammeManager({ id, scope }: { id: string; scope: 'as
                         onChange={(e) => setGuestText(e.target.value)}
                         rows={3}
                         placeholder={'Grace Adeyemi\nRuth Bello'}
-                        className="w-full px-3 py-2 border border-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 rounded-lg text-sm"
+                        className="mt-3 w-full px-3 py-2 text-sm"
                     />
                     <button
                         onClick={() => addGuests.mutate()}
                         disabled={!guestText.trim() || addGuests.isPending}
-                        className="mt-2 px-4 py-2 rounded-lg bg-purple-600 text-white text-sm disabled:opacity-60"
+                        className={`${solid} mt-2`}
                     >
                         Add guests
                     </button>
-                </div>
+                </section>
             )}
 
             {adding && (
                 <div
-                    className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-3 sm:p-8"
+                    className="dash-theme font-body fixed inset-0 z-50 flex justify-end bg-ink/70 backdrop-blur-sm animate-in fade-in duration-200"
                     onMouseDown={(e) => e.target === e.currentTarget && closeAdd()}
                     role="dialog"
                     aria-modal="true"
                     aria-label="Add members"
                 >
-                    <div className="bg-white dark:bg-slate-900 rounded-3xl w-full max-w-2xl max-h-[calc(100dvh-2rem)] flex flex-col overflow-hidden shadow-2xl">
-                        <div className="px-6 py-4 border-b border-slate-100 dark:border-slate-800">
-                            <p className="text-[0.68rem] font-semibold tracking-[0.18em] uppercase text-amber-600 dark:text-amber-400">
+                    <aside className="flex h-full w-full max-w-xl flex-col bg-chalk text-parade shadow-2xl animate-in slide-in-from-right duration-300 dark:bg-[#07102b] dark:text-slate-200">
+                        <div className="relative bg-parade px-6 py-5 text-white">
+                            <p className="font-label text-[11px] uppercase tracking-[0.24em] text-braid">
                                 {step === 'pick' ? 'Choose members' : 'Their details'}
                             </p>
-                            <h2 className="font-extrabold text-lg text-slate-900 dark:text-slate-100">
+                            <h2 className="mt-1 font-display text-4xl font-black uppercase leading-[0.9]">
                                 {programme.title}
                             </h2>
+                            <div className="absolute inset-x-0 bottom-0 h-1 bg-braid" />
                         </div>
                         {step === 'pick' ? (
-                            <div className="p-5 overflow-y-auto flex-1 space-y-1">
+                            <div className="custom-scrollbar flex-1 space-y-1 overflow-y-auto p-5">
                                 {members.isLoading ? (
-                                    <Loader2 className="w-5 h-5 animate-spin" />
+                                    <Loader2 className="h-5 w-5 animate-spin text-braid" />
                                 ) : candidates.length === 0 ? (
-                                    <p className="text-sm text-slate-500">Everyone is already registered.</p>
+                                    <p className="text-sm text-parade/60 dark:text-white/50">
+                                        Everyone is already registered.
+                                    </p>
                                 ) : (
                                     candidates.map((m) => (
                                         <label
                                             key={m.id}
-                                            className="flex items-center gap-3 p-2 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer dark:text-slate-200"
+                                            className={`flex cursor-pointer items-center gap-3 rounded-xl border-2 p-3 transition-colors ${
+                                                picked.includes(m.id)
+                                                    ? 'border-braid bg-braid/12'
+                                                    : 'border-transparent hover:bg-parade/5 dark:hover:bg-white/5'
+                                            }`}
                                         >
                                             <input
                                                 type="checkbox"
@@ -466,10 +478,10 @@ export default function ProgrammeManager({ id, scope }: { id: string; scope: 'as
                                                     )
                                                 }
                                             />
-                                            <span className="text-sm">
+                                            <span className="text-sm font-semibold">
                                                 {m.firstName} {m.lastName}
                                             </span>
-                                            <span className="text-xs text-slate-400 font-mono ml-auto">
+                                            <span className="ml-auto font-label text-[10px] tracking-wider opacity-55">
                                                 {m.raNumber}
                                             </span>
                                         </label>
@@ -477,10 +489,10 @@ export default function ProgrammeManager({ id, scope }: { id: string; scope: 'as
                                 )}
                             </div>
                         ) : (
-                            <div className="p-5 overflow-y-auto flex-1 space-y-4">
+                            <div className="custom-scrollbar flex-1 space-y-4 overflow-y-auto p-5">
                                 <div
                                     role="radiogroup"
-                                    className="inline-flex p-1 rounded-xl bg-slate-100 dark:bg-slate-800 gap-1"
+                                    className="inline-flex gap-1 rounded-xl bg-parade/[0.06] p-1 dark:bg-white/[0.06]"
                                 >
                                     {[
                                         { k: true, t: 'Same answers for everyone' },
@@ -492,7 +504,7 @@ export default function ProgrammeManager({ id, scope }: { id: string; scope: 'as
                                             role="radio"
                                             aria-checked={same === o.k}
                                             onClick={() => setSame(o.k)}
-                                            className={`px-3.5 py-1.5 rounded-lg text-sm font-medium transition ${same === o.k ? 'bg-[#0e1a45] text-white dark:bg-amber-400 dark:text-[#0e1a45]' : 'text-slate-600 dark:text-slate-300'}`}
+                                            className={`rounded-lg px-3.5 py-2 text-sm font-bold transition-colors ${same === o.k ? 'bg-parade text-white dark:bg-braid dark:text-ink' : 'opacity-60'}`}
                                         >
                                             {o.t}
                                         </button>
@@ -514,9 +526,9 @@ export default function ProgrammeManager({ id, scope }: { id: string; scope: 'as
                                         return (
                                             <div
                                                 key={uid}
-                                                className="rounded-xl border border-slate-200 dark:border-slate-700 p-4"
+                                                className="rounded-xl border border-parade/15 bg-white p-4 dark:border-white/15 dark:bg-white/[0.04]"
                                             >
-                                                <p className="text-sm font-bold text-slate-800 dark:text-slate-100 mb-3">
+                                                <p className="mb-3 font-display text-2xl font-extrabold uppercase leading-none">
                                                     {m?.firstName} {m?.lastName}
                                                 </p>
                                                 <RegistrationFields
@@ -537,7 +549,7 @@ export default function ProgrammeManager({ id, scope }: { id: string; scope: 'as
                                 )}
                             </div>
                         )}
-                        <div className="p-4 border-t border-slate-100 dark:border-slate-800 flex justify-between items-center gap-3">
+                        <div className="flex items-center justify-between gap-3 border-t border-parade/10 p-4 dark:border-white/10">
                             {step === 'pick' && candidates.length > 0 ? (
                                 <button
                                     onClick={() =>
@@ -545,29 +557,29 @@ export default function ProgrammeManager({ id, scope }: { id: string; scope: 'as
                                             picked.length === candidates.length ? [] : candidates.map((c) => c.id),
                                         )
                                     }
-                                    className="text-sm text-blue-600"
+                                    className="text-sm font-bold underline decoration-braid decoration-2 underline-offset-4"
                                 >
                                     {picked.length === candidates.length ? 'Clear' : 'Select all'}
                                 </button>
                             ) : step === 'answers' ? (
-                                <button onClick={() => setStep('pick')} className="text-sm text-blue-600">
+                                <button
+                                    onClick={() => setStep('pick')}
+                                    className="text-sm font-bold underline decoration-braid decoration-2 underline-offset-4"
+                                >
                                     ← Back
                                 </button>
                             ) : (
                                 <span />
                             )}
                             <div className="flex gap-2">
-                                <button
-                                    onClick={closeAdd}
-                                    className="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-sm dark:text-slate-200"
-                                >
+                                <button onClick={closeAdd} className={ghost}>
                                     Cancel
                                 </button>
                                 {step === 'pick' && fields.length > 0 ? (
                                     <button
                                         onClick={() => setStep('answers')}
                                         disabled={!picked.length}
-                                        className="px-4 py-2 rounded-xl bg-blue-600 text-white text-sm disabled:opacity-60"
+                                        className={solid}
                                     >
                                         Next: details for {picked.length || ''}
                                     </button>
@@ -603,14 +615,14 @@ export default function ProgrammeManager({ id, scope }: { id: string; scope: 'as
                                                       },
                                             );
                                         }}
-                                        className="px-4 py-2 rounded-xl bg-blue-600 text-white text-sm disabled:opacity-60"
+                                        className={solid}
                                     >
                                         Register {picked.length || ''}
                                     </button>
                                 )}
                             </div>
                         </div>
-                    </div>
+                    </aside>
                 </div>
             )}
         </div>
