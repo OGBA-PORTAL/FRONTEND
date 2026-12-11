@@ -48,7 +48,17 @@ export function splitCsv(input: string): string[][] {
         row.push(cell);
         rows.push(row);
     }
-    return rows.filter((r) => r.some((c) => c.trim() !== ''));
+    return rows.filter((r) => r.some((c) => c.trim() !== '')).map((r) => unwrap(r, delimiter));
+}
+
+/**
+ * Some tools save every line as one quoted cell ("Question,A,B,C,D,Answer,Points"), so the row arrives as a single
+ * cell. When that cell is itself a delimited line, split it again.
+ */
+function unwrap(row: string[], delimiter: string): string[] {
+    if (row.length !== 1 || (row[0].match(new RegExp(`\\${delimiter}`, 'g'))?.length ?? 0) < 5) return row;
+    const inner = splitCsv(row[0])[0];
+    return inner && inner.length > 1 ? inner : row;
 }
 
 /** Turns CSV text (Question, A, B, C, D, Answer, Points) into valid questions plus a plain-language list of what's wrong. */
