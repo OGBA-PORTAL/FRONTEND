@@ -1,7 +1,8 @@
 'use client';
 
+import '@/components/landing/fonts';
 import Link from 'next/link';
-import { Loader2, Receipt } from 'lucide-react';
+import { ArrowUpRight, Loader2 } from 'lucide-react';
 import ProtectedRoute from '@/components/ProtectedRoute';
 import { useMyPayments } from '@/lib/payments';
 import { money } from '@/lib/programmes';
@@ -10,53 +11,59 @@ export default function ReceiptsPage() {
     const { data = [], isLoading, isError, refetch } = useMyPayments();
     return (
         <ProtectedRoute>
-            <div className="max-w-2xl mx-auto py-6 space-y-4">
-                <div className="flex items-end justify-between">
+            <div className="font-body mx-auto max-w-2xl space-y-8 px-4 py-8">
+                <div className="flex items-end justify-between gap-4">
                     <div>
-                        <h1 className="text-3xl font-extrabold text-slate-900 dark:text-slate-100">Receipts</h1>
-                        <p className="text-sm text-slate-500 mt-1">Every payment you made online.</p>
+                        <p className="font-label text-[11px] uppercase tracking-[0.24em] text-braid">
+                            Every online payment
+                        </p>
+                        <h1 className="mt-1.5 font-display text-5xl font-black uppercase leading-[0.9]">
+                            Receipts<span className="text-braid">.</span>
+                        </h1>
                     </div>
-                    <Link href="/dashboard" className="text-sm text-blue-600">
+                    <Link
+                        href="/dashboard"
+                        className="text-sm font-bold underline decoration-braid decoration-2 underline-offset-4"
+                    >
                         Dashboard
                     </Link>
                 </div>
+                <div className="h-0.5 bg-parade dark:bg-white/70" />
                 {isLoading ? (
-                    <Loader2 className="w-6 h-6 animate-spin text-slate-400" aria-hidden />
+                    <Loader2 className="h-6 w-6 animate-spin text-braid" aria-hidden />
                 ) : isError ? (
                     <p className="text-sm text-red-600">
                         Could not load your receipts.{' '}
-                        <button onClick={() => refetch()} className="underline font-semibold">
+                        <button onClick={() => refetch()} className="font-bold underline">
                             Try again
                         </button>
                     </p>
                 ) : data.length === 0 ? (
-                    <p className="text-sm text-slate-500">No online payments yet.</p>
+                    <div className="py-12 text-center">
+                        <p className="font-display text-4xl font-black uppercase">No receipts yet</p>
+                        <p className="mt-2 text-sm opacity-65">Payments you make online will appear here.</p>
+                    </div>
                 ) : (
-                    <ul className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 divide-y divide-slate-100 dark:divide-slate-800">
+                    <ul className="divide-y divide-parade/10 dark:divide-white/10">
                         {data.map((p) => (
                             <li key={p.id}>
-                                <Link
-                                    href={`/payment/receipt/${p.id}`}
-                                    className="flex items-center justify-between gap-3 p-4 hover:bg-slate-50 dark:hover:bg-slate-800/50"
-                                >
-                                    <span className="flex items-center gap-3">
-                                        <Receipt className="w-5 h-5 text-slate-400" aria-hidden />
-                                        <span>
-                                            <span className="block font-semibold text-slate-800 dark:text-slate-100">
-                                                {p.label}
-                                            </span>
-                                            <span className="block text-xs text-slate-500">
-                                                {new Date(p.paidAt).toLocaleDateString('en-GB', {
-                                                    day: 'numeric',
-                                                    month: 'long',
-                                                    year: 'numeric',
-                                                })}
-                                            </span>
+                                <Link href={`/payment/receipt/${p.id}`} className="group flex items-center gap-4 py-5">
+                                    <span className="min-w-0 flex-1">
+                                        <span className="block truncate font-display text-2xl font-extrabold uppercase leading-tight">
+                                            {p.label}
+                                        </span>
+                                        <span className="mt-0.5 block font-label text-[10px] uppercase tracking-[0.14em] opacity-60">
+                                            {new Date(p.paidAt).toLocaleDateString('en-GB', {
+                                                day: 'numeric',
+                                                month: 'long',
+                                                year: 'numeric',
+                                            })}
                                         </span>
                                     </span>
-                                    <span className="font-bold text-slate-900 dark:text-slate-100">
+                                    <span className="font-display text-3xl font-black text-braid">
                                         {money(p.amount)}
                                     </span>
+                                    <ArrowUpRight className="h-5 w-5 shrink-0 opacity-30 transition-all group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-braid group-hover:opacity-100" />
                                 </Link>
                             </li>
                         ))}

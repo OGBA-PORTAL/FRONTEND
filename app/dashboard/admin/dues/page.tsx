@@ -2,16 +2,32 @@
 
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ChevronDown, Loader2, Plus, Wallet } from 'lucide-react';
+import { ChevronDown, Loader2, Plus, X } from 'lucide-react';
 import ProtectedRoute from '@/components/ProtectedRoute';
 import api from '@/lib/api';
 import { useToast } from '@/context/ToastContext';
 import DuesAmounts from '@/components/DuesAmounts';
 import { ChurchDuesRow, DuesYear, formatDate, isOverdue } from '@/lib/dues';
 import { apiMessage, money } from '@/lib/programmes';
+import { PageHead } from '@/components/dashboard/ui';
 
-const input =
-    'px-3 py-2 rounded-lg text-sm border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 dark:text-slate-100';
+type Edit = { id: string; mode: 'pay' | 'amount' };
+
+function StatusTag({ tone, children }: { tone: 'paid' | 'overdue' | 'pending' | 'unset'; children: React.ReactNode }) {
+    const styles = {
+        paid: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400',
+        overdue: 'bg-red-500/15 text-red-700 dark:text-red-400',
+        pending: 'bg-braid/20 text-parade dark:text-braid-bright',
+        unset: 'bg-parade/8 text-parade/60 dark:bg-white/10 dark:text-white/55',
+    }[tone];
+    return (
+        <span
+            className={`inline-flex rounded-full px-2.5 py-1 font-label text-[10px] uppercase tracking-[0.14em] ${styles}`}
+        >
+            {children}
+        </span>
+    );
+}
 
 function YearDetail({ y }: { y: DuesYear }) {
     const qc = useQueryClient();
@@ -20,181 +36,206 @@ function YearDetail({ y }: { y: DuesYear }) {
         queryKey: ['dues', y.id],
         queryFn: async () => (await api.get(`/dues/${y.id}`)).data.data,
     });
-    const [payFor, setPayFor] = useState<string | null>(null);
+    const [edit, setEdit] = useState<Edit | null>(null);
     const [amount, setAmount] = useState('');
     const [note, setNote] = useState('');
-    const refresh = () => {
-        qc.invalidateQueries({ queryKey: ['dues'] });
+    const refresh = () => qc.invalidateQueries({ queryKey: ['dues'] });
+    const done = () => {
+        setEdit(null);
+        setAmount('');
+        setNote('');
+        refresh();
     };
     const pay = useMutation({
         mutationFn: (v: { rowId: string; amount: number; note: string }) =>
             api.post(`/dues/rows/${v.rowId}/payments`, { amount: v.amount, note: v.note || null }),
         onSuccess: () => {
-            setPayFor(null);
-            setAmount('');
-            setNote('');
-            refresh();
+            done();
             toast.success('Payment recorded', 'The church balance is updated.');
         },
-        onError: (e) => toast.error('Failed', apiMessage(e, 'Please try again.')),
+        onError: (e) => toast.error('Could not record the payment', apiMessage(e, 'Please try again.')),
     });
     const adjust = useMutation({
         mutationFn: (v: { rowId: string; amountDue: number }) =>
             api.patch(`/dues/rows/${v.rowId}`, { amountDue: v.amountDue }),
         onSuccess: () => {
-            refresh();
-            toast.success('Updated', 'The amount for this church is changed.');
+            done();
+            toast.success('Amount changed', 'The amount for this church is updated.');
         },
-        onError: (e) => toast.error('Failed', apiMessage(e, 'Please try again.')),
+        onError: (e) => toast.error('Could not change the amount', apiMessage(e, 'Please try again.')),
     });
-
     const giveAmount = useMutation({
         mutationFn: (v: { churchId: string; amount: number }) => api.put(`/dues/${y.id}/amounts`, { amounts: [v] }),
         onSuccess: () => {
-            refresh();
+            done();
             toast.success('Amount set', 'The church can now pay it.');
         },
-        onError: (e) => toast.error('Failed', apiMessage(e, 'Please try again.')),
+        onError: (e) => toast.error('Could not set the amount', apiMessage(e, 'Please try again.')),
     });
 
     if (detail.isLoading || !detail.data)
         return (
-            <div className="p-4">
-                <Loader2 className="w-5 h-5 animate-spin text-slate-400" />
+            <div className="p-6">
+                <Loader2 className="h-5 w-5 animate-spin text-braid" />
             </div>
         );
+
+    const link =
+        'text-sm font-bold text-parade underline decoration-braid decoration-2 underline-offset-4 dark:text-braid-bright';
+
     return (
-        <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-                <thead>
-                    <tr className="text-left text-xs text-slate-500">
-                        <th className="py-2">Church</th>
-                        <th>Owes</th>
-                        <th>Paid</th>
-                        <th>Status</th>
-                        <th />
-                    </tr>
-                </thead>
-                <tbody>
-                    {detail.data.churches.map((c) => {
-                        if (c.id === null || c.amountDue === null)
-                            return (
-                                <tr key={c.churchId} className="border-t border-slate-100 dark:border-slate-800">
-                                    <td className="py-2 dark:text-slate-200">{c.churchName}</td>
-                                    <td colSpan={3} className="text-slate-400">
-                                        Amount not set
-                                    </td>
-                                    <td className="text-right">
-                                        <button
-                                            onClick={() => {
-                                                const v = window.prompt(
-                                                    `Amount ${c.churchName} owes for ${y.year} (₦)`,
-                                                );
-                                                if (v !== null && v.trim() !== '' && Number(v) >= 0)
-                                                    giveAmount.mutate({ churchId: c.churchId, amount: Number(v) });
-                                            }}
-                                            className="text-xs text-blue-600 font-semibold"
-                                        >
-                                            Set amount
-                                        </button>
-                                    </td>
-                                </tr>
-                            );
-                        const rowId = c.id;
-                        const owed = c.amountDue;
-                        const paid = c.paymentStatus === 'PAID';
-                        return (
-                            <tr key={rowId} className="border-t border-slate-100 dark:border-slate-800 align-top">
-                                <td className="py-2 dark:text-slate-200">{c.churchName}</td>
-                                <td className="dark:text-slate-300">{money(owed)}</td>
-                                <td className="dark:text-slate-300">{money(Number(c.amountPaid))}</td>
-                                <td>
-                                    <span
-                                        className={
-                                            paid
-                                                ? 'text-emerald-600'
-                                                : isOverdue(y, paid)
-                                                  ? 'text-red-600'
-                                                  : 'text-amber-600'
-                                        }
-                                    >
-                                        {paid ? 'Paid' : isOverdue(y, paid) ? 'Overdue' : 'Pending'}
-                                    </span>
-                                </td>
-                                <td className="text-right">
-                                    {payFor === rowId ? (
-                                        <form
-                                            className="flex flex-wrap gap-1 justify-end"
-                                            onSubmit={(e) => {
-                                                e.preventDefault();
-                                                const v = Number(amount);
-                                                if (v > 0) pay.mutate({ rowId: rowId, amount: v, note });
-                                            }}
-                                        >
-                                            <input
-                                                autoFocus
-                                                type="number"
-                                                min="1"
-                                                aria-label="Amount"
-                                                value={amount}
-                                                onChange={(e) => setAmount(e.target.value)}
-                                                placeholder="₦"
-                                                className={`${input} w-28`}
-                                            />
-                                            <input
-                                                aria-label="Note"
-                                                value={note}
-                                                onChange={(e) => setNote(e.target.value)}
-                                                placeholder="Note (optional)"
-                                                className={`${input} w-36`}
-                                                maxLength={200}
-                                            />
-                                            <button className="px-3 py-2 rounded-lg bg-emerald-600 text-white text-xs">
-                                                {pay.isPending ? '…' : 'Save'}
-                                            </button>
-                                            <button
-                                                type="button"
-                                                onClick={() => setPayFor(null)}
-                                                className="text-xs text-slate-500 px-1"
-                                            >
-                                                Cancel
-                                            </button>
-                                        </form>
+        <ul className="divide-y divide-parade/10 border-t border-parade/10 dark:divide-white/10 dark:border-white/10">
+            {detail.data.churches.map((c) => {
+                const key = c.id ?? c.churchId;
+                const unset = c.id === null || c.amountDue === null;
+                const owed = c.amountDue ?? 0;
+                const paidAmt = Number(c.amountPaid);
+                const paid = c.paymentStatus === 'PAID';
+                const overdue = !paid && isOverdue(y, paid);
+                const editing = edit?.id === key ? edit.mode : null;
+                const startEdit = (mode: Edit['mode']) => {
+                    setEdit({ id: key, mode });
+                    setNote('');
+                    setAmount(mode === 'pay' ? String(Math.max(owed - paidAmt, 0)) : unset ? '' : String(owed));
+                };
+                return (
+                    <li key={key} className="px-4 py-4 sm:px-6">
+                        <div className="grid gap-x-6 gap-y-3 sm:grid-cols-[minmax(0,1.5fr)_8rem_8rem_minmax(15rem,auto)] sm:items-center">
+                            <div className="flex items-center justify-between gap-3 sm:block">
+                                <p className="font-semibold">{c.churchName}</p>
+                                <span className="sm:hidden">
+                                    {unset ? (
+                                        <StatusTag tone="unset">No amount</StatusTag>
                                     ) : (
-                                        <div className="flex gap-3 justify-end">
-                                            {!paid && (
-                                                <button
-                                                    onClick={() => {
-                                                        setPayFor(rowId);
-                                                        setAmount(String(Math.max(owed - Number(c.amountPaid), 0)));
-                                                    }}
-                                                    className="text-xs text-blue-600 flex items-center gap-1"
-                                                >
-                                                    <Wallet className="w-3 h-3" /> Record payment
-                                                </button>
-                                            )}
-                                            <button
-                                                onClick={() => {
-                                                    const v = window.prompt(
-                                                        `Amount ${c.churchName} owes for ${y.year} (₦)`,
-                                                        String(owed),
-                                                    );
-                                                    if (v !== null && v.trim() !== '' && Number(v) >= 0)
-                                                        adjust.mutate({ rowId: rowId, amountDue: Number(v) });
-                                                }}
-                                                className="text-xs text-slate-500 hover:underline"
-                                            >
-                                                Change amount
-                                            </button>
-                                        </div>
+                                        <StatusTag tone={paid ? 'paid' : overdue ? 'overdue' : 'pending'}>
+                                            {paid ? 'Paid' : overdue ? 'Overdue' : 'Pending'}
+                                        </StatusTag>
                                     )}
-                                </td>
-                            </tr>
-                        );
-                    })}
-                </tbody>
-            </table>
-        </div>
+                                </span>
+                            </div>
+                            {unset ? (
+                                <p className="text-sm text-parade/55 sm:col-span-2 dark:text-white/45">
+                                    Amount not set yet
+                                </p>
+                            ) : (
+                                <div className="grid grid-cols-2 gap-4 sm:contents">
+                                    <div>
+                                        <p className="font-label text-[10px] uppercase tracking-[0.18em] text-parade/50 dark:text-white/45">
+                                            Owes
+                                        </p>
+                                        <p className="font-display text-2xl font-extrabold leading-tight">
+                                            {money(owed)}
+                                        </p>
+                                    </div>
+                                    <div>
+                                        <p className="font-label text-[10px] uppercase tracking-[0.18em] text-parade/50 dark:text-white/45">
+                                            Paid
+                                        </p>
+                                        <p
+                                            className={`font-display text-2xl font-extrabold leading-tight ${paid ? 'text-emerald-600 dark:text-emerald-400' : ''}`}
+                                        >
+                                            {money(paidAmt)}
+                                        </p>
+                                    </div>
+                                </div>
+                            )}
+                            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 sm:justify-end">
+                                {!unset && (
+                                    <span className="hidden sm:inline-flex">
+                                        <StatusTag tone={paid ? 'paid' : overdue ? 'overdue' : 'pending'}>
+                                            {paid ? 'Paid' : overdue ? 'Overdue' : 'Pending'}
+                                        </StatusTag>
+                                    </span>
+                                )}
+                                {unset ? (
+                                    <button onClick={() => startEdit('amount')} className={link}>
+                                        Set amount
+                                    </button>
+                                ) : (
+                                    <>
+                                        {!paid && (
+                                            <button onClick={() => startEdit('pay')} className={link}>
+                                                Record payment
+                                            </button>
+                                        )}
+                                        <button
+                                            onClick={() => startEdit('amount')}
+                                            className="text-sm font-semibold text-parade/60 hover:text-parade dark:text-white/55 dark:hover:text-white"
+                                        >
+                                            Change amount
+                                        </button>
+                                    </>
+                                )}
+                            </div>
+                        </div>
+
+                        {editing && (
+                            <form
+                                className="mt-4 grid gap-3 rounded-xl bg-parade/[0.05] p-4 dark:bg-white/[0.05] sm:grid-cols-[10rem_1fr_auto]"
+                                onSubmit={(e) => {
+                                    e.preventDefault();
+                                    const v = Number(amount);
+                                    if (editing === 'pay') {
+                                        if (v > 0 && c.id) pay.mutate({ rowId: c.id, amount: v, note });
+                                    } else if (amount.trim() !== '' && v >= 0) {
+                                        if (c.id) adjust.mutate({ rowId: c.id, amountDue: v });
+                                        else giveAmount.mutate({ churchId: c.churchId, amount: v });
+                                    }
+                                }}
+                            >
+                                <div>
+                                    <label className="mb-1.5 block font-label text-[10px] uppercase tracking-[0.18em] text-parade/55 dark:text-white/50">
+                                        {editing === 'pay' ? 'Amount received (₦)' : `${y.year} amount (₦)`}
+                                    </label>
+                                    <input
+                                        autoFocus
+                                        type="number"
+                                        min={editing === 'pay' ? 1 : 0}
+                                        inputMode="numeric"
+                                        value={amount}
+                                        onChange={(e) => setAmount(e.target.value)}
+                                        className="h-11 w-full px-3 text-sm"
+                                    />
+                                </div>
+                                {editing === 'pay' ? (
+                                    <div>
+                                        <label className="mb-1.5 block font-label text-[10px] uppercase tracking-[0.18em] text-parade/55 dark:text-white/50">
+                                            Note (optional)
+                                        </label>
+                                        <input
+                                            value={note}
+                                            onChange={(e) => setNote(e.target.value)}
+                                            maxLength={200}
+                                            className="h-11 w-full px-3 text-sm"
+                                            placeholder="Cash, transfer reference…"
+                                        />
+                                    </div>
+                                ) : (
+                                    <p className="self-end pb-2.5 text-sm text-parade/55 dark:text-white/45">
+                                        Changes what {c.churchName} owes for {y.year}.
+                                    </p>
+                                )}
+                                <div className="flex items-end gap-2">
+                                    <button
+                                        disabled={pay.isPending || adjust.isPending || giveAmount.isPending}
+                                        className="h-11 flex-1 rounded-lg bg-parade px-5 text-sm font-bold text-white disabled:opacity-60 sm:flex-none dark:bg-braid dark:text-ink"
+                                    >
+                                        {pay.isPending || adjust.isPending || giveAmount.isPending ? 'Saving…' : 'Save'}
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={() => setEdit(null)}
+                                        className="h-11 rounded-lg border border-parade/20 px-4 text-sm font-bold dark:border-white/20"
+                                    >
+                                        Cancel
+                                    </button>
+                                </div>
+                            </form>
+                        )}
+                    </li>
+                );
+            })}
+        </ul>
     );
 }
 
@@ -229,131 +270,199 @@ export default function AdminDuesPage() {
         onError: (e) => toast.error('Could not set up the dues', apiMessage(e, 'Please try again.')),
     });
     const canCreate = Number(form.year) >= 2000;
+    const fieldLabel =
+        'mb-2 block font-label text-[11px] uppercase tracking-[0.18em] text-parade/60 dark:text-white/55';
 
     return (
         <ProtectedRoute allowedRoles={['SYSTEM_ADMIN', 'ASSOCIATION_OFFICER']}>
-            <div className="space-y-6">
-                <div className="flex flex-wrap items-end justify-between gap-3">
-                    <div>
-                        <h1 className="text-3xl font-extrabold text-slate-900 dark:text-slate-100">Annual dues</h1>
-                        <p className="text-slate-500 text-sm mt-1">
-                            One payment per church per year. Record what each church pays.
-                        </p>
-                    </div>
-                    <button
-                        onClick={() => setCreating(true)}
-                        className="px-4 py-2.5 rounded-xl bg-blue-600 text-white text-sm font-semibold flex items-center gap-2"
-                    >
-                        <Plus className="w-4 h-4" /> Set up a year
-                    </button>
-                </div>
-
-                {creating && (
-                    <form
-                        onSubmit={(e) => {
-                            e.preventDefault();
-                            if (canCreate) create.mutate();
-                        }}
-                        className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 grid gap-3 sm:grid-cols-3 items-end"
-                    >
-                        <label className="text-sm dark:text-slate-200">
-                            Year
-                            <input
-                                type="number"
-                                className={`${input} w-full mt-1`}
-                                value={form.year}
-                                onChange={(e) => setForm({ ...form, year: e.target.value })}
-                            />
-                        </label>
-                        <label className="text-sm dark:text-slate-200">
-                            Due date (optional)
-                            <input
-                                type="date"
-                                className={`${input} w-full mt-1`}
-                                value={form.dueDate}
-                                onChange={(e) => setForm({ ...form, dueDate: e.target.value })}
-                            />
-                        </label>
-                        <div className="sm:col-span-3">
-                            <p className="text-sm font-semibold dark:text-slate-200 mb-2">What each church pays</p>
-                            <DuesAmounts previousYearId={years[0]?.id} value={amounts} onChange={setAmounts} />
-                        </div>
-                        <div className="flex gap-2">
-                            <button
-                                disabled={!canCreate || create.isPending}
-                                className="px-4 py-2 rounded-lg bg-blue-600 text-white text-sm disabled:opacity-60"
-                            >
-                                {create.isPending ? 'Saving…' : 'Set up'}
-                            </button>
-                            <button
-                                type="button"
-                                onClick={() => setCreating(false)}
-                                className="px-4 py-2 rounded-lg border border-slate-200 dark:border-slate-700 text-sm dark:text-slate-200"
-                            >
-                                Cancel
-                            </button>
-                        </div>
-                    </form>
-                )}
+            <div className="space-y-8">
+                <PageHead
+                    eyebrow="One payment per church per year"
+                    title={
+                        <>
+                            Annual <span className="text-braid">dues.</span>
+                        </>
+                    }
+                    action={
+                        <button
+                            onClick={() => setCreating(true)}
+                            className="inline-flex items-center gap-2 rounded-lg bg-parade px-5 py-3 text-sm font-bold text-white active:scale-[0.97] dark:bg-braid dark:text-ink"
+                        >
+                            <Plus className="h-4 w-4" />
+                            Set up a year
+                        </button>
+                    }
+                />
+                <div className="h-0.5 bg-parade dark:bg-white/70" />
 
                 {isLoading ? (
-                    <Loader2 className="w-6 h-6 animate-spin text-slate-400" />
+                    <Loader2 className="h-6 w-6 animate-spin text-braid" />
                 ) : years.length === 0 ? (
-                    <p className="text-slate-500 text-sm">
-                        No year set up yet. Use &quot;Set up a year&quot; to give each church the amount it pays for
-                        that year.
-                    </p>
+                    <div className="py-16 text-center">
+                        <p className="font-display text-4xl font-black uppercase">No year yet</p>
+                        <p className="mx-auto mt-2 max-w-sm text-sm text-parade/60 dark:text-white/50">
+                            Set up a year to give each church the amount it pays.
+                        </p>
+                    </div>
                 ) : (
-                    years.map((y) => (
-                        <div
-                            key={y.id}
-                            className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800"
-                        >
-                            <button
-                                onClick={() => setOpen(open === y.id ? null : y.id)}
-                                aria-expanded={open === y.id}
-                                className="w-full p-5 flex flex-wrap items-center gap-x-8 gap-y-2 text-left"
-                            >
-                                <div>
-                                    <p className="text-2xl font-extrabold text-slate-900 dark:text-slate-100">
-                                        {y.year}
-                                    </p>
-                                    <p className="text-xs text-slate-500">
-                                        {y.dueDate ? `Due ${formatDate(y.dueDate)}` : 'Amount set per church'}
-                                        {y.totals && y.totals.notSet > 0 ? ` · ${y.totals.notSet} not set` : ''}
-                                    </p>
-                                </div>
-                                {y.totals && (
-                                    <div className="flex gap-6 text-sm ml-auto">
-                                        <div>
-                                            <p className="text-slate-500 text-xs">Paid</p>
-                                            <p className="font-bold dark:text-slate-100">
-                                                {y.totals.paid} of {y.totals.churches} churches
-                                            </p>
+                    <div className="space-y-5">
+                        {years.map((y) => {
+                            const t = y.totals;
+                            const share = t && t.expected > 0 ? Math.round((t.collected / t.expected) * 100) : 0;
+                            return (
+                                <section
+                                    key={y.id}
+                                    className="overflow-hidden rounded-2xl border border-parade/12 bg-white dark:border-white/10 dark:bg-white/[0.03]"
+                                >
+                                    <button
+                                        onClick={() => setOpen(open === y.id ? null : y.id)}
+                                        aria-expanded={open === y.id}
+                                        className="w-full bg-parade p-5 text-left text-white sm:p-6"
+                                    >
+                                        <div className="flex items-start justify-between gap-4">
+                                            <div>
+                                                <p className="font-display text-6xl font-black leading-none text-braid-bright sm:text-7xl">
+                                                    {y.year}
+                                                </p>
+                                                <p className="mt-2 font-label text-[11px] uppercase tracking-[0.16em] text-white/60">
+                                                    {y.dueDate
+                                                        ? `Due ${formatDate(y.dueDate)}`
+                                                        : 'Amount set per church'}
+                                                    {t && t.notSet > 0 ? ` · ${t.notSet} not set` : ''}
+                                                </p>
+                                            </div>
+                                            <ChevronDown
+                                                className={`mt-2 h-6 w-6 shrink-0 text-white/60 transition-transform ${open === y.id ? 'rotate-180' : ''}`}
+                                            />
                                         </div>
-                                        <div>
-                                            <p className="text-slate-500 text-xs">Collected</p>
-                                            <p className="font-bold text-emerald-600">{money(y.totals.collected)}</p>
-                                        </div>
-                                        <div>
-                                            <p className="text-slate-500 text-xs">Outstanding</p>
-                                            <p className="font-bold text-amber-600">{money(y.totals.outstanding)}</p>
-                                        </div>
-                                    </div>
-                                )}
-                                <ChevronDown
-                                    className={`w-5 h-5 text-slate-400 transition ${open === y.id ? 'rotate-180' : ''}`}
-                                />
-                            </button>
-                            {open === y.id && (
-                                <div className="px-5 pb-5">
-                                    <YearDetail y={y} />
-                                </div>
-                            )}
-                        </div>
-                    ))
+                                        {t && (
+                                            <>
+                                                <div className="mt-5 h-1.5 overflow-hidden rounded-full bg-white/15">
+                                                    <div
+                                                        className="h-full rounded-full bg-braid-bright"
+                                                        style={{ width: `${share}%` }}
+                                                    />
+                                                </div>
+                                                <dl className="mt-4 grid grid-cols-3 gap-3">
+                                                    <div>
+                                                        <dt className="font-label text-[10px] uppercase tracking-[0.18em] text-white/55">
+                                                            Paid
+                                                        </dt>
+                                                        <dd className="mt-1 font-display text-2xl font-extrabold leading-none sm:text-3xl">
+                                                            {t.paid}
+                                                            <span className="text-base text-white/50">
+                                                                {' '}
+                                                                / {t.churches}
+                                                            </span>
+                                                        </dd>
+                                                    </div>
+                                                    <div>
+                                                        <dt className="font-label text-[10px] uppercase tracking-[0.18em] text-white/55">
+                                                            Collected
+                                                        </dt>
+                                                        <dd className="mt-1 font-display text-2xl font-extrabold leading-none text-emerald-400 sm:text-3xl">
+                                                            {money(t.collected)}
+                                                        </dd>
+                                                    </div>
+                                                    <div>
+                                                        <dt className="font-label text-[10px] uppercase tracking-[0.18em] text-white/55">
+                                                            Outstanding
+                                                        </dt>
+                                                        <dd className="mt-1 font-display text-2xl font-extrabold leading-none text-braid-bright sm:text-3xl">
+                                                            {money(t.outstanding)}
+                                                        </dd>
+                                                    </div>
+                                                </dl>
+                                            </>
+                                        )}
+                                    </button>
+                                    {open === y.id && <YearDetail y={y} />}
+                                </section>
+                            );
+                        })}
+                    </div>
                 )}
             </div>
+
+            {creating && (
+                <div className="dash-theme font-body fixed inset-0 z-50 flex justify-end bg-ink/70 backdrop-blur-sm animate-in fade-in duration-200">
+                    <div className="absolute inset-0" onClick={() => setCreating(false)} />
+                    <aside className="relative flex h-full w-full max-w-xl flex-col bg-chalk text-parade shadow-2xl animate-in slide-in-from-right duration-300 dark:bg-[#07102b] dark:text-slate-200">
+                        <div className="flex items-start justify-between bg-parade px-6 py-5 text-white">
+                            <div>
+                                <p className="font-label text-[11px] uppercase tracking-[0.24em] text-braid">
+                                    New year
+                                </p>
+                                <h2 className="mt-1 font-display text-4xl font-black uppercase leading-[0.9]">
+                                    Set up dues
+                                </h2>
+                            </div>
+                            <button
+                                onClick={() => setCreating(false)}
+                                aria-label="Close"
+                                className="rounded-lg p-2 hover:bg-white/10"
+                            >
+                                <X className="h-5 w-5" />
+                            </button>
+                        </div>
+                        <form
+                            onSubmit={(e) => {
+                                e.preventDefault();
+                                if (canCreate) create.mutate();
+                            }}
+                            className="flex min-h-0 flex-1 flex-col"
+                        >
+                            <div className="flex-1 space-y-7 overflow-y-auto px-6 py-7">
+                                <div className="grid gap-5 sm:grid-cols-2">
+                                    <div>
+                                        <label htmlFor="d-year" className={fieldLabel}>
+                                            Year
+                                        </label>
+                                        <input
+                                            id="d-year"
+                                            type="number"
+                                            className="h-12 w-full px-4 text-sm"
+                                            value={form.year}
+                                            onChange={(e) => setForm({ ...form, year: e.target.value })}
+                                        />
+                                    </div>
+                                    <div>
+                                        <label htmlFor="d-due" className={fieldLabel}>
+                                            Due date (optional)
+                                        </label>
+                                        <input
+                                            id="d-due"
+                                            type="date"
+                                            className="h-12 w-full px-4 text-sm"
+                                            value={form.dueDate}
+                                            onChange={(e) => setForm({ ...form, dueDate: e.target.value })}
+                                        />
+                                    </div>
+                                </div>
+                                <div>
+                                    <p className={fieldLabel}>What each church pays</p>
+                                    <DuesAmounts previousYearId={years[0]?.id} value={amounts} onChange={setAmounts} />
+                                </div>
+                            </div>
+                            <div className="flex gap-3 border-t border-parade/10 bg-chalk px-6 py-4 dark:border-white/10 dark:bg-[#07102b]">
+                                <button
+                                    type="button"
+                                    onClick={() => setCreating(false)}
+                                    className="rounded-lg border border-parade/20 px-6 py-3 text-sm font-bold hover:bg-parade/5 dark:border-white/20 dark:hover:bg-white/5"
+                                >
+                                    Cancel
+                                </button>
+                                <button
+                                    disabled={!canCreate || create.isPending}
+                                    className="flex-1 rounded-lg bg-parade py-3 text-sm font-bold text-white disabled:opacity-60 dark:bg-braid dark:text-ink"
+                                >
+                                    {create.isPending ? 'Saving…' : 'Set up the year'}
+                                </button>
+                            </div>
+                        </form>
+                    </aside>
+                </div>
+            )}
         </ProtectedRoute>
     );
 }

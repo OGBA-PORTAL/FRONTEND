@@ -435,92 +435,114 @@ export default function AdminReportsPage() {
             </div>
 
             <div className="space-y-6 max-w-6xl mx-auto pb-12">
-                <div className="no-print bg-white dark:bg-slate-900 rounded-2xl border border-slate-100 dark:border-slate-800 shadow-sm overflow-hidden">
-                    <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-6 border-b border-slate-100 dark:border-slate-800">
+                <div className="no-print space-y-6">
+                    <div className="flex flex-wrap items-end justify-between gap-4">
                         <div>
-                            <h1 className="text-2xl font-bold text-slate-800 dark:text-slate-200">
-                                Official Exam Reports
-                            </h1>
-                            <p className="text-slate-500 text-sm mt-1">Deep analytics and performance breakdowns.</p>
+                            <p className="font-label text-[11px] uppercase tracking-[0.24em] text-braid">
+                                Deep analytics and breakdowns
+                            </p>
+                            <h2 className="mt-1.5 font-display text-4xl font-black uppercase leading-[0.92] sm:text-5xl">
+                                Official <span className="text-braid">reports.</span>
+                            </h2>
                         </div>
-                        <div className="flex flex-wrap gap-2 w-full md:w-auto">
-                            {activeTab !== 'insights' && (
-                                <div className="relative flex-1 min-w-0">
-                                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-                                    <input
-                                        value={searchTerm}
-                                        onChange={(e) => setSearchTerm(e.target.value)}
-                                        placeholder={`Search by ${activeTab}...`}
-                                        className="w-full pl-9 pr-4 py-2 border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 text-slate-700 dark:text-slate-300"
-                                    />
-                                </div>
-                            )}
-                            {activeTab !== 'insights' && (
+                        <div className="flex flex-wrap gap-2">
+                            {activeTab !== 'insights' ? (
                                 <>
-                                    <div className="flex items-center bg-slate-100 dark:bg-slate-800 p-1 rounded-xl no-print">
-                                        <button
-                                            onClick={() => setReportMode('full')}
-                                            className={`px-3 py-1.5 text-[10px] font-black uppercase tracking-tighter rounded-lg transition-all ${reportMode === 'full' ? 'bg-white dark:bg-slate-700 shadow-sm text-blue-600' : 'text-slate-500'}`}
-                                        >
-                                            Full Assessment
-                                        </button>
-                                        <button
-                                            onClick={() => setReportMode('exam')}
-                                            className={`px-3 py-1.5 text-[10px] font-black uppercase tracking-tighter rounded-lg transition-all ${reportMode === 'exam' ? 'bg-white dark:bg-slate-700 shadow-sm text-blue-600' : 'text-slate-500'}`}
-                                        >
-                                            Exam Only
-                                        </button>
-                                    </div>
                                     <button
                                         onClick={handleExportExcel}
-                                        className="no-print flex items-center justify-center gap-2 bg-emerald-600 text-white px-4 py-2 rounded-xl text-sm font-bold hover:bg-emerald-700 transition-colors shadow-md shadow-emerald-700/20 whitespace-nowrap"
+                                        className="inline-flex items-center gap-2 rounded-lg border border-parade/20 px-4 py-3 text-sm font-bold hover:bg-parade/5 dark:border-white/20 dark:hover:bg-white/5"
                                     >
-                                        <Download className="w-4 h-4" /> Export Excel
+                                        <Download className="h-4 w-4" /> Export Excel
                                     </button>
                                     <button
                                         onClick={() => handlePrint(null)}
-                                        className="no-print flex items-center justify-center gap-2 bg-blue-700 text-white px-4 py-2 rounded-xl text-sm font-bold hover:bg-blue-800 transition-colors shadow-md shadow-blue-700/20 whitespace-nowrap"
+                                        className="inline-flex items-center gap-2 rounded-lg bg-parade px-5 py-3 text-sm font-bold text-white active:scale-[0.97] dark:bg-braid dark:text-ink"
                                     >
-                                        <Printer className="w-4 h-4" /> Print Reports
+                                        <Printer className="h-4 w-4" /> Print reports
                                     </button>
                                 </>
-                            )}
-                            {activeTab === 'insights' && (
+                            ) : (
                                 <button
                                     onClick={() => window.print()}
-                                    className="no-print flex items-center justify-center gap-2 bg-slate-800 text-white px-4 py-2 rounded-xl text-sm font-bold hover:bg-slate-900 transition-colors shadow-md shadow-black/10 whitespace-nowrap"
+                                    className="inline-flex items-center gap-2 rounded-lg bg-parade px-5 py-3 text-sm font-bold text-white active:scale-[0.97] dark:bg-braid dark:text-ink"
                                 >
-                                    <Printer className="w-4 h-4" /> Print Dashboard
+                                    <Printer className="h-4 w-4" /> Print dashboard
                                 </button>
                             )}
                         </div>
                     </div>
 
-                    <div className="flex px-4 pt-4 gap-2 overflow-x-auto bg-slate-50/50 dark:bg-slate-900/50">
-                        <button
-                            onClick={() => {
-                                setActiveTab('church');
-                                setSearchTerm('');
-                            }}
-                            className={`flex items-center gap-2 px-5 py-3 border-b-2 font-medium text-sm transition-colors whitespace-nowrap ${activeTab === 'church' ? 'border-blue-600 text-blue-700 dark:text-blue-400 bg-white dark:bg-slate-800/50' : 'border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300'}`}
+                    <div className="flex flex-wrap items-center justify-between gap-4 border-b-2 border-parade pb-4 dark:border-white/70">
+                        <div
+                            role="tablist"
+                            className="flex gap-1 overflow-x-auto rounded-xl bg-parade/[0.06] p-1 dark:bg-white/[0.06]"
                         >
-                            <Building2 className="w-4 h-4" /> Group by Church
-                        </button>
-                        <button
-                            onClick={() => {
-                                setActiveTab('rank');
-                                setSearchTerm('');
-                            }}
-                            className={`flex items-center gap-2 px-5 py-3 border-b-2 font-medium text-sm transition-colors whitespace-nowrap ${activeTab === 'rank' ? 'border-blue-600 text-blue-700 dark:text-blue-400 bg-white dark:bg-slate-800/50' : 'border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300'}`}
-                        >
-                            <Award className="w-4 h-4" /> Group by Rank
-                        </button>
-                        <button
-                            onClick={() => setActiveTab('insights')}
-                            className={`flex items-center gap-2 px-5 py-3 border-b-2 font-medium text-sm transition-colors whitespace-nowrap ${activeTab === 'insights' ? 'border-emerald-600 text-emerald-700 dark:text-emerald-400 bg-white dark:bg-slate-800/50' : 'border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300'}`}
-                        >
-                            <TrendingUp className="w-4 h-4" /> Deep Insights
-                        </button>
+                            {(
+                                [
+                                    { id: 'church', label: 'By church', Icon: Building2 },
+                                    { id: 'rank', label: 'By rank', Icon: Award },
+                                    { id: 'insights', label: 'Insights', Icon: TrendingUp },
+                                ] as const
+                            ).map(({ id, label, Icon }) => (
+                                <button
+                                    key={id}
+                                    role="tab"
+                                    aria-selected={activeTab === id}
+                                    onClick={() => {
+                                        setActiveTab(id);
+                                        if (id !== 'insights') setSearchTerm('');
+                                    }}
+                                    className={`inline-flex items-center gap-2 whitespace-nowrap rounded-lg px-4 py-2 text-sm font-bold transition-colors ${
+                                        activeTab === id
+                                            ? 'bg-parade text-white dark:bg-braid dark:text-ink'
+                                            : 'text-parade/60 hover:text-parade dark:text-white/55 dark:hover:text-white'
+                                    }`}
+                                >
+                                    <Icon className="h-4 w-4" /> {label}
+                                </button>
+                            ))}
+                        </div>
+
+                        {activeTab !== 'insights' && (
+                            <div className="flex w-full flex-wrap items-center gap-3 sm:w-auto">
+                                <div
+                                    role="radiogroup"
+                                    aria-label="Report type"
+                                    className="flex gap-1 rounded-xl bg-parade/[0.06] p-1 dark:bg-white/[0.06]"
+                                >
+                                    {(
+                                        [
+                                            { id: 'full', label: 'Full assessment' },
+                                            { id: 'exam', label: 'Exam only' },
+                                        ] as const
+                                    ).map((m) => (
+                                        <button
+                                            key={m.id}
+                                            role="radio"
+                                            aria-checked={reportMode === m.id}
+                                            onClick={() => setReportMode(m.id)}
+                                            className={`whitespace-nowrap rounded-lg px-3 py-2 text-xs font-bold transition-colors ${
+                                                reportMode === m.id
+                                                    ? 'bg-parade text-white dark:bg-braid dark:text-ink'
+                                                    : 'text-parade/60 hover:text-parade dark:text-white/55 dark:hover:text-white'
+                                            }`}
+                                        >
+                                            {m.label}
+                                        </button>
+                                    ))}
+                                </div>
+                                <div className="relative min-w-0 flex-1 sm:w-64 sm:flex-none">
+                                    <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-parade/40 dark:text-white/40" />
+                                    <input
+                                        value={searchTerm}
+                                        onChange={(e) => setSearchTerm(e.target.value)}
+                                        placeholder={`Search by ${activeTab}`}
+                                        aria-label={`Search by ${activeTab}`}
+                                        className="h-11 w-full pl-10 pr-4 text-sm"
+                                    />
+                                </div>
+                            </div>
+                        )}
                     </div>
                 </div>
 
@@ -530,9 +552,12 @@ export default function AdminReportsPage() {
                     </div>
                 ) : activeTab === 'church' ? (
                     filteredChurches.length === 0 ? (
-                        <div className="no-print text-center p-12 bg-white dark:bg-slate-900 rounded-2xl border border-slate-100 dark:border-slate-800">
-                            <FileText className="w-12 h-12 text-slate-300 dark:text-slate-700 mx-auto mb-3" />
-                            <p className="text-slate-500 font-medium text-lg">No reporting data found.</p>
+                        <div className="no-print py-16 text-center">
+                            <p className="font-display text-4xl font-black uppercase">Nothing to report yet</p>
+                            <p className="mx-auto mt-2 max-w-sm text-sm text-parade/60 dark:text-white/50">
+                                Reports fill in once members have sat an exam. Try clearing the search if you expected
+                                results.
+                            </p>
                         </div>
                     ) : (
                         <div className="space-y-10">
