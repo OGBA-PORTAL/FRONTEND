@@ -7,6 +7,7 @@ import api from '@/lib/api';
 import { DuesPayment, DuesYear, formatDate, isOverdue } from '@/lib/dues';
 import { usePayOnline } from '@/lib/payments';
 import { money } from '@/lib/programmes';
+import { PageHead } from '@/components/dashboard/ui';
 
 function YearCard({ y }: { y: DuesYear }) {
     const mine = y.myDues;
@@ -16,12 +17,16 @@ function YearCard({ y }: { y: DuesYear }) {
         queryFn: async () => (await api.get(`/dues/${y.id}`)).data.data.payments,
         enabled: !!mine && Number(mine.amountPaid) > 0,
     });
+    const shell =
+        'overflow-hidden rounded-2xl border border-parade/12 bg-white dark:border-white/10 dark:bg-white/[0.04]';
     if (!mine)
         return (
-            <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5">
-                <p className="text-xs font-semibold tracking-widest uppercase text-slate-400">Annual dues</p>
-                <h2 className="text-2xl font-extrabold text-slate-900 dark:text-slate-100">{y.year}</h2>
-                <p className="text-sm text-slate-500 mt-2">
+            <div className={shell}>
+                <div className="bg-parade p-5 text-white">
+                    <p className="font-label text-[10px] uppercase tracking-[0.22em] text-braid">Annual dues</p>
+                    <p className="mt-2 font-display text-7xl font-black leading-[0.85] text-braid-bright">{y.year}</p>
+                </div>
+                <p className="p-5 text-sm text-parade/65 dark:text-white/55">
                     The association has not set your church&apos;s amount for {y.year} yet. Nothing is owed until it is.
                 </p>
             </div>
@@ -30,59 +35,66 @@ function YearCard({ y }: { y: DuesYear }) {
     const owing = Math.max(Number(mine.amountDue) - Number(mine.amountPaid), 0);
     const overdue = isOverdue(y, paid);
     return (
-        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5">
-            <div className="flex items-start justify-between gap-3">
-                <div>
-                    <p className="text-xs font-semibold tracking-widest uppercase text-slate-400">Annual dues</p>
-                    <h2 className="text-2xl font-extrabold text-slate-900 dark:text-slate-100">{y.year}</h2>
-                    {y.dueDate && (
-                        <p className={`text-sm mt-0.5 ${overdue ? 'text-red-600' : 'text-slate-500'}`}>
-                            {overdue ? 'Was due' : 'Due'} {formatDate(y.dueDate)}
+        <div className={shell}>
+            <div className="relative bg-parade p-5 text-white">
+                <div className="flex items-start justify-between gap-3">
+                    <div>
+                        <p className="font-label text-[10px] uppercase tracking-[0.22em] text-braid">Annual dues</p>
+                        <p className="mt-2 font-display text-7xl font-black leading-[0.85] text-braid-bright">
+                            {y.year}
                         </p>
-                    )}
+                        {y.dueDate && (
+                            <p className="mt-2 font-label text-[10px] uppercase tracking-[0.14em] text-white/65">
+                                {overdue ? 'Was due' : 'Due'} {formatDate(y.dueDate)}
+                            </p>
+                        )}
+                    </div>
+                    <span
+                        className={`rounded-full px-3 py-1 font-label text-[10px] uppercase tracking-[0.14em] ${paid ? 'bg-emerald-400 text-ink' : overdue ? 'bg-red-500 text-white' : 'bg-braid text-ink'}`}
+                    >
+                        {paid ? 'Paid' : overdue ? 'Overdue' : 'Pending'}
+                    </span>
                 </div>
-                <span
-                    className={`px-3 py-1 rounded-full text-xs font-bold ${paid ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300' : overdue ? 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300' : 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300'}`}
-                >
-                    {paid ? 'Paid' : overdue ? 'Overdue' : 'Pending'}
-                </span>
+                <div className="absolute inset-x-0 bottom-0 h-1.5 bg-braid" />
             </div>
-            <dl className="grid grid-cols-3 gap-3 mt-4 text-sm">
-                <div>
-                    <dt className="text-slate-500">Amount</dt>
-                    <dd className="font-bold text-slate-900 dark:text-slate-100">{money(Number(mine.amountDue))}</dd>
-                </div>
-                <div>
-                    <dt className="text-slate-500">Paid</dt>
-                    <dd className="font-bold text-emerald-600">{money(Number(mine.amountPaid))}</dd>
-                </div>
-                <div>
-                    <dt className="text-slate-500">Balance</dt>
-                    <dd className={`font-bold ${owing ? 'text-amber-600' : 'text-slate-400'}`}>{money(owing)}</dd>
-                </div>
+            <dl className="grid grid-cols-3 divide-x divide-parade/10 border-b border-parade/10 dark:divide-white/10 dark:border-white/10">
+                {[
+                    ['Amount', money(Number(mine.amountDue)), ''],
+                    ['Paid', money(Number(mine.amountPaid)), 'text-emerald-600 dark:text-emerald-400'],
+                    ['Balance', money(owing), owing ? 'text-amber-600 dark:text-braid-bright' : 'opacity-40'],
+                ].map(([l, v, c]) => (
+                    <div key={l} className="px-4 py-3.5">
+                        <dt className="font-label text-[9px] uppercase tracking-[0.18em] text-parade/50 dark:text-white/45">
+                            {l}
+                        </dt>
+                        <dd className={`mt-0.5 font-display text-2xl font-extrabold leading-none ${c}`}>{v}</dd>
+                    </div>
+                ))}
             </dl>
             {!paid && (
-                <div className="mt-4 flex flex-wrap items-center gap-3">
+                <div className="p-5">
                     <button
                         onClick={() => payOnline.mutate({ kind: 'dues', id: mine.id })}
                         disabled={payOnline.isPending}
-                        className="px-4 py-2.5 rounded-xl bg-blue-600 text-white text-sm font-bold disabled:opacity-60 flex items-center gap-2"
+                        className="flex w-full items-center justify-center gap-2 rounded-lg bg-parade py-3 text-sm font-bold text-white transition-transform active:scale-[0.98] disabled:opacity-60 dark:bg-braid dark:text-ink"
                     >
-                        {payOnline.isPending && <Loader2 className="w-4 h-4 animate-spin" aria-hidden />}
+                        {payOnline.isPending && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
                         Pay {money(owing)} online
                     </button>
-                    <p className="text-xs text-slate-500">Or pay the association directly and ask them to record it.</p>
+                    <p className="mt-2 text-center text-xs text-parade/55 dark:text-white/45">
+                        Or pay the association directly and ask them to record it.
+                    </p>
                 </div>
             )}
             {(payments.data?.length ?? 0) > 0 && (
-                <ul className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 text-sm space-y-1">
+                <ul className="space-y-1 border-t border-parade/10 px-5 py-4 text-sm dark:border-white/10">
                     {payments.data!.map((p) => (
-                        <li key={p.id} className="flex justify-between text-slate-600 dark:text-slate-300">
-                            <span>
+                        <li key={p.id} className="flex justify-between">
+                            <span className="text-parade/65 dark:text-white/55">
                                 {formatDate(p.createdAt)}
                                 {p.note ? `, ${p.note}` : ''}
                             </span>
-                            <span className="font-semibold">{money(Number(p.amount))}</span>
+                            <span className="font-bold">{money(Number(p.amount))}</span>
                         </li>
                     ))}
                 </ul>
@@ -98,17 +110,24 @@ export default function ChurchDuesPage() {
     });
     return (
         <ProtectedRoute allowedRoles={['CHURCH_ADMIN']}>
-            <div className="space-y-6">
-                <div>
-                    <h1 className="text-3xl font-extrabold text-slate-900 dark:text-slate-100">Annual dues</h1>
-                    <p className="text-slate-500 text-sm mt-1">
-                        What your church owes the association each year, and what has been paid.
-                    </p>
-                </div>
+            <div className="space-y-8">
+                <PageHead
+                    eyebrow="What your church owes each year"
+                    title={
+                        <>
+                            Annual <span className="text-braid">dues.</span>
+                        </>
+                    }
+                />
                 {isLoading ? (
-                    <Loader2 className="w-6 h-6 animate-spin text-slate-400" />
+                    <Loader2 className="h-6 w-6 animate-spin text-braid" />
                 ) : years.length === 0 ? (
-                    <p className="text-slate-500 text-sm">No dues have been set for any year yet.</p>
+                    <div className="py-12 text-center">
+                        <p className="font-display text-4xl font-black uppercase">No dues set</p>
+                        <p className="mt-2 text-sm text-parade/60 dark:text-white/50">
+                            When the association sets dues for a year, they will appear here.
+                        </p>
+                    </div>
                 ) : (
                     <div className="grid gap-5 md:grid-cols-2">
                         {years.map((y) => (
