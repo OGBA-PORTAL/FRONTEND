@@ -23,6 +23,8 @@ export interface ChurchDues {
     amountPaid: number;
     paymentStatus: 'PENDING' | 'PAID';
     paidAt: string | null;
+    /** Set when the association lets this church's members sit exams although the dues are only part paid. */
+    examsAllowedAt?: string | null;
 }
 /** One church in the association's year view. A church with no amount yet has id and amountDue null. */
 export interface ChurchDuesRow {
@@ -32,6 +34,7 @@ export interface ChurchDuesRow {
     amountDue: number | null;
     amountPaid: number;
     paymentStatus: 'PENDING' | 'PAID' | null;
+    examsAllowedAt?: string | null;
 }
 export interface DuesPayment {
     id: string;

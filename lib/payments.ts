@@ -5,6 +5,25 @@ import { useToast } from '@/context/ToastContext';
 
 export type PayKind = 'dues' | 'registrations' | 'teams';
 
+/** The shares a payer can choose. The server works out the money from the code; the browser never sends an amount. */
+export type Instalment = 'FULL' | 'HALF' | 'QUARTER';
+
+/** The choices to offer for something owing: a share only while it is smaller than the balance. Mirrors the server. */
+export function availableInstalments(due: number, paid: number): { code: Instalment; amount: number }[] {
+    const cents = (n: number) => Math.round(n * 100);
+    const owed = cents(due) - cents(paid);
+    if (owed <= 0) return [];
+    const out: { code: Instalment; amount: number }[] = [];
+    for (const [code, share] of [
+        ['QUARTER', 0.25],
+        ['HALF', 0.5],
+    ] as const) {
+        const part = Math.min(owed, Math.round(cents(due) * share));
+        if (part > 0 && part < owed) out.push({ code, amount: part / 100 });
+    }
+    return [...out, { code: 'FULL', amount: owed / 100 }];
+}
+
 export interface PaymentStatus {
     id: string;
     status: 'PENDING' | 'PAID' | 'EXPIRED' | 'REVIEW';
@@ -20,8 +39,10 @@ export interface PaymentStatus {
 export function usePayOnline() {
     const toast = useToast();
     return useMutation({
-        mutationFn: async ({ kind, id }: { kind: PayKind; id: string }) =>
-            (await api.post(`/payments/${kind}/${id}`)).data.data as { checkoutUrl: string },
+        mutationFn: async ({ kind, id, instalment }: { kind: PayKind; id: string; instalment?: Instalment }) =>
+            (await api.post(`/payments/${kind}/${id}`, { instalment: instalment ?? 'FULL' })).data.data as {
+                checkoutUrl: string;
+            },
         onSuccess: (d) => window.location.assign(d.checkoutUrl),
         onError: (e) => toast.error('Could not start the payment', apiMessage(e, 'Please try again.')),
     });

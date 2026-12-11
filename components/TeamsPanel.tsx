@@ -1,5 +1,6 @@
 'use client';
 
+import PayChoice from '@/components/PayChoice';
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Crown, Loader2, Pencil, Trash2, UsersRound, Wallet, X } from 'lucide-react';
@@ -220,13 +221,17 @@ export default function TeamsPanel({ programme, scope }: { programme: Programme;
                                                 </button>
                                             ))}
                                         {t.paymentStatus !== 'PAID' && payFor !== t.id && (
-                                            <button
-                                                onClick={() => payOnline.mutate({ kind: 'teams', id: t.id })}
-                                                disabled={payOnline.isPending}
+                                            <PayChoice
+                                                due={Number(programme.fee)}
+                                                paid={Number(t.amountPaid)}
+                                                busy={payOnline.isPending}
+                                                onPay={(instalment) =>
+                                                    payOnline.mutate({ kind: 'teams', id: t.id, instalment })
+                                                }
                                                 className="mt-1 flex items-center gap-1 text-xs font-bold underline decoration-braid decoration-2 underline-offset-4"
                                             >
                                                 <Wallet className="w-3 h-3" /> Pay team fee online
-                                            </button>
+                                            </PayChoice>
                                         )}
                                     </div>
                                 )}

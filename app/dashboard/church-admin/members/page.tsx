@@ -74,6 +74,11 @@ export default function ChurchMembersPage() {
                                 Fee paid
                             </span>
                         )}
+                        {fee === 'PART' && (
+                            <span className="hidden rounded-full bg-braid/20 px-2.5 py-1 font-label text-[10px] uppercase tracking-[0.12em] sm:inline-flex">
+                                Fee part paid
+                            </span>
+                        )}
                         {fee === 'UNPAID' && (
                             <span className="hidden rounded-full bg-braid/20 px-2.5 py-1 font-label text-[10px] uppercase tracking-[0.12em] sm:inline-flex">
                                 Fee unpaid

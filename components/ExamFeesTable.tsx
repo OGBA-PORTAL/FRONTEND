@@ -5,10 +5,12 @@ import { motion } from 'motion/react';
 import { CheckCircle2, Loader2, Search, Wallet } from 'lucide-react';
 import Pager from '@/components/Pager';
 import { useDebounced } from '@/lib/members';
+import PayChoice from '@/components/PayChoice';
 import {
     CATEGORY_NAME,
     FEES_PAGE_SIZE,
     FeeRow,
+    useAllowExamFee,
     useExamFees,
     usePaidFees,
     usePayExamFees,
@@ -39,11 +41,13 @@ export default function ExamFeesTable({ churchId, canRecord }: { churchId?: stri
     const countsPaid = usePaidFees(churchId, '', 1, enabled);
     const pay = usePayExamFees();
     const record = useRecordExamFees();
+    const allow = useAllowExamFee();
 
     const rows = list.data?.rows ?? [];
-    const unpaidHere = rows.filter((r) => r.status === 'UNPAID');
+    const unpaidHere = rows.filter((r) => r.status === 'UNPAID' || r.status === 'PART');
     const chosen = useMemo(() => Object.values(picked), [picked]);
     const chosenTotal = chosen.reduce((s, r) => s + r.amount, 0);
+    const chosenPaid = chosen.reduce((s, r) => s + (r.amountPaid ?? 0), 0);
     const summary = countsFees.data?.summary;
     const collected = countsPaid.data?.summary;
 
@@ -153,18 +157,16 @@ export default function ExamFeesTable({ churchId, canRecord }: { churchId?: stri
                                 {chosen.length} selected ·{' '}
                                 <span className="font-display text-xl font-extrabold">{money(chosenTotal)}</span>
                             </p>
-                            <button
-                                onClick={() => pay.mutate(chosen.map((r) => r.id))}
-                                disabled={pay.isPending}
+                            <PayChoice
+                                due={chosenTotal}
+                                paid={chosenPaid}
+                                busy={pay.isPending}
+                                onPay={(instalment) => pay.mutate({ userIds: chosen.map((r) => r.id), instalment })}
                                 className="flex items-center gap-2 rounded-lg bg-parade px-4 py-2.5 text-sm font-bold text-white disabled:opacity-60 dark:bg-braid dark:text-ink"
                             >
-                                {pay.isPending ? (
-                                    <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
-                                ) : (
-                                    <Wallet className="h-4 w-4" aria-hidden />
-                                )}
+                                <Wallet className="h-4 w-4" aria-hidden />
                                 Pay online
-                            </button>
+                            </PayChoice>
                             {canRecord && (
                                 <button
                                     onClick={() =>
@@ -219,7 +221,7 @@ export default function ExamFeesTable({ churchId, canRecord }: { churchId?: stri
                                                 <input
                                                     type="checkbox"
                                                     checked={!!picked[r.id]}
-                                                    disabled={r.status !== 'UNPAID'}
+                                                    disabled={r.status !== 'UNPAID' && r.status !== 'PART'}
                                                     onChange={() => toggle(r)}
                                                     aria-label={`Select ${r.firstName} ${r.lastName}`}
                                                 />
@@ -251,6 +253,29 @@ export default function ExamFeesTable({ churchId, canRecord }: { churchId?: stri
                                             </td>
                                             <td className="p-4">
                                                 <StatusPill status={r.status} />
+                                                {r.status === 'PART' && (
+                                                    <div className="mt-1.5 space-y-1">
+                                                        <p className="text-xs text-parade/65 dark:text-white/55">
+                                                            {money(r.amountPaid)} of {money(r.amount)} paid
+                                                        </p>
+                                                        {r.allowed && (
+                                                            <p className="text-xs font-semibold text-emerald-700 dark:text-emerald-400">
+                                                                Exam allowed
+                                                            </p>
+                                                        )}
+                                                        {canRecord && (
+                                                            <button
+                                                                onClick={() =>
+                                                                    allow.mutate({ userId: r.id, allow: !r.allowed })
+                                                                }
+                                                                disabled={allow.isPending}
+                                                                className="text-xs font-bold underline decoration-braid decoration-2 underline-offset-4 disabled:opacity-60"
+                                                            >
+                                                                {r.allowed ? 'Withdraw permission' : 'Allow exam'}
+                                                            </button>
+                                                        )}
+                                                    </div>
+                                                )}
                                             </td>
                                         </tr>
                                     ))}
@@ -321,6 +346,7 @@ function StatusPill({ status }: { status: FeeRow['status'] }) {
             </span>
         );
     const map: Record<string, [string, string]> = {
+        PART: ['Part paid', 'bg-braid/20 text-[#7a5d12] dark:text-braid-bright'],
         UNPAID: ['Unpaid', 'bg-braid/20 text-[#7a5d12] dark:text-braid-bright'],
         NO_EXAM: ['No exam left', 'bg-parade/8 text-parade/55 dark:bg-white/10 dark:text-white/50'],
         FREE: ['No fee', 'bg-parade/8 text-parade/55 dark:bg-white/10 dark:text-white/50'],

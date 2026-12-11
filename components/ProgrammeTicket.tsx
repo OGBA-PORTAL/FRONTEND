@@ -1,5 +1,7 @@
 'use client';
 
+import PayChoice from '@/components/PayChoice';
+import type { Instalment } from '@/lib/payments';
 import { useEffect, useState } from 'react';
 import QRCode from 'qrcode';
 import '@fontsource/big-shoulders/800.css';
@@ -53,7 +55,7 @@ interface Props {
     onRegister: () => void;
     onCancel: () => void;
     /** Pay what is owed online; shown on an unpaid registration. */
-    onPayOnline?: () => void;
+    onPayOnline?: (instalment: Instalment) => void;
     /** Shown on a registered pass when the event asks questions. */
     onEditDetails?: () => void;
 }
@@ -193,10 +195,18 @@ export default function ProgrammeTicket({
                                         </div>
                                     ))}
                                 {paid && !isTeam && mine.paymentStatus !== 'PAID' && onPayOnline && (
-                                    <button className={s.cta} onClick={onPayOnline} disabled={busy}>
+                                    <PayChoice
+                                        className={s.cta}
+                                        due={Number(p.fee)}
+                                        paid={Number(mine.amountPaid ?? 0)}
+                                        busy={busy}
+                                        onPay={onPayOnline}
+                                    >
                                         <span>Pay online</span>
-                                        <span className={s.price}>{money(p.fee!)}</span>
-                                    </button>
+                                        <span className={s.price}>
+                                            {money(Math.max(Number(p.fee) - Number(mine.amountPaid ?? 0), 0))}
+                                        </span>
+                                    </PayChoice>
                                 )}
                                 {onEditDetails && !isTeam && (p.formFields?.length ?? 0) > 0 && !mine.checkedIn && (
                                     <button className={s.link} onClick={onEditDetails}>
