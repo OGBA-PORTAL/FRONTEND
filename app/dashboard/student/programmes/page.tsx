@@ -80,8 +80,9 @@ export default function MemberProgrammesPage() {
                                 (cancel.isPending && cancel.variables === p.id) ||
                                 (payOnline.isPending && payOnline.variables?.id === p.myRegistration?.id)
                             }
-                            onPayOnline={() =>
-                                p.myRegistration && payOnline.mutate({ kind: 'registrations', id: p.myRegistration.id })
+                            onPayOnline={(instalment) =>
+                                p.myRegistration &&
+                                payOnline.mutate({ kind: 'registrations', id: p.myRegistration.id, instalment })
                             }
                             onRegister={() =>
                                 (p.formFields?.length ?? 0) > 0

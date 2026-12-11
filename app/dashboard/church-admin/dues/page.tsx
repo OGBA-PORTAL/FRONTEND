@@ -1,5 +1,6 @@
 'use client';
 
+import PayChoice from '@/components/PayChoice';
 import { useQuery } from '@tanstack/react-query';
 import { Loader2 } from 'lucide-react';
 import ProtectedRoute from '@/components/ProtectedRoute';
@@ -71,16 +72,26 @@ function YearCard({ y }: { y: DuesYear }) {
                     </div>
                 ))}
             </dl>
+            {!paid && Number(mine.amountPaid) > 0 && (
+                <p
+                    className={`border-b px-5 py-3 text-sm ${mine.examsAllowedAt ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-800 dark:text-emerald-300' : 'border-braid/40 bg-braid/10'}`}
+                >
+                    {mine.examsAllowedAt
+                        ? 'The association has allowed your members to sit exams while the rest is outstanding.'
+                        : 'Your members cannot start exams until the rest is paid, or the association allows exams.'}
+                </p>
+            )}
             {!paid && (
                 <div className="p-5">
-                    <button
-                        onClick={() => payOnline.mutate({ kind: 'dues', id: mine.id })}
-                        disabled={payOnline.isPending}
+                    <PayChoice
+                        due={Number(mine.amountDue)}
+                        paid={Number(mine.amountPaid)}
+                        busy={payOnline.isPending}
+                        onPay={(instalment) => payOnline.mutate({ kind: 'dues', id: mine.id, instalment })}
                         className="flex w-full items-center justify-center gap-2 rounded-lg bg-parade py-3 text-sm font-bold text-white transition-transform active:scale-[0.98] disabled:opacity-60 dark:bg-braid dark:text-ink"
                     >
-                        {payOnline.isPending && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
                         Pay {money(owing)} online
-                    </button>
+                    </PayChoice>
                     <p className="mt-2 text-center text-xs text-parade/55 dark:text-white/45">
                         Or pay the association directly and ask them to record it.
                     </p>

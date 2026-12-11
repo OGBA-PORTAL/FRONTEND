@@ -1,5 +1,6 @@
 'use client';
 
+import PayChoice from '@/components/PayChoice';
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import * as XLSX from 'xlsx';
@@ -274,15 +275,21 @@ export default function ProgrammeManager({ id, scope }: { id: string; scope: 'as
                                                 {money(Number(r.amountPaid))} of {money(Number(programme.fee))}
                                             </p>
                                             {r.paymentStatus !== 'PAID' && scope !== 'association' && (
-                                                <button
-                                                    onClick={() =>
-                                                        payOnline.mutate({ kind: 'registrations', id: r.id })
+                                                <PayChoice
+                                                    due={Number(programme.fee)}
+                                                    paid={Number(r.amountPaid)}
+                                                    busy={payOnline.isPending}
+                                                    onPay={(instalment) =>
+                                                        payOnline.mutate({
+                                                            kind: 'registrations',
+                                                            id: r.id,
+                                                            instalment,
+                                                        })
                                                     }
-                                                    disabled={payOnline.isPending}
                                                     className="mt-1 inline-flex items-center gap-1 text-xs font-bold underline decoration-braid decoration-2 underline-offset-4"
                                                 >
                                                     <Wallet className="h-3 w-3" /> Pay online
-                                                </button>
+                                                </PayChoice>
                                             )}
                                             {r.paymentStatus !== 'PAID' &&
                                                 scope === 'association' &&

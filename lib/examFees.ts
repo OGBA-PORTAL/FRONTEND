@@ -2,8 +2,9 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tansta
 import api from '@/lib/api';
 import { apiMessage } from '@/lib/errors';
 import { useToast } from '@/context/ToastContext';
+import type { Instalment } from '@/lib/payments';
 
-export type FeeStatus = 'PAID' | 'UNPAID' | 'NO_EXAM' | 'FREE';
+export type FeeStatus = 'PAID' | 'PART' | 'UNPAID' | 'NO_EXAM' | 'FREE';
 
 export interface FeeRow {
     id: string;
@@ -14,6 +15,10 @@ export interface FeeRow {
     nextLevel: number | null;
     category: 'JUNIOR' | 'INTERMEDIATE' | 'SENIOR' | null;
     amount: number;
+    /** Part payments so far (exam fees can be paid in shares). */
+    amountPaid: number;
+    /** The association has let this member sit although the fee is only part paid. */
+    allowed: boolean;
     status: FeeStatus;
 }
 export interface FeePage {
@@ -21,7 +26,7 @@ export interface FeePage {
     total: number;
     page: number;
     pageSize: number;
-    summary: { unpaid: number; paid: number; owed: number };
+    summary: { unpaid: number; part: number; paid: number; owed: number };
 }
 export interface FeeRate {
     id: string;
@@ -75,8 +80,10 @@ export function useFeeRates() {
 export function usePayExamFees() {
     const toast = useToast();
     return useMutation({
-        mutationFn: async (userIds: string[]) =>
-            (await api.post('/exam-fees/pay', { userIds })).data.data as { checkoutUrl: string },
+        mutationFn: async ({ userIds, instalment }: { userIds: string[]; instalment?: Instalment }) =>
+            (await api.post('/exam-fees/pay', { userIds, instalment: instalment ?? 'FULL' })).data.data as {
+                checkoutUrl: string;
+            },
         onSuccess: (d) => window.location.assign(d.checkoutUrl),
         onError: (e) => toast.error('Could not start the payment', apiMessage(e, 'Please try again.')),
     });
@@ -148,5 +155,20 @@ export function usePaidFees(churchId: string | undefined, search: string, page: 
             ).data.data,
         enabled,
         placeholderData: keepPreviousData,
+    });
+}
+
+/** Association only: let a part-paid member sit their exam (or take that back). */
+export function useAllowExamFee() {
+    const toast = useToast();
+    const qc = useQueryClient();
+    return useMutation({
+        mutationFn: async ({ userId, allow }: { userId: string; allow: boolean }) =>
+            (await api.patch(`/exam-fees/${userId}/allow`, { allow })).data.data as { allowed: boolean },
+        onSuccess: (d) => {
+            qc.invalidateQueries({ queryKey: ['exam-fees'] });
+            toast.success(d.allowed ? 'Exam allowed' : 'Permission withdrawn');
+        },
+        onError: (e) => toast.error('Could not change the permission', apiMessage(e, 'Please try again.')),
     });
 }

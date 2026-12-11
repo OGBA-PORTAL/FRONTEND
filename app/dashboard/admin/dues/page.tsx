@@ -64,6 +64,20 @@ function YearDetail({ y }: { y: DuesYear }) {
         },
         onError: (e) => toast.error('Could not change the amount', apiMessage(e, 'Please try again.')),
     });
+    const allow = useMutation({
+        mutationFn: (v: { rowId: string; allow: boolean }) =>
+            api.patch(`/dues/rows/${v.rowId}/allow-exams`, { allow: v.allow }),
+        onSuccess: (_d, v) => {
+            refresh();
+            toast.success(
+                v.allow ? 'Exams allowed' : 'Permission withdrawn',
+                v.allow
+                    ? 'Members of this church can sit exams this year.'
+                    : 'Exams are locked again until the dues are paid.',
+            );
+        },
+        onError: (e) => toast.error('Could not change the permission', apiMessage(e, 'Please try again.')),
+    });
     const giveAmount = useMutation({
         mutationFn: (v: { churchId: string; amount: number }) => api.put(`/dues/${y.id}/amounts`, { amounts: [v] }),
         onSuccess: () => {
@@ -129,7 +143,7 @@ function YearDetail({ y }: { y: DuesYear }) {
                                     </div>
                                     <div>
                                         <p className="font-label text-[10px] uppercase tracking-[0.18em] text-parade/50 dark:text-white/45">
-                                            Paid
+                                            {paidAmt > 0 && !paid ? 'Part paid' : 'Paid'}
                                         </p>
                                         <p
                                             className={`font-display text-2xl font-extrabold leading-tight ${paid ? 'text-emerald-600 dark:text-emerald-400' : ''}`}
@@ -156,6 +170,15 @@ function YearDetail({ y }: { y: DuesYear }) {
                                         {!paid && (
                                             <button onClick={() => startEdit('pay')} className={link}>
                                                 Record payment
+                                            </button>
+                                        )}
+                                        {paidAmt > 0 && !paid && c.id && (
+                                            <button
+                                                onClick={() => allow.mutate({ rowId: c.id!, allow: !c.examsAllowedAt })}
+                                                disabled={allow.isPending}
+                                                className={`${link} disabled:opacity-60`}
+                                            >
+                                                {c.examsAllowedAt ? 'Withdraw exam permission' : 'Allow exams'}
                                             </button>
                                         )}
                                         <button

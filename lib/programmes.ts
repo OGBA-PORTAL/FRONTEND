@@ -41,7 +41,13 @@ export interface Programme {
     status: ProgrammeStatus;
     registeredCount?: number;
     guestCount?: number;
-    myRegistration?: { id: string; paymentStatus: PaymentStatus; checkedIn: boolean; responses?: Responses } | null;
+    myRegistration?: {
+        id: string;
+        paymentStatus: PaymentStatus;
+        amountPaid?: number;
+        checkedIn: boolean;
+        responses?: Responses;
+    } | null;
 }
 
 export interface RegistrationRow {

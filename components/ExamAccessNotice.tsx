@@ -1,6 +1,7 @@
 'use client';
 
-import { CheckCircle2, Loader2, Lock, Wallet } from 'lucide-react';
+import { CheckCircle2, Lock, Wallet } from 'lucide-react';
+import PayChoice from '@/components/PayChoice';
 import { useAuth } from '@/context/AuthContext';
 import { usePayExamFees } from '@/lib/examFees';
 import { Exam } from '@/lib/types';
@@ -17,18 +18,16 @@ export default function ExamAccessNotice({ access }: { access: NonNullable<Exam[
                 <span>{access.reason}</span>
             </div>
             {access.needs === 'EXAM_FEE' && user && (
-                <button
-                    onClick={() => pay.mutate([user.id])}
-                    disabled={pay.isPending}
+                <PayChoice
+                    due={access.price ?? access.amount ?? 0}
+                    paid={access.paid ?? 0}
+                    busy={pay.isPending}
+                    onPay={(instalment) => pay.mutate({ userIds: [user.id], instalment })}
                     className="flex w-full items-center justify-center gap-2 rounded-lg bg-parade py-3 text-sm font-bold text-white disabled:opacity-60 dark:bg-braid dark:text-ink"
                 >
-                    {pay.isPending ? (
-                        <Loader2 className="w-4 h-4 animate-spin" aria-hidden />
-                    ) : (
-                        <Wallet className="w-4 h-4" aria-hidden />
-                    )}
+                    <Wallet className="w-4 h-4" aria-hidden />
                     Pay {access.amount ? money(access.amount) : 'the fee'} online
-                </button>
+                </PayChoice>
             )}
         </div>
     );
