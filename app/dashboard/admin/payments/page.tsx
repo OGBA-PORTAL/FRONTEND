@@ -13,7 +13,7 @@ import { PageHead } from '@/components/dashboard/ui';
 
 interface Held {
     id: string;
-    purpose: 'DUES' | 'REGISTRATION' | 'TEAM' | 'EXAM_FEES';
+    purpose: 'DUES' | 'REGISTRATION' | 'TEAM' | 'EXAM_FEES' | 'ORG_EXAM';
     amount: number;
     payerName: string | null;
     churchName: string | null;
@@ -23,7 +23,13 @@ interface Held {
     resolution: string | null;
     resolvedAt: string | null;
 }
-const WHAT = { DUES: 'Annual dues', REGISTRATION: 'Programme fee', TEAM: 'Team fee', EXAM_FEES: 'Exam fees' } as const;
+const WHAT = {
+    DUES: 'Annual dues',
+    REGISTRATION: 'Programme fee',
+    TEAM: 'Team fee',
+    EXAM_FEES: 'Exam fees',
+    ORG_EXAM: 'Organisation exam',
+} as const;
 const when = (d: string | null) =>
     d
         ? new Date(d).toLocaleString('en-GB', {

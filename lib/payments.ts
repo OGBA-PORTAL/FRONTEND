@@ -27,7 +27,7 @@ export function availableInstalments(due: number, paid: number): { code: Instalm
 export interface PaymentStatus {
     id: string;
     status: 'PENDING' | 'PAID' | 'EXPIRED' | 'REVIEW';
-    purpose: 'DUES' | 'REGISTRATION' | 'TEAM' | 'EXAM_FEES';
+    purpose: 'DUES' | 'REGISTRATION' | 'TEAM' | 'EXAM_FEES' | 'ORG_EXAM';
     amount: number;
     currency: string;
 }

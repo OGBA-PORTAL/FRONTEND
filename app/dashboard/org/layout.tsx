@@ -1,6 +1,6 @@
 'use client';
 
-import { BarChart3, BookOpen, LayoutDashboard, UserCircle, Users } from 'lucide-react';
+import { BarChart3, BookOpen, LayoutDashboard, UserCircle, Users, Wallet } from 'lucide-react';
 import DashboardShell, { type NavSection } from '@/components/dashboard/DashboardShell';
 
 const sections: NavSection[] = [
@@ -10,6 +10,7 @@ const sections: NavSection[] = [
             { href: '/dashboard/org/exams', label: 'Exams', icon: BookOpen },
             { href: '/dashboard/org/candidates', label: 'Candidates', icon: Users },
             { href: '/dashboard/org/results', label: 'Results', icon: BarChart3 },
+            { href: '/dashboard/org/money', label: 'Money', icon: Wallet },
         ],
     },
     { title: 'Account', items: [{ href: '/dashboard/org/profile', label: 'My profile', icon: UserCircle }] },
