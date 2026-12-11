@@ -4,7 +4,8 @@ import ProtectedRoute from '@/components/ProtectedRoute';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import api from '@/lib/api';
 import { Exam, ExamAttempt } from '@/lib/types';
-import { BookOpen, Play, Clock, CheckCircle, Award, Loader2, Users, Lock, Trophy } from 'lucide-react';
+import { Play, CheckCircle, Loader2, Lock, Trophy } from 'lucide-react';
+import { PageHead } from '@/components/dashboard/ui';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useToast } from '@/context/ToastContext';
@@ -64,45 +65,28 @@ function useCountdown(targetDate: string | undefined) {
     return timeLeft;
 }
 
-// ── Countdown panel shown inside locked exam cards ──────────────────────────
+// ── Countdown panel shown inside locked exam tickets ────────────────────────
 function CountdownPanel({ examDate }: { examDate: string }) {
     const t = useCountdown(examDate);
-
     if (!t) return null;
-
     const units = [
         { label: 'Days', value: t.days },
         { label: 'Hrs', value: t.hours },
         { label: 'Min', value: t.minutes },
         { label: 'Sec', value: t.seconds },
     ];
-
     return (
-        <div className="mx-4 mt-3 rounded-xl border border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-900/20 overflow-hidden">
-            {/* top label */}
-            <div className="flex items-center gap-1.5 px-3 pt-2.5 pb-1">
-                <HourglassIcon className="w-3.5 h-3.5 text-amber-500 animate-[spin_3s_linear_infinite]" />
-                <span className="text-[10px] font-semibold uppercase tracking-widest text-amber-600 dark:text-amber-400">
-                    Opens in
-                </span>
-            </div>
-            {/* digit blocks */}
-            <div className="flex items-center justify-center gap-1 px-3 pb-3 pt-0.5">
-                {units.map(({ label, value }, i) => (
-                    <div key={label} className="flex items-center gap-1">
-                        <div className="flex flex-col items-center">
-                            <div className="w-10 h-10 rounded-lg bg-amber-100 dark:bg-amber-900/40 border border-amber-200 dark:border-amber-700 flex items-center justify-center">
-                                <span className="text-lg font-black tabular-nums text-amber-700 dark:text-amber-300 leading-none">
-                                    {String(value).padStart(2, '0')}
-                                </span>
-                            </div>
-                            <span className="text-[9px] font-semibold text-amber-500 dark:text-amber-500 mt-0.5 uppercase tracking-wider">
-                                {label}
-                            </span>
-                        </div>
-                        {i < 3 && (
-                            <span className="text-amber-400 font-black text-lg mb-4 leading-none select-none">:</span>
-                        )}
+        <div className="mt-4 rounded-xl bg-parade p-4 text-white">
+            <p className="flex items-center gap-1.5 font-label text-[10px] uppercase tracking-[0.22em] text-braid">
+                <HourglassIcon className="h-3.5 w-3.5" /> Opens in
+            </p>
+            <div className="mt-2 grid grid-cols-4 gap-2 text-center">
+                {units.map(({ label, value }) => (
+                    <div key={label}>
+                        <p className="font-display text-4xl font-black leading-none tabular-nums text-braid-bright">
+                            {String(value).padStart(2, '0')}
+                        </p>
+                        <p className="mt-1 font-label text-[9px] uppercase tracking-[0.16em] text-white/55">{label}</p>
                     </div>
                 ))}
             </div>
@@ -153,162 +137,132 @@ export default function StudentExamsPage() {
         startMutation.mutate(exam.id);
     };
 
+    const visible = exams.filter((exam) => exam.eligibility?.eligible);
+    const solid =
+        'flex w-full items-center justify-center gap-2 rounded-lg bg-parade py-3 text-sm font-bold text-white transition-transform active:scale-[0.98] disabled:opacity-60 dark:bg-braid dark:text-ink';
+
     return (
         <ProtectedRoute allowedRoles={['RA']}>
-            <div className="space-y-5 max-w-5xl mx-auto">
-                <div>
-                    <h1 className="text-2xl font-bold text-slate-800 dark:text-slate-200">My Exams</h1>
-                    <p className="text-slate-400 dark:text-slate-500 text-sm mt-0.5">Available exams for your rank</p>
-                </div>
+            <div className="mx-auto max-w-5xl space-y-8">
+                <PageHead
+                    eyebrow="Open for your rank"
+                    title={
+                        <>
+                            My <span className="text-braid">exams.</span>
+                        </>
+                    }
+                />
+                <div className="h-0.5 bg-parade dark:bg-white/70" />
 
                 {examsLoading ? (
-                    <div className="flex items-center justify-center py-20">
-                        <Loader2 className="w-8 h-8 animate-spin text-blue-500" />
+                    <div className="flex justify-center py-20">
+                        <Loader2 className="h-8 w-8 animate-spin text-braid" />
                     </div>
-                ) : exams.length === 0 ? (
-                    <div
-                        className="bg-white dark:bg-slate-900 rounded-2xl p-16 text-center border border-slate-100 dark:border-slate-800 transition-colors"
-                        style={{ boxShadow: '0 2px 12px rgba(0,0,0,0.06)' }}
-                    >
-                        <BookOpen className="w-12 h-12 text-slate-200 dark:text-slate-700 mx-auto mb-3" />
-                        <p className="text-slate-500 dark:text-slate-400 font-medium">No exams available</p>
-                        <p className="text-slate-400 dark:text-slate-500 text-sm mt-1">
-                            Check back later for upcoming exams
+                ) : visible.length === 0 ? (
+                    <div className="py-16 text-center">
+                        <p className="font-display text-5xl font-black uppercase">No exam yet</p>
+                        <p className="mx-auto mt-2 max-w-sm text-sm text-parade/60 dark:text-white/50">
+                            When an exam opens for your rank it will appear here. Check back soon.
                         </p>
                     </div>
                 ) : (
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        {exams
-                            .filter((exam) => exam.eligibility?.eligible)
-                            .map((exam) => {
-                                // server decides eligibility (A4)
-                                const attempt = getAttempt(exam.id);
-                                const completed = isCompleted(attempt);
-                                const started = isStarted(attempt);
+                    <div className="grid gap-5 md:grid-cols-2">
+                        {visible.map((exam) => {
+                            // server decides eligibility (A4)
+                            const attempt = getAttempt(exam.id);
+                            const completed = isCompleted(attempt);
+                            const started = isStarted(attempt);
+                            const isFuture = (() => {
+                                if (!exam.examDate) return false;
+                                const d = new Date(exam.examDate);
+                                d.setHours(0, 0, 0, 0);
+                                const today = new Date();
+                                today.setHours(0, 0, 0, 0);
+                                return d > today;
+                            })();
+                            const isPaused = exam.status === 'PAUSED';
+                            const level =
+                                exam.ranks && 'level' in exam.ranks
+                                    ? (exam.ranks as { level?: number }).level
+                                    : undefined;
 
-                                const isFuture = (() => {
-                                    if (!exam.examDate) return false;
-                                    const d = new Date(exam.examDate);
-                                    d.setHours(0, 0, 0, 0);
-                                    const today = new Date();
-                                    today.setHours(0, 0, 0, 0);
-                                    return d > today;
-                                })();
-
-                                const isPaused = exam.status === 'PAUSED';
-
-                                return (
-                                    <div
-                                        key={exam.id}
-                                        className={`bg-white dark:bg-slate-900 rounded-2xl border overflow-hidden transition-colors ${isFuture ? 'border-amber-100 dark:border-amber-900/40' : isPaused ? 'border-orange-200 dark:border-orange-900/50' : 'border-slate-100 dark:border-slate-800'}`}
-                                        style={{ boxShadow: '0 2px 12px rgba(0,0,0,0.06)' }}
-                                    >
-                                        {/* Header */}
-                                        <div
-                                            className={`p-5 border-b ${isFuture ? 'border-amber-50 dark:border-amber-900/30 bg-amber-50/40 dark:bg-amber-900/10' : isPaused ? 'border-orange-100 dark:border-orange-900/30 bg-orange-50/30 dark:bg-orange-900/10' : 'border-slate-50 dark:border-slate-800'}`}
-                                        >
-                                            <div className="flex items-start gap-3">
-                                                <div
-                                                    className={`w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 ${isFuture ? 'bg-amber-100 dark:bg-amber-900/30' : isPaused ? 'bg-orange-100 dark:bg-orange-900/30' : 'bg-blue-50 dark:bg-blue-900/20'}`}
-                                                >
-                                                    {isFuture ? (
-                                                        <HourglassIcon className="w-5 h-5 text-amber-500" />
-                                                    ) : (
-                                                        <BookOpen
-                                                            className={`w-5 h-5 ${isPaused ? 'text-orange-600 dark:text-orange-400' : 'text-blue-600 dark:text-blue-400'}`}
-                                                        />
-                                                    )}
-                                                </div>
-                                                <div className="flex-1 min-w-0">
-                                                    <h3 className="font-bold text-slate-800 dark:text-slate-200 text-sm leading-snug truncate">
-                                                        {exam.title}
-                                                    </h3>
-                                                    <div className="flex items-center flex-wrap gap-x-3 gap-y-0.5 mt-1">
-                                                        {exam.ranks && (
-                                                            <div className="flex items-center gap-1 text-xs text-slate-400 dark:text-slate-500">
-                                                                <Award className="w-3.5 h-3.5 text-yellow-500" />
-                                                                {exam.ranks.name}
-                                                            </div>
-                                                        )}
-                                                        {/* Student count badge */}
-                                                        {typeof exam.attemptCount === 'number' && (
-                                                            <div className="flex items-center gap-1 text-xs text-slate-400 dark:text-slate-500">
-                                                                <Users className="w-3 h-3" />
-                                                                {exam.attemptCount === 0
-                                                                    ? 'No attempts yet'
-                                                                    : `${exam.attemptCount} student${exam.attemptCount !== 1 ? 's' : ''}`}
-                                                            </div>
-                                                        )}
-                                                    </div>
-                                                </div>
+                            return (
+                                <article
+                                    key={exam.id}
+                                    className="flex flex-col overflow-hidden rounded-2xl border border-parade/12 bg-white dark:border-white/10 dark:bg-white/[0.04]"
+                                >
+                                    <div className="relative bg-parade p-5 text-white">
+                                        <div className="flex items-start justify-between gap-4">
+                                            <div className="min-w-0">
+                                                <p className="font-label text-[10px] uppercase tracking-[0.22em] text-braid">
+                                                    {exam.ranks?.name ?? 'Exam'}
+                                                    {isPaused ? ' · paused' : isFuture ? ' · upcoming' : ''}
+                                                </p>
+                                                <h3 className="mt-2 font-display text-3xl font-extrabold uppercase leading-[0.95]">
+                                                    {exam.title}
+                                                </h3>
                                             </div>
+                                            {level != null && (
+                                                <span className="font-display text-7xl font-black leading-[0.8] text-braid-bright">
+                                                    {String(level).padStart(2, '0')}
+                                                </span>
+                                            )}
                                         </div>
+                                        <div className="absolute inset-x-0 bottom-0 h-1.5 bg-braid" />
+                                    </div>
 
-                                        {/* Stats strip */}
-                                        <div className="grid grid-cols-3 divide-x divide-slate-100 dark:divide-slate-800 border-b border-slate-100 dark:border-slate-800">
-                                            {[
-                                                { icon: Clock, label: 'Duration', value: `${exam.duration}m` },
-                                                { icon: BookOpen, label: 'Questions', value: exam.questionCount },
-                                                { icon: CheckCircle, label: 'Pass Mark', value: `${exam.passMark}%` },
-                                            ].map(({ icon: Icon, label, value }) => (
-                                                <div key={label} className="p-3 text-center">
-                                                    <Icon className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500 mx-auto mb-1" />
-                                                    <p className="text-sm font-bold text-slate-700 dark:text-slate-300">
-                                                        {value}
-                                                    </p>
-                                                    <p className="text-[10px] text-slate-400 dark:text-slate-500">
-                                                        {label}
-                                                    </p>
-                                                </div>
-                                            ))}
-                                        </div>
+                                    <div className="grid grid-cols-3 divide-x divide-parade/10 border-b border-parade/10 dark:divide-white/10 dark:border-white/10">
+                                        {[
+                                            { label: 'Time', value: `${exam.duration} min` },
+                                            { label: 'Questions', value: exam.questionCount },
+                                            { label: 'Pass mark', value: `${exam.passMark}%` },
+                                        ].map(({ label, value }) => (
+                                            <div key={label} className="px-4 py-3.5">
+                                                <p className="font-label text-[9px] uppercase tracking-[0.18em] text-parade/50 dark:text-white/45">
+                                                    {label}
+                                                </p>
+                                                <p className="mt-0.5 font-display text-2xl font-extrabold leading-none">
+                                                    {value}
+                                                </p>
+                                            </div>
+                                        ))}
+                                    </div>
 
-                                        {/* Countdown (future exams only) */}
+                                    <div className="flex flex-1 flex-col justify-end p-5 pt-0">
                                         {isFuture && exam.examDate && <CountdownPanel examDate={exam.examDate} />}
-
-                                        {/* Action button */}
-                                        <div className="p-4">
+                                        <div className="mt-4">
                                             {completed ? (
                                                 exam.resultsReleased ? (
-                                                    <Link
-                                                        href="/dashboard/student/results"
-                                                        className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl text-white text-sm font-semibold transition-all hover:opacity-90 shadow-sm"
-                                                        style={{
-                                                            background: 'linear-gradient(135deg, #10b981, #059669)',
-                                                        }}
-                                                    >
-                                                        <Trophy className="w-4 h-4" />
-                                                        View Result
+                                                    <Link href="/dashboard/student/results" className={solid}>
+                                                        <Trophy className="h-4 w-4" />
+                                                        View result
                                                     </Link>
                                                 ) : (
-                                                    <div className="flex items-center justify-center w-full">
-                                                        <span className="w-full justify-center inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl text-sm font-semibold bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 border border-blue-100 dark:border-blue-800">
-                                                            <CheckCircle className="w-4 h-4" />
-                                                            Submitted for Grading
-                                                        </span>
-                                                    </div>
+                                                    <p className="flex items-center justify-center gap-2 rounded-lg bg-emerald-500/12 py-3 text-sm font-bold text-emerald-700 dark:text-emerald-400">
+                                                        <CheckCircle className="h-4 w-4" />
+                                                        Submitted for grading
+                                                    </p>
                                                 )
                                             ) : started ? (
                                                 <Link
                                                     href={`/dashboard/student/exams/${exam.id}/take`}
-                                                    className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl text-white text-sm font-semibold transition-all hover:opacity-90"
-                                                    style={{ background: 'linear-gradient(135deg, #d97706, #f59e0b)' }}
+                                                    className="flex w-full items-center justify-center gap-2 rounded-lg bg-braid py-3 text-sm font-bold text-ink transition-transform active:scale-[0.98]"
                                                 >
-                                                    <Play className="w-4 h-4" />
-                                                    Continue Exam
+                                                    <Play className="h-4 w-4" />
+                                                    Continue exam
                                                 </Link>
                                             ) : exam.access && !exam.access.ok ? (
                                                 <ExamAccessNotice access={exam.access} />
                                             ) : isPaused ? (
-                                                <div className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-orange-100 dark:bg-orange-900/30 text-orange-600 dark:text-orange-400 text-sm font-semibold cursor-not-allowed select-none border border-orange-200 dark:border-orange-800">
-                                                    <Lock className="w-4 h-4" />
-                                                    Exam Paused by Admin
-                                                </div>
+                                                <p className="flex cursor-not-allowed select-none items-center justify-center gap-2 rounded-lg bg-braid/15 py-3 text-sm font-bold">
+                                                    <Lock className="h-4 w-4" />
+                                                    Paused by the association
+                                                </p>
                                             ) : isFuture ? (
-                                                <div className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-amber-100 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400 text-sm font-semibold cursor-not-allowed select-none">
-                                                    <HourglassIcon className="w-4 h-4" />
-                                                    Coming Soon
-                                                </div>
+                                                <p className="flex cursor-not-allowed select-none items-center justify-center gap-2 rounded-lg bg-parade/[0.07] py-3 text-sm font-bold text-parade/60 dark:bg-white/[0.07] dark:text-white/55">
+                                                    <HourglassIcon className="h-4 w-4" />
+                                                    Coming soon
+                                                </p>
                                             ) : (
                                                 <>
                                                     {exam.access?.feePaid && (
@@ -317,24 +271,22 @@ export default function StudentExamsPage() {
                                                     <button
                                                         onClick={() => handleStartClick(exam)}
                                                         disabled={startMutation.isPending}
-                                                        className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl text-white text-sm font-semibold transition-all hover:opacity-90 disabled:opacity-60"
-                                                        style={{
-                                                            background: 'linear-gradient(135deg, #0b1b4a, #1f3a8a)',
-                                                        }}
+                                                        className={solid}
                                                     >
                                                         {startMutation.isPending ? (
-                                                            <Loader2 className="w-4 h-4 animate-spin" />
+                                                            <Loader2 className="h-4 w-4 animate-spin" />
                                                         ) : (
-                                                            <Play className="w-4 h-4" />
+                                                            <Play className="h-4 w-4" />
                                                         )}
-                                                        Start Exam
+                                                        Start exam
                                                     </button>
                                                 </>
                                             )}
                                         </div>
                                     </div>
-                                );
-                            })}
+                                </article>
+                            );
+                        })}
                     </div>
                 )}
             </div>

@@ -12,7 +12,7 @@ export default function ExamAccessNotice({ access }: { access: NonNullable<Exam[
     const pay = usePayExamFees();
     return (
         <div className="space-y-2">
-            <div className="flex items-start gap-2 p-3 rounded-xl bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-300 text-sm">
+            <div className="flex items-start gap-2 rounded-lg border border-braid/50 bg-braid/12 p-3 text-sm">
                 <Lock className="w-4 h-4 mt-0.5 flex-shrink-0" aria-hidden />
                 <span>{access.reason}</span>
             </div>
@@ -20,7 +20,7 @@ export default function ExamAccessNotice({ access }: { access: NonNullable<Exam[
                 <button
                     onClick={() => pay.mutate([user.id])}
                     disabled={pay.isPending}
-                    className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-blue-600 text-white text-sm font-semibold disabled:opacity-60"
+                    className="flex w-full items-center justify-center gap-2 rounded-lg bg-parade py-3 text-sm font-bold text-white disabled:opacity-60 dark:bg-braid dark:text-ink"
                 >
                     {pay.isPending ? (
                         <Loader2 className="w-4 h-4 animate-spin" aria-hidden />
