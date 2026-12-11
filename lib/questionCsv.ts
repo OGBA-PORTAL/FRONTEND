@@ -7,11 +7,19 @@ export type ParsedQuestion = {
 export type CsvProblem = { row: number; message: string };
 export type CsvResult = { questions: ParsedQuestion[]; problems: CsvProblem[]; total: number };
 
-/** Splits CSV text into rows of cells: handles quotes, doubled quotes, commas or semicolons, \r\n and a BOM. */
+/** The separator a file uses: whichever of comma, semicolon or tab is commonest in its first non-empty line. */
+export function detectDelimiter(text: string): ',' | ';' | '\t' {
+    const first = text.split(/\r\n|\n|\r/).find((l) => l.trim() !== '') ?? '';
+    const count = (d: string) => first.split(d).length - 1;
+    let best: ',' | ';' | '\t' = ',';
+    for (const d of [';', '\t'] as const) if (count(d) > count(best)) best = d;
+    return best;
+}
+
+/** Splits CSV text into rows of cells: handles quotes, doubled quotes, commas, semicolons or tabs, \r\n and a BOM. */
 export function splitCsv(input: string): string[][] {
     const text = input.replace(/^﻿/, '');
-    const firstLine = text.split(/\r?\n/, 1)[0] ?? '';
-    const delimiter = (firstLine.match(/;/g)?.length ?? 0) > (firstLine.match(/,/g)?.length ?? 0) ? ';' : ',';
+    const delimiter = detectDelimiter(text);
     const rows: string[][] = [];
     let row: string[] = [];
     let cell = '';
