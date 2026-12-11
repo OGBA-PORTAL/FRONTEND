@@ -34,6 +34,7 @@ export interface ChurchDuesRow {
     amountDue: number | null;
     amountPaid: number;
     paymentStatus: 'PENDING' | 'PAID' | null;
+    lastPaymentAt?: string | null;
     examsAllowedAt?: string | null;
 }
 export interface DuesPayment {
@@ -66,5 +67,17 @@ export function matchAmounts(
 
 export const formatDate = (d: string | null) =>
     d ? new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
+/** Date and time with am/pm, e.g. "11 Dec 2026, 3:42 pm", for knowing when money came in. */
+export const formatDateTime = (d: string | null) =>
+    d
+        ? new Date(d).toLocaleString('en-GB', {
+              day: 'numeric',
+              month: 'short',
+              year: 'numeric',
+              hour: 'numeric',
+              minute: '2-digit',
+              hour12: true,
+          })
+        : '';
 export const isOverdue = (y: Pick<DuesYear, 'dueDate'>, paid: boolean) =>
     !paid && !!y.dueDate && new Date(y.dueDate) < new Date(new Date().toDateString());

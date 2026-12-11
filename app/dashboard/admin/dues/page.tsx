@@ -8,7 +8,7 @@ import ProtectedRoute from '@/components/ProtectedRoute';
 import api from '@/lib/api';
 import { useToast } from '@/context/ToastContext';
 import DuesAmounts from '@/components/DuesAmounts';
-import { ChurchDuesRow, DuesYear, formatDate, isOverdue } from '@/lib/dues';
+import { ChurchDuesRow, DuesYear, formatDate, formatDateTime, isOverdue } from '@/lib/dues';
 import { apiMessage, money } from '@/lib/programmes';
 import { PageHead } from '@/components/dashboard/ui';
 
@@ -117,7 +117,14 @@ function YearDetail({ y }: { y: DuesYear }) {
                     <li key={key} className="px-4 py-4 sm:px-6">
                         <div className="grid gap-x-6 gap-y-3 sm:grid-cols-[minmax(0,1.5fr)_8rem_8rem_minmax(15rem,auto)] sm:items-center">
                             <div className="flex items-center justify-between gap-3 sm:block">
-                                <p className="font-semibold">{c.churchName}</p>
+                                <div>
+                                    <p className="font-semibold">{c.churchName}</p>
+                                    {c.lastPaymentAt && (
+                                        <p className="font-label text-[10px] tracking-wide text-parade/50 dark:text-white/45">
+                                            Last paid {formatDateTime(c.lastPaymentAt)}
+                                        </p>
+                                    )}
+                                </div>
                                 <span className="sm:hidden">
                                     {unset ? (
                                         <StatusTag tone="unset">No amount</StatusTag>
