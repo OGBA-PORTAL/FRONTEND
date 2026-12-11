@@ -1,6 +1,7 @@
 'use client';
 
 import ProtectedRoute from '@/components/ProtectedRoute';
+import { PageHead } from '@/components/dashboard/ui';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import api from '@/lib/api';
 import ProctorCell from '@/components/exam/ProctorCell';
@@ -201,173 +202,133 @@ export default function AdminResultsPage() {
 
     return (
         <ProtectedRoute allowedRoles={['SYSTEM_ADMIN', 'ASSOCIATION_OFFICER']}>
-            <div className="space-y-5 max-w-7xl mx-auto">
-                {/* Header */}
-                <div>
-                    <h1 className="text-2xl font-bold text-slate-800 dark:text-slate-200">Results & Reports</h1>
-                    <p className="text-slate-400 dark:text-slate-500 text-sm mt-0.5">
-                        All exam attempts across the association
-                    </p>
-                </div>
+            <div className="mx-auto max-w-7xl space-y-8">
+                <PageHead
+                    eyebrow="Every attempt, every church"
+                    title={
+                        <>
+                            Results<span className="text-braid">.</span>
+                        </>
+                    }
+                    action={
+                        submittableResults.length > 0 ? (
+                            <button
+                                onClick={() => setBulkModalOpen(true)}
+                                className="inline-flex items-center gap-2 rounded-lg bg-parade px-5 py-3 text-sm font-bold text-white active:scale-[0.97] dark:bg-braid dark:text-ink"
+                            >
+                                <ClipboardCheck className="h-4 w-4" />
+                                Bulk assessment
+                            </button>
+                        ) : undefined
+                    }
+                />
 
-                {/* Summary Cards */}
-                <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                {/* Scoreboard */}
+                <div className="grid grid-cols-2 overflow-hidden rounded-2xl border border-parade/12 bg-parade text-white dark:border-white/10 lg:grid-cols-4">
                     {[
-                        {
-                            label: 'Total Attempts',
-                            value: attempts.length,
-                            icon: BarChart3,
-                            color: 'from-blue-600 to-blue-800',
-                        },
-                        {
-                            label: 'Passed',
-                            value: totalPassed,
-                            icon: CheckCircle,
-                            color: 'from-emerald-500 to-emerald-700',
-                        },
-                        { label: 'Failed', value: totalFailed, icon: XCircle, color: 'from-red-500 to-red-700' },
-                        {
-                            label: 'Pass Rate',
-                            value: `${passRate}%`,
-                            icon: Trophy,
-                            color: 'from-amber-500 to-orange-600',
-                        },
-                    ].map(({ label, value, icon: Icon, color }) => (
+                        { label: 'Attempts', value: attempts.length, tone: 'text-white' },
+                        { label: 'Passed', value: totalPassed, tone: 'text-emerald-400' },
+                        { label: 'Failed', value: totalFailed, tone: 'text-red-400' },
+                        { label: 'Pass rate', value: `${passRate}%`, tone: 'text-braid-bright' },
+                    ].map((c) => (
                         <div
-                            key={label}
-                            className={`rounded-2xl p-5 text-white bg-gradient-to-br ${color} relative overflow-hidden`}
-                            style={{ boxShadow: '0 4px 20px rgba(0,0,0,0.12)' }}
+                            key={c.label}
+                            className="border-b border-r border-white/10 p-5 sm:p-6 lg:border-b-0 lg:last:border-r-0"
                         >
-                            <div className="absolute -right-3 -top-3 w-16 h-16 rounded-full bg-white/10" />
-                            <Icon className="w-5 h-5 text-white/70 mb-2" />
-                            <p className="text-3xl font-bold">{value}</p>
-                            <p className="text-white/70 text-xs mt-1">{label}</p>
+                            <p className="font-label text-[10px] uppercase tracking-[0.2em] text-white/55">{c.label}</p>
+                            <p className={`mt-2 font-display text-6xl font-black leading-none ${c.tone}`}>{c.value}</p>
                         </div>
                     ))}
                 </div>
 
-                {/* Church Performance Hierarchy */}
+                {/* Church league */}
                 {rankedChurches.length > 0 && (
-                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                        <div
-                            className="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-100 dark:border-slate-800"
-                            style={{ boxShadow: '0 2px 12px rgba(0,0,0,0.06)' }}
-                        >
-                            <h3 className="text-sm font-bold text-slate-800 dark:text-slate-200 mb-4 flex items-center gap-2">
-                                <Trophy className="w-4 h-4 text-emerald-500" /> Top Performing Churches
-                            </h3>
-                            <div className="space-y-3">
-                                {topChurches.map((church, idx) => (
-                                    <div
-                                        key={church.id}
-                                        className="flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50"
-                                    >
-                                        <div className="flex items-center gap-3">
-                                            <div className="w-6 h-6 rounded-full bg-emerald-100 dark:bg-emerald-900/30 flex items-center justify-center text-emerald-700 dark:text-emerald-400 text-xs font-bold">
-                                                {idx + 1}
-                                            </div>
-                                            <div>
-                                                <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">
-                                                    {church.name}
-                                                </p>
-                                                <p className="text-xs text-slate-500">
-                                                    {church.passed} passed / {church.total} total
-                                                </p>
-                                            </div>
-                                        </div>
-                                        <div className="text-right">
-                                            <span className="text-sm font-bold text-emerald-600 dark:text-emerald-400">
-                                                {church.passRate}%
+                    <div className="grid gap-x-10 gap-y-8 lg:grid-cols-2">
+                        {[
+                            {
+                                title: 'Leading churches',
+                                list: topChurches,
+                                bar: 'bg-emerald-500',
+                                start: (i: number) => i + 1,
+                            },
+                            {
+                                title: 'Need support',
+                                list: bottomChurches,
+                                bar: 'bg-red-500',
+                                start: (i: number) => rankedChurches.length - i,
+                            },
+                        ].map((g) => (
+                            <section key={g.title}>
+                                <h3 className="border-b-2 border-parade pb-3 font-display text-2xl font-black uppercase leading-none dark:border-white/70">
+                                    {g.title}
+                                </h3>
+                                <ul className="divide-y divide-parade/10 dark:divide-white/10">
+                                    {g.list.map((church, idx) => (
+                                        <li key={church.id} className="flex items-center gap-4 py-4">
+                                            <span className="w-10 font-display text-4xl font-black leading-none text-braid">
+                                                {String(g.start(idx)).padStart(2, '0')}
                                             </span>
-                                        </div>
-                                    </div>
-                                ))}
-                            </div>
-                        </div>
-
-                        <div
-                            className="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-100 dark:border-slate-800"
-                            style={{ boxShadow: '0 2px 12px rgba(0,0,0,0.06)' }}
-                        >
-                            <h3 className="text-sm font-bold text-slate-800 dark:text-slate-200 mb-4 flex items-center gap-2">
-                                <BarChart3 className="w-4 h-4 text-red-500" /> Needs Improvement
-                            </h3>
-                            <div className="space-y-3">
-                                {bottomChurches.map((church, idx) => (
-                                    <div
-                                        key={church.id}
-                                        className="flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50"
-                                    >
-                                        <div className="flex items-center gap-3">
-                                            <div className="w-6 h-6 rounded-full bg-red-100 dark:bg-red-900/30 flex items-center justify-center text-red-700 dark:text-red-400 text-xs font-bold">
-                                                {rankedChurches.length - idx}
-                                            </div>
-                                            <div>
-                                                <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">
-                                                    {church.name}
-                                                </p>
-                                                <p className="text-xs text-slate-500">
-                                                    {church.failed} failed / {church.total} total
+                                            <div className="min-w-0 flex-1">
+                                                <p className="truncate text-sm font-semibold">{church.name}</p>
+                                                <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-parade/10 dark:bg-white/10">
+                                                    <div
+                                                        className={`h-full rounded-full ${g.bar}`}
+                                                        style={{ width: `${church.passRate}%` }}
+                                                    />
+                                                </div>
+                                                <p className="mt-1.5 font-label text-[10px] uppercase tracking-[0.14em] text-parade/55 dark:text-white/45">
+                                                    {church.passed} passed · {church.failed} failed · {church.total} sat
                                                 </p>
                                             </div>
-                                        </div>
-                                        <div className="text-right">
-                                            <span className="text-sm font-bold text-red-600 dark:text-red-400">
-                                                {church.passRate}%
-                                            </span>
-                                        </div>
-                                    </div>
-                                ))}
-                            </div>
-                        </div>
+                                            <span className="font-display text-3xl font-black">{church.passRate}%</span>
+                                        </li>
+                                    ))}
+                                </ul>
+                            </section>
+                        ))}
                     </div>
                 )}
 
                 {/* Filters */}
-                <div className="flex flex-col md:flex-row gap-4 justify-between items-center">
-                    <div className="flex bg-slate-100 dark:bg-slate-800 p-1 rounded-xl w-full md:w-auto overflow-x-auto hide-scrollbar">
+                <div className="flex flex-wrap items-center justify-between gap-4">
+                    <div
+                        role="tablist"
+                        className="flex gap-1 overflow-x-auto rounded-xl bg-parade/[0.06] p-1 dark:bg-white/[0.06]"
+                    >
                         {['', 'PASSED', 'FAILED', 'PENDING'].map((status) => (
                             <button
                                 key={status}
+                                role="tab"
+                                aria-selected={filter === status}
                                 onClick={() => setFilter(status)}
-                                className={`px-4 py-2 rounded-lg text-sm font-semibold whitespace-nowrap transition-colors ${
+                                className={`whitespace-nowrap rounded-lg px-4 py-2 text-sm font-bold transition-colors ${
                                     filter === status
-                                        ? 'bg-white dark:bg-slate-700 text-blue-600 dark:text-blue-400 shadow-sm'
-                                        : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'
+                                        ? 'bg-parade text-white dark:bg-braid dark:text-ink'
+                                        : 'text-parade/60 hover:text-parade dark:text-white/55 dark:hover:text-white'
                                 }`}
                             >
                                 {status === ''
-                                    ? 'All Results'
+                                    ? 'All'
                                     : status === 'PENDING'
-                                      ? 'In Progress'
+                                      ? 'In progress'
                                       : status.charAt(0) + status.slice(1).toLowerCase()}
                             </button>
                         ))}
                     </div>
-                    <div className="relative w-full md:w-64">
-                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+                    <div className="relative w-full sm:w-72">
+                        <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-parade/40 dark:text-white/40" />
                         <input
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
-                            placeholder="Search name or exam..."
-                            className="w-full pl-9 pr-4 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-400 dark:text-slate-200 dark:placeholder-slate-500 transition-all shadow-sm"
+                            placeholder="Search name or exam"
+                            aria-label="Search results"
+                            className="h-11 w-full pl-10 pr-4 text-sm"
                         />
                     </div>
-                    {submittableResults.length > 0 && (
-                        <button
-                            onClick={() => setBulkModalOpen(true)}
-                            className="flex items-center gap-2 px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-sm font-bold shadow-lg shadow-indigo-600/20 transition-all whitespace-nowrap"
-                        >
-                            <ClipboardCheck className="w-4 h-4" /> Bulk Assessment Tool
-                        </button>
-                    )}
                 </div>
 
                 {/* Table */}
-                <div
-                    className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-100 dark:border-slate-800 overflow-hidden transition-colors"
-                    style={{ boxShadow: '0 2px 12px rgba(0,0,0,0.06)' }}
-                >
+                <div className="overflow-hidden rounded-2xl border border-parade/12 bg-white dark:border-white/10 dark:bg-white/[0.03]">
                     {isLoading ? (
                         <div className="p-12 text-center">
                             <Loader2 className="w-8 h-8 animate-spin text-blue-500 mx-auto mb-3" />
@@ -382,31 +343,31 @@ export default function AdminResultsPage() {
                         <div className="overflow-x-auto">
                             <table className="w-full">
                                 <thead>
-                                    <tr className="border-b border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50">
-                                        <th className="text-left px-5 py-3.5 text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                                    <tr className="border-b-2 border-parade bg-parade/[0.04] dark:border-white/70 dark:bg-white/[0.04]">
+                                        <th className="text-left px-3 py-3.5 font-label text-[10px] font-medium uppercase tracking-[0.18em] text-parade/60 dark:text-white/55">
                                             Member
                                         </th>
-                                        <th className="text-left px-5 py-3.5 text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                                        <th className="text-left px-3 py-3.5 font-label text-[10px] font-medium uppercase tracking-[0.18em] text-parade/60 dark:text-white/55">
                                             Exam
                                         </th>
-                                        <th className="text-left px-5 py-3.5 text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                                        <th className="text-left px-3 py-3.5 font-label text-[10px] font-medium uppercase tracking-[0.18em] text-parade/60 dark:text-white/55">
                                             Grade (%)
                                         </th>
-                                        <th className="text-left px-5 py-3.5 text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                                        <th className="text-left px-3 py-3.5 font-label text-[10px] font-medium uppercase tracking-[0.18em] text-parade/60 dark:text-white/55">
                                             Result
                                         </th>
-                                        <th className="text-left px-5 py-3.5 text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                                        <th className="text-left px-3 py-3.5 font-label text-[10px] font-medium uppercase tracking-[0.18em] text-parade/60 dark:text-white/55">
                                             Monitoring
                                         </th>
-                                        <th className="text-left px-5 py-3.5 text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                                        <th className="text-left px-3 py-3.5 font-label text-[10px] font-medium uppercase tracking-[0.18em] text-parade/60 dark:text-white/55">
                                             Date
                                         </th>
-                                        <th className="text-right px-5 py-3.5 text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                                        <th className="text-right px-3 py-3.5 font-label text-[10px] font-medium uppercase tracking-[0.18em] text-parade/60 dark:text-white/55">
                                             Actions
                                         </th>
                                     </tr>
                                 </thead>
-                                <tbody className="divide-y divide-slate-50 dark:divide-slate-800">
+                                <tbody className="divide-y divide-parade/10 dark:divide-white/10">
                                     {filtered.map((attempt) => {
                                         const isPassed = attemptPassed(attempt);
                                         const pending = attemptPending(attempt);
@@ -416,14 +377,9 @@ export default function AdminResultsPage() {
                                                 key={attempt.id}
                                                 className="hover:bg-slate-50/50 dark:hover:bg-slate-800/50 transition-colors"
                                             >
-                                                <td className="px-5 py-4">
+                                                <td className="px-3 py-4">
                                                     <div className="flex items-center gap-3">
-                                                        <div
-                                                            className="w-8 h-8 rounded-lg flex items-center justify-center text-white text-xs font-bold flex-shrink-0"
-                                                            style={{
-                                                                background: 'linear-gradient(135deg, #0b1b4a, #1f3a8a)',
-                                                            }}
-                                                        >
+                                                        <div className="w-9 h-9 rounded-lg flex items-center justify-center bg-parade text-braid-bright font-display text-sm font-black flex-shrink-0">
                                                             {attempt.users?.firstName?.[0]}
                                                             {attempt.users?.lastName?.[0]}
                                                         </div>
@@ -437,12 +393,12 @@ export default function AdminResultsPage() {
                                                         </div>
                                                     </div>
                                                 </td>
-                                                <td className="px-5 py-4">
+                                                <td className="px-3 py-4">
                                                     <p className="text-sm text-slate-600 dark:text-slate-400 font-medium">
                                                         {attempt.exams?.title ?? '—'}
                                                     </p>
                                                 </td>
-                                                <td className="px-5 py-4">
+                                                <td className="px-3 py-4">
                                                     {attempt.submittedAt ? (
                                                         <div className="flex items-center gap-2">
                                                             <div className="w-16 h-1.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
@@ -461,7 +417,7 @@ export default function AdminResultsPage() {
                                                         </span>
                                                     )}
                                                 </td>
-                                                <td className="px-5 py-4">
+                                                <td className="px-3 py-4">
                                                     {attempt.submittedAt ? (
                                                         <span
                                                             className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold ${attempt.isWithheld ? 'bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400' : pending ? 'bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400' : isPassed ? 'bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400' : 'bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400'}`}
@@ -489,10 +445,10 @@ export default function AdminResultsPage() {
                                                         </span>
                                                     )}
                                                 </td>
-                                                <td className="px-5 py-4">
+                                                <td className="px-3 py-4">
                                                     <ProctorCell attempt={attempt} />
                                                 </td>
-                                                <td className="px-5 py-4">
+                                                <td className="px-3 py-4">
                                                     <span className="text-sm text-slate-400 dark:text-slate-500 whitespace-nowrap">
                                                         {attempt.submittedAt
                                                             ? new Date(attempt.submittedAt).toLocaleString('en-US', {
@@ -506,7 +462,7 @@ export default function AdminResultsPage() {
                                                             : '—'}
                                                     </span>
                                                 </td>
-                                                <td className="px-5 py-4 text-right">
+                                                <td className="px-3 py-4 text-right">
                                                     <div className="flex items-center justify-end gap-2">
                                                         <button
                                                             onClick={() => handleReview(attempt.id)}

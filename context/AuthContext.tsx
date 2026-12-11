@@ -14,6 +14,8 @@ interface AuthContextType {
     login: (raNumber: string, password: string) => Promise<void>;
     logout: () => Promise<void>;
     hasRole: (...roles: UserRole[]) => boolean;
+    /** Re-reads the signed-in user, e.g. after they change their name. */
+    refreshUser: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | null>(null);
@@ -101,6 +103,15 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         router.push('/login');
     };
 
+    const refreshUser = async () => {
+        try {
+            const res = await api.get('/users/me');
+            setUser(res.data.data.user);
+        } catch {
+            /* the central interceptor handles a 401 */
+        }
+    };
+
     const hasRole = (...roles: UserRole[]) => {
         return user ? roles.includes(user.role) : false;
     };
@@ -115,6 +126,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
                 login,
                 logout,
                 hasRole,
+                refreshUser,
             }}
         >
             {children}

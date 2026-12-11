@@ -1,88 +1,78 @@
 'use client';
 
-import ProtectedRoute from '@/components/ProtectedRoute';
-import { useAuth } from '@/context/AuthContext';
-import { Shield, Info, ChevronRight } from 'lucide-react';
 import Link from 'next/link';
+import { ArrowUpRight } from 'lucide-react';
+import ProtectedRoute from '@/components/ProtectedRoute';
+import { PageHead } from '@/components/dashboard/ui';
+import { useAuth } from '@/context/AuthContext';
 
 export default function AdminSettingsPage() {
     const { user } = useAuth();
 
     return (
         <ProtectedRoute allowedRoles={['SYSTEM_ADMIN', 'ASSOCIATION_OFFICER']}>
-            <div className="max-w-2xl mx-auto space-y-6">
-                <div>
-                    <h1 className="text-2xl font-bold text-slate-800 dark:text-slate-200">Settings</h1>
-                    <p className="text-slate-400 dark:text-slate-500 text-sm mt-0.5">
-                        Portal configuration and preferences
-                    </p>
-                </div>
+            <div className="mx-auto max-w-4xl space-y-10">
+                <PageHead
+                    eyebrow="Portal and account"
+                    title={
+                        <>
+                            Settings<span className="text-braid">.</span>
+                        </>
+                    }
+                />
 
-                {/* Portal Info */}
-                <div
-                    className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-100 dark:border-slate-800 overflow-hidden transition-colors"
-                    style={{ boxShadow: '0 2px 12px rgba(0,0,0,0.06)' }}
-                >
-                    <div className="flex items-center gap-3 px-5 py-4 border-b border-slate-100 dark:border-slate-800">
-                        <div className="w-8 h-8 rounded-lg bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center">
-                            <Info className="w-4 h-4 text-blue-600 dark:text-blue-400" />
-                        </div>
-                        <h2 className="font-bold text-slate-800 dark:text-slate-200">Portal Information</h2>
-                    </div>
-                    <div className="divide-y divide-slate-50 dark:divide-slate-800">
+                <section className="grid gap-6 border-t-2 border-parade pt-6 dark:border-white/70 lg:grid-cols-[14rem_1fr] lg:gap-10">
+                    <h3 className="font-display text-3xl font-black uppercase leading-none">This portal</h3>
+                    <dl className="divide-y divide-parade/10 dark:divide-white/10">
                         {[
-                            { label: 'Portal Name', value: 'OGBA Royal Ambassadors Portal' },
-                            { label: 'Your Role', value: user?.role?.replace(/_/g, ' ') ?? '—' },
-                            { label: 'Your RA Number', value: user?.raNumber ?? '—' },
+                            { label: 'Portal', value: 'OGBA Royal Ambassadors Portal' },
+                            { label: 'Your role', value: user?.role?.replace(/_/g, ' ').toLowerCase() ?? '—' },
+                            { label: 'Your RA number', value: user?.raNumber ?? '—' },
                         ].map(({ label, value }) => (
-                            <div key={label} className="flex items-center justify-between px-5 py-3.5">
-                                <span className="text-sm text-slate-500 dark:text-slate-400">{label}</span>
-                                <span className="text-sm font-semibold text-slate-700 dark:text-slate-300">
-                                    {value}
-                                </span>
+                            <div
+                                key={label}
+                                className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 py-3.5"
+                            >
+                                <dt className="font-label text-[11px] uppercase tracking-[0.18em] text-parade/55 dark:text-white/50">
+                                    {label}
+                                </dt>
+                                <dd className="break-all text-sm font-semibold capitalize">{value}</dd>
                             </div>
                         ))}
-                    </div>
-                </div>
+                    </dl>
+                </section>
 
-                {/* Account */}
-                <div
-                    className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-100 dark:border-slate-800 overflow-hidden transition-colors"
-                    style={{ boxShadow: '0 2px 12px rgba(0,0,0,0.06)' }}
-                >
-                    <div className="flex items-center gap-3 px-5 py-4 border-b border-slate-100 dark:border-slate-800">
-                        <div className="w-8 h-8 rounded-lg bg-purple-100 dark:bg-purple-900/30 flex items-center justify-center">
-                            <Shield className="w-4 h-4 text-purple-600 dark:text-purple-400" />
-                        </div>
-                        <h2 className="font-bold text-slate-800 dark:text-slate-200">Account</h2>
-                    </div>
-                    <div className="divide-y divide-slate-50 dark:divide-slate-800">
-                        <Link
-                            href="/dashboard/admin/profile"
-                            className="flex items-center justify-between px-5 py-4 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
-                        >
-                            <div>
-                                <p className="text-sm font-semibold text-slate-700 dark:text-slate-300">Edit Profile</p>
-                                <p className="text-xs text-slate-400 dark:text-slate-500 mt-0.5">Update your name</p>
-                            </div>
-                            <ChevronRight className="w-4 h-4 text-slate-400" />
-                        </Link>
-                        <Link
-                            href="/dashboard/admin/profile"
-                            className="flex items-center justify-between px-5 py-4 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
-                        >
-                            <div>
-                                <p className="text-sm font-semibold text-slate-700 dark:text-slate-300">
-                                    Change Password
-                                </p>
-                                <p className="text-xs text-slate-400 dark:text-slate-500 mt-0.5">
-                                    Update your login password
-                                </p>
-                            </div>
-                            <ChevronRight className="w-4 h-4 text-slate-400" />
-                        </Link>
-                    </div>
-                </div>
+                <section className="grid gap-6 border-t-2 border-parade pt-6 dark:border-white/70 lg:grid-cols-[14rem_1fr] lg:gap-10">
+                    <h3 className="font-display text-3xl font-black uppercase leading-none">Your account</h3>
+                    <ul className="divide-y divide-parade/10 dark:divide-white/10">
+                        {[
+                            {
+                                href: '/dashboard/admin/profile',
+                                title: 'Name and appearance',
+                                text: 'Change how your name shows and pick light or dark.',
+                            },
+                            {
+                                href: '/dashboard/admin/profile#password',
+                                title: 'Password',
+                                text: 'Choose a new password for signing in.',
+                            },
+                        ].map((l) => (
+                            <li key={l.title}>
+                                <Link href={l.href} className="group flex items-center justify-between gap-4 py-4">
+                                    <span>
+                                        <span className="block font-display text-2xl font-extrabold uppercase leading-tight">
+                                            {l.title}
+                                        </span>
+                                        <span className="mt-0.5 block text-sm text-parade/60 dark:text-white/50">
+                                            {l.text}
+                                        </span>
+                                    </span>
+                                    <ArrowUpRight className="h-5 w-5 shrink-0 text-parade/30 transition-all group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-braid dark:text-white/30" />
+                                </Link>
+                            </li>
+                        ))}
+                    </ul>
+                </section>
             </div>
         </ProtectedRoute>
     );

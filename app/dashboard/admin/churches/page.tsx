@@ -7,7 +7,7 @@ import Pager from '@/components/Pager';
 import { PAGE_SIZE, useMemberPage } from '@/lib/members';
 import { Church } from '@/lib/types';
 import { useState } from 'react';
-import { Church as ChurchIcon, Search, Users, MapPin, Hash, Loader2, X, Award, Shield } from 'lucide-react';
+import { Search, MapPin, Loader2, X, ArrowUpRight } from 'lucide-react';
 
 function ChurchMembersList({ churchId }: { churchId: string }) {
     const [page, setPage] = useState(1);
@@ -16,75 +16,55 @@ function ChurchMembersList({ churchId }: { churchId: string }) {
 
     if (isLoading)
         return (
-            <div className="py-8 flex justify-center">
-                <Loader2 className="w-6 h-6 animate-spin text-blue-500" />
+            <div className="flex justify-center py-10">
+                <Loader2 className="h-6 w-6 animate-spin text-braid" />
             </div>
         );
 
-    if (churchMembers.length === 0) {
+    if (churchMembers.length === 0)
         return (
-            <div className="text-center py-8 bg-slate-50 dark:bg-slate-800/50 rounded-xl border border-dashed border-slate-200 dark:border-slate-700">
-                <Users className="w-8 h-8 text-slate-300 dark:text-slate-600 mx-auto mb-2" />
-                <p className="text-sm font-medium text-slate-500 dark:text-slate-400">
-                    No members registered in this church yet
-                </p>
-            </div>
+            <p className="py-10 text-center text-sm text-parade/60 dark:text-white/50">
+                No members registered in this church yet.
+            </p>
         );
-    }
 
     return (
-        <div className="space-y-2">
-            {churchMembers.map((member) => (
-                <div
-                    key={member.id}
-                    className="flex items-center gap-3 p-3 rounded-xl border border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900 transition-colors hover:border-blue-200 dark:hover:border-blue-800/50"
-                >
-                    <div
-                        className="w-10 h-10 rounded-xl flex items-center justify-center font-bold text-sm text-white flex-shrink-0"
-                        style={{
-                            background:
-                                member.role === 'CHURCH_ADMIN'
-                                    ? 'linear-gradient(135deg, #10b981, #059669)'
-                                    : 'linear-gradient(135deg, #3b82f6, #2563eb)',
-                        }}
-                    >
-                        {member.firstName?.[0]}
-                        {member.lastName?.[0]}
-                    </div>
-                    <div className="flex-1 min-w-0">
-                        <p className="font-semibold text-sm text-slate-800 dark:text-slate-200 truncate">
-                            {member.firstName} {member.lastName}
-                        </p>
-                        <div className="flex items-center gap-2 mt-0.5 text-xs text-slate-500 dark:text-slate-400 flex-wrap">
-                            <span>{member.raNumber}</span>
-                            {member.role === 'CHURCH_ADMIN' ? (
-                                <span className="flex items-center gap-1 text-emerald-600 dark:text-emerald-400 font-medium">
-                                    <Shield className="w-3 h-3" />
-                                    Admin
-                                </span>
-                            ) : (
-                                member.ranks && (
-                                    <span className="flex items-center gap-1 text-amber-600 dark:text-amber-500 font-medium">
-                                        <Award className="w-3 h-3" />
-                                        {member.ranks.name}
-                                    </span>
-                                )
-                            )}
+        <div>
+            <ul className="divide-y divide-parade/10 dark:divide-white/10">
+                {churchMembers.map((member) => (
+                    <li key={member.id} className="flex items-center gap-4 py-3.5">
+                        <span className="w-9 text-center font-display text-3xl font-black leading-none text-braid">
+                            {member.role === 'CHURCH_ADMIN'
+                                ? '★'
+                                : member.ranks?.level != null
+                                  ? String(member.ranks.level).padStart(2, '0')
+                                  : '–'}
+                        </span>
+                        <div className="min-w-0 flex-1">
+                            <p className="truncate text-sm font-semibold">
+                                {member.firstName} {member.lastName}
+                            </p>
+                            <p className="truncate font-label text-[10px] uppercase tracking-[0.14em] text-parade/55 dark:text-white/45">
+                                {member.raNumber} ·{' '}
+                                {member.role === 'CHURCH_ADMIN'
+                                    ? 'Church admin'
+                                    : (member.ranks?.name ?? 'No rank yet')}
+                            </p>
                         </div>
-                    </div>
-                    <div
-                        className={`px-2 py-1 flex-shrink-0 text-[10px] font-bold rounded uppercase tracking-wider ${
-                            member.status === 'ACTIVE'
-                                ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400'
-                                : member.status === 'SUSPENDED'
-                                  ? 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400'
-                                  : 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400'
-                        }`}
-                    >
-                        {member.status}
-                    </div>
-                </div>
-            ))}
+                        <span
+                            className={`rounded-full px-2.5 py-1 font-label text-[10px] uppercase tracking-[0.14em] ${
+                                member.status === 'ACTIVE'
+                                    ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400'
+                                    : member.status === 'SUSPENDED'
+                                      ? 'bg-red-500/15 text-red-700 dark:text-red-400'
+                                      : 'bg-braid/20 text-parade dark:text-braid-bright'
+                            }`}
+                        >
+                            {member.status}
+                        </span>
+                    </li>
+                ))}
+            </ul>
             <Pager page={page} pageSize={PAGE_SIZE} total={data?.total ?? 0} onPage={setPage} />
         </div>
     );
@@ -96,10 +76,7 @@ export default function AdminChurchesPage() {
 
     const { data: churches = [], isLoading } = useQuery<Church[]>({
         queryKey: ['churches'],
-        queryFn: async () => {
-            const res = await api.get('/churches');
-            return res.data.data.churches;
-        },
+        queryFn: async () => (await api.get('/churches')).data.data.churches,
     });
 
     const filtered = churches.filter(
@@ -111,153 +88,121 @@ export default function AdminChurchesPage() {
 
     return (
         <ProtectedRoute allowedRoles={['SYSTEM_ADMIN', 'ASSOCIATION_OFFICER']}>
-            <div className="space-y-5 max-w-7xl mx-auto">
-                {/* Header */}
-                <div>
-                    <h1 className="text-2xl font-bold text-slate-800 dark:text-slate-200">Churches</h1>
-                    <p className="text-slate-400 dark:text-slate-500 text-sm mt-0.5">
-                        {churches.length} registered assemblies
-                    </p>
-                </div>
-
-                {/* Search */}
-                <div
-                    className="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-100 dark:border-slate-800 transition-colors"
-                    style={{ boxShadow: '0 2px 12px rgba(0,0,0,0.06)' }}
-                >
-                    <div className="relative">
-                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+            <div className="mx-auto max-w-6xl space-y-8">
+                <div className="flex flex-wrap items-end justify-between gap-6">
+                    <div className="flex items-end gap-5">
+                        <span className="font-display text-[7rem] font-black leading-[0.8] text-braid sm:text-[9rem]">
+                            {isLoading ? '–' : churches.length}
+                        </span>
+                        <div className="pb-2">
+                            <p className="font-label text-[11px] uppercase tracking-[0.24em] text-braid">Registered</p>
+                            <h2 className="mt-1 font-display text-4xl font-black uppercase leading-[0.92] sm:text-5xl">
+                                Assemblies
+                            </h2>
+                        </div>
+                    </div>
+                    <div className="relative w-full sm:w-80">
+                        <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-parade/40 dark:text-white/40" />
                         <input
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
-                            placeholder="Search by church name or code..."
-                            className="w-full pl-9 pr-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-400 dark:text-slate-200 dark:placeholder-slate-500 transition-all"
+                            placeholder="Search name or code"
+                            aria-label="Search churches"
+                            className="h-12 w-full pl-10 pr-4 text-sm"
                         />
                     </div>
                 </div>
+                <div className="h-0.5 bg-parade dark:bg-white/70" />
 
-                {/* Grid */}
                 {isLoading ? (
-                    <div className="flex items-center justify-center py-20">
-                        <Loader2 className="w-8 h-8 animate-spin text-blue-500" />
+                    <div className="flex justify-center py-20">
+                        <Loader2 className="h-8 w-8 animate-spin text-braid" />
                     </div>
                 ) : filtered.length === 0 ? (
-                    <div className="bg-white dark:bg-slate-900 rounded-2xl p-16 text-center border border-slate-100 dark:border-slate-800 transition-colors">
-                        <ChurchIcon className="w-12 h-12 text-slate-200 dark:text-slate-700 mx-auto mb-3" />
-                        <p className="text-slate-500 dark:text-slate-400 font-medium">No churches found</p>
+                    <div className="py-16 text-center">
+                        <p className="font-display text-4xl font-black uppercase">No church found</p>
+                        <p className="mt-2 text-sm text-parade/60 dark:text-white/50">Try another name or code.</p>
                     </div>
                 ) : (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                    <ul className="divide-y divide-parade/10 dark:divide-white/10">
                         {filtered.map((church) => (
-                            <button
-                                key={church.id}
-                                onClick={() => setSelected(church)}
-                                className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-100 dark:border-slate-800 p-5 text-left hover:shadow-md hover:border-blue-200 dark:hover:border-blue-800 transition-all group"
-                                style={{ boxShadow: '0 2px 12px rgba(0,0,0,0.06)' }}
-                            >
-                                {/* Icon */}
-                                <div
-                                    className="w-12 h-12 rounded-2xl flex items-center justify-center mb-4 transition-colors"
-                                    style={{ background: 'linear-gradient(135deg, #eff6ff, #dbeafe)' }}
+                            <li key={church.id}>
+                                <button
+                                    onClick={() => setSelected(church)}
+                                    className="group flex w-full items-center gap-4 py-5 text-left sm:gap-8"
                                 >
-                                    <ChurchIcon className="w-6 h-6 text-blue-600" />
-                                </div>
-                                <h3 className="font-bold text-slate-800 dark:text-slate-200 text-sm leading-snug mb-1 group-hover:text-blue-700 dark:group-hover:text-blue-400 transition-colors">
-                                    {church.name}
-                                </h3>
-                                <div className="flex items-center gap-1.5 text-xs text-slate-400 dark:text-slate-500 mb-3">
-                                    <Hash className="w-3 h-3" />
-                                    <span className="font-mono">{church.code}</span>
-                                </div>
-                                {church.address && (
-                                    <div className="flex items-start gap-1.5 text-xs text-slate-400 dark:text-slate-500">
-                                        <MapPin className="w-3 h-3 mt-0.5 flex-shrink-0" />
-                                        <span className="line-clamp-2">{church.address}</span>
-                                    </div>
-                                )}
-                                <div className="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
-                                    <Users className="w-3.5 h-3.5 text-blue-400" />
-                                    <span>View members</span>
-                                </div>
-                            </button>
+                                    <span className="w-24 shrink-0 font-display text-3xl font-black uppercase leading-none text-parade/35 transition-colors group-hover:text-braid dark:text-white/30 sm:w-32 sm:text-4xl">
+                                        {church.code}
+                                    </span>
+                                    <span className="min-w-0 flex-1">
+                                        <span className="block truncate font-display text-2xl font-extrabold uppercase leading-tight sm:text-3xl">
+                                            {church.name}
+                                        </span>
+                                        {church.address && (
+                                            <span className="mt-1 flex items-center gap-1.5 truncate text-sm text-parade/55 dark:text-white/45">
+                                                <MapPin className="h-3.5 w-3.5 shrink-0" />
+                                                {church.address}
+                                            </span>
+                                        )}
+                                    </span>
+                                    <ArrowUpRight className="h-5 w-5 shrink-0 text-parade/30 transition-all group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-braid dark:text-white/30" />
+                                </button>
+                            </li>
                         ))}
-                    </div>
+                    </ul>
                 )}
             </div>
 
-            {/* Church Detail Modal */}
             {selected && (
-                <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-                    <div className="bg-white dark:bg-slate-900 rounded-3xl shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col transition-colors">
-                        <div className="flex items-center justify-between p-6 border-b border-slate-100 dark:border-slate-800 flex-shrink-0">
-                            <div className="flex items-center gap-4">
-                                <div
-                                    className="w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0"
-                                    style={{ background: 'linear-gradient(135deg, #0b1b4a, #1f3a8a)' }}
-                                >
-                                    <ChurchIcon className="w-6 h-6 text-white" />
-                                </div>
-                                <div>
-                                    <h2 className="text-xl font-bold text-slate-800 dark:text-slate-200 leading-snug">
-                                        {selected.name}
-                                    </h2>
-                                    <div className="flex items-center gap-3 mt-1">
-                                        <p className="text-slate-500 dark:text-slate-400 text-sm font-mono flex items-center gap-1">
-                                            <Hash className="w-3.5 h-3.5" />
-                                            {selected.code}
-                                        </p>
-                                        <p className="text-blue-500 text-sm font-medium flex items-center gap-1">
-                                            <Users className="w-3.5 h-3.5" />
-                                            Members below
-                                        </p>
-                                    </div>
-                                </div>
+                <div className="dash-theme font-body fixed inset-0 z-50 flex justify-end bg-ink/70 backdrop-blur-sm animate-in fade-in duration-200">
+                    <div className="absolute inset-0" onClick={() => setSelected(null)} />
+                    <aside className="relative flex h-full w-full max-w-xl flex-col bg-chalk text-parade shadow-2xl animate-in slide-in-from-right duration-300 dark:bg-[#07102b] dark:text-slate-200">
+                        <div className="flex items-start justify-between bg-parade px-6 py-5 text-white">
+                            <div className="min-w-0">
+                                <p className="font-label text-[11px] uppercase tracking-[0.24em] text-braid">
+                                    Church · {selected.code}
+                                </p>
+                                <h2 className="mt-1 font-display text-4xl font-black uppercase leading-[0.9]">
+                                    {selected.name}
+                                </h2>
                             </div>
                             <button
                                 onClick={() => setSelected(null)}
-                                className="w-8 h-8 flex items-center justify-center rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors"
+                                aria-label="Close"
+                                className="rounded-lg p-2 hover:bg-white/10"
                             >
-                                <X className="w-4 h-4 text-slate-500 dark:text-slate-400" />
+                                <X className="h-5 w-5" />
                             </button>
                         </div>
-
-                        <div className="flex-1 overflow-y-auto p-6 space-y-6">
-                            {/* Church Info */}
-                            <div className="bg-slate-50 dark:bg-slate-800/50 rounded-2xl p-4 border border-slate-100 dark:border-slate-800 grid gap-3 sm:grid-cols-2">
+                        <div className="flex-1 space-y-8 overflow-y-auto px-6 py-7">
+                            <dl className="divide-y divide-parade/10 dark:divide-white/10">
                                 {[
-                                    { label: 'Address', value: selected.address ?? 'Not provided' },
-                                    { label: 'Phone', value: selected.phone ?? 'Not provided' },
-                                    { label: 'Email', value: selected.email ?? 'Not provided' },
+                                    { label: 'Address', value: selected.address },
+                                    { label: 'Phone', value: selected.phone },
+                                    { label: 'Email', value: selected.email },
                                 ].map(({ label, value }) => (
-                                    <div key={label}>
-                                        <p className="text-xs text-slate-400 dark:text-slate-500 mb-0.5">{label}</p>
-                                        <p className="text-sm font-medium text-slate-700 dark:text-slate-300 truncate">
-                                            {value}
-                                        </p>
+                                    <div key={label} className="flex justify-between gap-6 py-3">
+                                        <dt className="font-label text-[11px] uppercase tracking-[0.18em] text-parade/55 dark:text-white/50">
+                                            {label}
+                                        </dt>
+                                        <dd className="min-w-0 break-words text-right text-sm font-semibold">
+                                            {value ?? (
+                                                <span className="font-normal text-parade/40 dark:text-white/35">
+                                                    Not provided
+                                                </span>
+                                            )}
+                                        </dd>
                                     </div>
                                 ))}
-                            </div>
-
-                            {/* Members List */}
-                            <div>
-                                <h3 className="text-sm font-bold text-slate-800 dark:text-slate-200 mb-4 flex items-center gap-2">
-                                    <Users className="w-4 h-4 text-blue-500" />
-                                    Church Members
+                            </dl>
+                            <section>
+                                <h3 className="border-b-2 border-parade pb-3 font-display text-2xl font-black uppercase leading-none dark:border-white/70">
+                                    Members
                                 </h3>
-
                                 <ChurchMembersList churchId={selected.id} />
-                            </div>
+                            </section>
                         </div>
-
-                        <div className="p-6 border-t border-slate-100 dark:border-slate-800 flex-shrink-0">
-                            <button
-                                onClick={() => setSelected(null)}
-                                className="w-full py-3 rounded-xl border-2 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 text-sm font-semibold hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
-                            >
-                                Close Window
-                            </button>
-                        </div>
-                    </div>
+                    </aside>
                 </div>
             )}
         </ProtectedRoute>
