@@ -1,5 +1,6 @@
 'use client';
 
+import Loader from '@/components/Loader';
 import { use, useState } from 'react';
 import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
@@ -61,7 +62,7 @@ export default function JoinOrganisationPage({ params }: { params: Promise<{ tok
     if (org.isLoading)
         return (
             <AuthCard eyebrow="One moment" title="Checking link">
-                <Loader2 className="mx-auto h-6 w-6 animate-spin text-braid" />
+                <Loader />
             </AuthCard>
         );
     if (org.isError)

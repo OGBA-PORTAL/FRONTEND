@@ -1,8 +1,9 @@
 'use client';
 
+import Loader from '@/components/Loader';
 import { useMemo, useState } from 'react';
 import { motion } from 'motion/react';
-import { CheckCircle2, Loader2, Search, Wallet } from 'lucide-react';
+import { CheckCircle2, Search, Wallet } from 'lucide-react';
 import Pager from '@/components/Pager';
 import { useDebounced } from '@/lib/members';
 import PayChoice from '@/components/PayChoice';
@@ -187,7 +188,7 @@ export default function ExamFeesTable({ churchId, canRecord }: { churchId?: stri
 
                 {active.isLoading ? (
                     <div className="flex justify-center p-12">
-                        <Loader2 className="h-6 w-6 animate-spin text-braid" aria-hidden />
+                        <Loader />
                     </div>
                 ) : tab === 'TO_PAY' ? (
                     rows.length === 0 ? (

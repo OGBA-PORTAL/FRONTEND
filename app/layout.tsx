@@ -4,6 +4,7 @@ import './globals.css';
 import { AuthProvider } from '@/context/AuthContext';
 import QueryProvider from '@/components/QueryProvider';
 import { ThemeProvider } from '@/components/ThemeProvider';
+import { ConfirmProvider } from '@/context/ConfirmContext';
 import { ToastProvider } from '@/context/ToastContext';
 
 const inter = Inter({ subsets: ['latin'] });
@@ -20,7 +21,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 <QueryProvider>
                     <AuthProvider>
                         <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
-                            <ToastProvider>{children}</ToastProvider>
+                            <ToastProvider>
+                                <ConfirmProvider>{children}</ConfirmProvider>
+                            </ToastProvider>
                         </ThemeProvider>
                     </AuthProvider>
                 </QueryProvider>

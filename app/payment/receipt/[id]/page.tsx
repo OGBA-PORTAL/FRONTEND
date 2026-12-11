@@ -1,5 +1,6 @@
 'use client';
 
+import Loader from '@/components/Loader';
 import '@/components/landing/fonts';
 import { useRef, useState } from 'react';
 import { useParams } from 'next/navigation';
@@ -97,7 +98,7 @@ function ReceiptView() {
     if (isLoading)
         return (
             <div className="mt-20 flex justify-center">
-                <Loader2 className="h-6 w-6 animate-spin text-braid" aria-hidden />
+                <Loader />
             </div>
         );
     if (isError || !data)

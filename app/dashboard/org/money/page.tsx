@@ -1,7 +1,7 @@
 'use client';
 
+import Loader from '@/components/Loader';
 import { useQuery } from '@tanstack/react-query';
-import { Loader2 } from 'lucide-react';
 import ProtectedRoute from '@/components/ProtectedRoute';
 import { PageHead } from '@/components/dashboard/ui';
 import api from '@/lib/api';
@@ -123,11 +123,7 @@ export default function OrgMoneyPage() {
         <ProtectedRoute allowedRoles={['ORG_ADMIN']}>
             <div className="mx-auto max-w-5xl space-y-6">
                 <PageHead eyebrow="Organisation portal" title="Money" />
-                {money$.data ? (
-                    <OrgMoneyView data={money$.data} />
-                ) : (
-                    <Loader2 className="h-5 w-5 animate-spin text-braid" />
-                )}
+                {money$.data ? <OrgMoneyView data={money$.data} /> : <Loader />}
             </div>
         </ProtectedRoute>
     );

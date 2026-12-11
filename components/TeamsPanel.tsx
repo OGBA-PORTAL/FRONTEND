@@ -1,5 +1,6 @@
 'use client';
 
+import Loader from '@/components/Loader';
 import PayChoice from '@/components/PayChoice';
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -7,6 +8,7 @@ import { Crown, Loader2, Pencil, Trash2, UsersRound, Wallet, X } from 'lucide-re
 import api from '@/lib/api';
 import { usePayOnline } from '@/lib/payments';
 import { useToast } from '@/context/ToastContext';
+import { useConfirm } from '@/context/ConfirmContext';
 import RegistrationFields from '@/components/RegistrationFields';
 import {
     Programme,
@@ -26,6 +28,7 @@ const input = 'w-full px-3.5 py-2.5 text-sm';
 export default function TeamsPanel({ programme, scope }: { programme: Programme; scope: 'association' | 'church' }) {
     const qc = useQueryClient();
     const toast = useToast();
+    const confirm = useConfirm();
     const id = programme.id;
     const refresh = () => {
         qc.invalidateQueries({ queryKey: ['programme', id] });
@@ -84,7 +87,7 @@ export default function TeamsPanel({ programme, scope }: { programme: Programme;
                 )}
             </div>
             {teams.isLoading ? (
-                <Loader2 className="h-5 w-5 animate-spin text-braid" />
+                <Loader />
             ) : list.length === 0 ? (
                 <p className="text-sm text-parade/60 dark:text-white/50">
                     Your church has not entered yet. A team has {min} to {max} members.
@@ -122,10 +125,17 @@ export default function TeamsPanel({ programme, scope }: { programme: Programme;
                                             )}
                                             {!locked && Number(t.amountPaid) === 0 && (
                                                 <button
-                                                    onClick={() =>
-                                                        window.confirm(`Withdraw ${t.name} from this event?`) &&
-                                                        withdraw.mutate(t.id)
-                                                    }
+                                                    onClick={async () => {
+                                                        if (
+                                                            await confirm({
+                                                                title: `Withdraw ${t.name}?`,
+                                                                message: 'The team will be taken out of this event.',
+                                                                confirmLabel: 'Withdraw',
+                                                                tone: 'danger',
+                                                            })
+                                                        )
+                                                            withdraw.mutate(t.id);
+                                                    }}
                                                     aria-label={`Withdraw ${t.name}`}
                                                     className="rounded-lg p-1.5 opacity-60 hover:bg-red-500/10 hover:text-red-600 hover:opacity-100"
                                                 >

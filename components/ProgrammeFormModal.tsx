@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Award, CalendarDays, Flag, ImagePlus, Landmark, Loader2, Medal, Sun, Tent, Users, X } from 'lucide-react';
 import api from '@/lib/api';
 import { useToast } from '@/context/ToastContext';
+import { useConfirm } from '@/context/ConfirmContext';
 import ProgrammeTicket from '@/components/ProgrammeTicket';
 import DateTimeField from '@/components/DateTimeField';
 import QuestionBuilder from '@/components/QuestionBuilder';
@@ -96,6 +97,7 @@ export default function ProgrammeFormModal({
     onSaved: () => void;
 }) {
     const toast = useToast();
+    const confirm = useConfirm();
     const [busy, setBusy] = useState(false);
     const [file, setFile] = useState<File | null>(null);
     const [filePreview, setFilePreview] = useState<string | null>(null);
@@ -122,9 +124,18 @@ export default function ProgrammeFormModal({
     });
     const [initial] = useState(f);
     const dirty = JSON.stringify(f) !== JSON.stringify(initial) || !!file;
-    const requestClose = () => {
+    const requestClose = async () => {
         if (busy) return;
-        if (dirty && !window.confirm('Discard your changes?')) return;
+        if (
+            dirty &&
+            !(await confirm({
+                title: 'Discard your changes?',
+                message: 'What you changed here has not been saved.',
+                confirmLabel: 'Discard',
+                tone: 'danger',
+            }))
+        )
+            return;
         onClose();
     };
     const set = <K extends keyof typeof f>(k: K, v: (typeof f)[K]) => setF((s) => ({ ...s, [k]: v }));

@@ -1,9 +1,9 @@
 'use client';
 
+import Loader from '@/components/Loader';
 import ProtectedRoute from '@/components/ProtectedRoute';
 import ProgrammeTicket from '@/components/ProgrammeTicket';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Loader2 } from 'lucide-react';
 import api from '@/lib/api';
 import { useAuth } from '@/context/AuthContext';
 import { useToast } from '@/context/ToastContext';
@@ -110,7 +110,7 @@ export default function MemberProgrammesPage() {
                 />
                 <div className="h-0.5 bg-parade dark:bg-white/70" />
                 {isLoading ? (
-                    <Loader2 className="h-6 w-6 animate-spin text-braid" />
+                    <Loader />
                 ) : programmes.length === 0 ? (
                     <div className="py-12 text-center">
                         <p className="font-display text-4xl font-black uppercase">Nothing yet</p>

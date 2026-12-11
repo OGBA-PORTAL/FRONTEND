@@ -1,6 +1,7 @@
 'use client';
 // Church Admin Results — same as student results but protected for CHURCH_ADMIN
 
+import Loader from '@/components/Loader';
 import ProtectedRoute from '@/components/ProtectedRoute';
 import { useQuery } from '@tanstack/react-query';
 import api from '@/lib/api';
@@ -94,7 +95,7 @@ export default function ChurchAdminResultsPage() {
 
                 {isLoading ? (
                     <div className="flex justify-center py-20">
-                        <Loader2 className="h-8 w-8 animate-spin text-braid" />
+                        <Loader />
                     </div>
                 ) : filtered.length === 0 ? (
                     <div className="py-16 text-center">

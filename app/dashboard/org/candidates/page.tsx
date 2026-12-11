@@ -1,11 +1,13 @@
 'use client';
 
+import Loader from '@/components/Loader';
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Check, Copy, Link2, Loader2, RefreshCw, Search } from 'lucide-react';
 import ProtectedRoute from '@/components/ProtectedRoute';
 import { PageHead } from '@/components/dashboard/ui';
 import { useToast } from '@/context/ToastContext';
+import { useConfirm } from '@/context/ConfirmContext';
 import api from '@/lib/api';
 import { apiMessage } from '@/lib/errors';
 
@@ -25,6 +27,7 @@ const link = 'text-sm font-bold underline decoration-braid decoration-2 underlin
 export default function OrgCandidatesPage() {
     const qc = useQueryClient();
     const toast = useToast();
+    const confirm = useConfirm();
     const [search, setSearch] = useState('');
     const [copied, setCopied] = useState(false);
     const [reset, setReset] = useState<{ name: string; password: string } | null>(null);
@@ -97,7 +100,7 @@ export default function OrgCandidatesPage() {
                         Share this link. Anyone who opens it can create an account and sit your exams.
                     </p>
                     {invite.isLoading ? (
-                        <Loader2 className="mt-3 h-5 w-5 animate-spin text-braid" />
+                        <Loader />
                     ) : url ? (
                         <div className="mt-3 space-y-3">
                             <div className="flex items-center gap-2 rounded-lg bg-parade/[0.05] p-3 dark:bg-white/[0.06]">
@@ -167,7 +170,7 @@ export default function OrgCandidatesPage() {
                     />
                 </div>
                 {people.isLoading ? (
-                    <Loader2 className="h-5 w-5 animate-spin text-braid" />
+                    <Loader />
                 ) : rows.length === 0 ? (
                     <p className="rounded-2xl border border-dashed border-parade/20 p-10 text-center text-sm text-parade/60 dark:border-white/15 dark:text-white/50">
                         No candidates yet. Share the link above.
@@ -195,8 +198,16 @@ export default function OrgCandidatesPage() {
                                     </button>
                                 )}
                                 <button
-                                    onClick={() => {
-                                        if (window.confirm(`Remove ${p.firstName} ${p.lastName}?`)) remove.mutate(p);
+                                    onClick={async () => {
+                                        if (
+                                            await confirm({
+                                                title: `Remove ${p.firstName}?`,
+                                                message: `${p.firstName} ${p.lastName} will lose access to this organisation's exams.`,
+                                                confirmLabel: 'Remove',
+                                                tone: 'danger',
+                                            })
+                                        )
+                                            remove.mutate(p);
                                     }}
                                     disabled={remove.isPending}
                                     className="text-sm font-semibold text-red-700 dark:text-red-400"

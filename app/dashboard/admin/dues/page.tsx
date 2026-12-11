@@ -1,8 +1,9 @@
 'use client';
 
+import Loader from '@/components/Loader';
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ChevronDown, Loader2, Plus, X } from 'lucide-react';
+import { ChevronDown, Plus, X } from 'lucide-react';
 import ProtectedRoute from '@/components/ProtectedRoute';
 import api from '@/lib/api';
 import { useToast } from '@/context/ToastContext';
@@ -90,7 +91,7 @@ function YearDetail({ y }: { y: DuesYear }) {
     if (detail.isLoading || !detail.data)
         return (
             <div className="p-6">
-                <Loader2 className="h-5 w-5 animate-spin text-braid" />
+                <Loader />
             </div>
         );
 
@@ -319,7 +320,7 @@ export default function AdminDuesPage() {
                 <div className="h-0.5 bg-parade dark:bg-white/70" />
 
                 {isLoading ? (
-                    <Loader2 className="h-6 w-6 animate-spin text-braid" />
+                    <Loader />
                 ) : years.length === 0 ? (
                     <div className="py-16 text-center">
                         <p className="font-display text-4xl font-black uppercase">No year yet</p>

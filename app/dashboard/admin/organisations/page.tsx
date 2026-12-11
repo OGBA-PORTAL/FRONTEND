@@ -1,5 +1,6 @@
 'use client';
 
+import Loader from '@/components/Loader';
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Check, Copy, Loader2, Plus, UserPlus } from 'lucide-react';
@@ -7,6 +8,7 @@ import ProtectedRoute from '@/components/ProtectedRoute';
 import { PageHead } from '@/components/dashboard/ui';
 import { useAuth } from '@/context/AuthContext';
 import { useToast } from '@/context/ToastContext';
+import { useConfirm } from '@/context/ConfirmContext';
 import api from '@/lib/api';
 import { OrgMoney } from '@/lib/orgMoney';
 import { apiMessage, money } from '@/lib/programmes';
@@ -81,6 +83,7 @@ export default function OrganisationsPage() {
     const canEdit = user?.role === 'SYSTEM_ADMIN';
     const qc = useQueryClient();
     const toast = useToast();
+    const confirm = useConfirm();
     const [showNew, setShowNew] = useState(false);
     const [name, setName] = useState('');
     const [code, setCode] = useState('');
@@ -262,7 +265,7 @@ export default function OrganisationsPage() {
                 )}
 
                 {orgs.isLoading ? (
-                    <Loader2 className="h-5 w-5 animate-spin text-braid" />
+                    <Loader />
                 ) : (orgs.data ?? []).length === 0 ? (
                     <p className="rounded-2xl border border-dashed border-parade/20 p-10 text-center text-sm text-parade/60 dark:border-white/15 dark:text-white/50">
                         No organisations yet.{canEdit ? ' Create the first one above.' : ''}
@@ -353,11 +356,18 @@ export default function OrganisationsPage() {
                                             {o.status === 'ACTIVE' ? 'Suspend' : 'Reactivate'}
                                         </button>
                                         <button
-                                            onClick={() => {
-                                                const typed = window.prompt(
-                                                    `Delete ${o.name} for good, with its exams, sign-up link and candidate accounts? Type ${o.code} to confirm. This only works if it has no payments or results.`,
-                                                );
-                                                if (typed?.trim().toUpperCase() === o.code) remove.mutate(o);
+                                            onClick={async () => {
+                                                if (
+                                                    await confirm({
+                                                        title: `Delete ${o.name}?`,
+                                                        message:
+                                                            'Its exams, sign-up link and candidate accounts go with it. This only works if it has no payments or results; otherwise suspend it.',
+                                                        confirmLabel: 'Delete organisation',
+                                                        tone: 'danger',
+                                                        requireText: o.code,
+                                                    })
+                                                )
+                                                    remove.mutate(o);
                                             }}
                                             disabled={remove.isPending}
                                             className="ml-auto text-sm font-semibold text-red-700 hover:underline disabled:opacity-60 dark:text-red-400"

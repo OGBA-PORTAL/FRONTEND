@@ -1,5 +1,6 @@
 'use client';
 
+import Loader from '@/components/Loader';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Check, Copy, Link2, Loader2, RefreshCw, UserCheck, X } from 'lucide-react';
 import api from '@/lib/api';
@@ -57,7 +58,7 @@ export default function InviteAndApprovals({ pending }: { pending: User[] }) {
                 </p>
                 <div className="mt-4">
                     {isLoading ? (
-                        <Loader2 className="h-5 w-5 animate-spin text-braid" />
+                        <Loader />
                     ) : link ? (
                         <div className="flex flex-col gap-2 lg:flex-row">
                             <input
