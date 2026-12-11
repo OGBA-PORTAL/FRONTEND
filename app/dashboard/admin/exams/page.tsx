@@ -415,7 +415,9 @@ export default function AdminExamsPage() {
                                         </div>
                                     </div>
                                     <p className="-mt-3 text-xs text-parade/50 dark:text-white/40">
-                                        Members get this many questions drawn from the pool, which needs at least 50.
+                                        {orgMode
+                                            ? 'Each candidate gets this many questions drawn from your pool. Write at least this many before publishing.'
+                                            : 'Members get this many questions drawn from the pool, which needs at least 50.'}
                                     </p>
 
                                     <div className="grid gap-4 sm:grid-cols-2">

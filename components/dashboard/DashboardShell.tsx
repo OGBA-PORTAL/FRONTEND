@@ -61,6 +61,8 @@ export default function DashboardShell({
     const fullName = `${user?.firstName ?? ''} ${user?.lastName ?? ''}`.trim();
     const church = user?.churches?.name;
     const rank = user?.ranks;
+    const orgRole = user?.role === 'ORG_ADMIN' ? 'Organisation admin' : user?.role === 'EXTERNAL' ? 'Candidate' : null;
+    const orgs = user?.organisations ?? [];
 
     const swipeEnd = () => {
         if (touch.start == null || touch.end == null) return;
@@ -138,8 +140,21 @@ export default function DashboardShell({
                                     </p>
                                 </div>
                             </div>
-                            {(rank || church) && (
+                            {(rank || church || orgRole) && (
                                 <div className="mt-3 flex flex-wrap gap-1.5 border-t border-white/10 pt-3">
+                                    {orgRole && (
+                                        <span className="rounded-full bg-braid px-2.5 py-1 font-label text-[10px] font-bold uppercase tracking-wider text-ink">
+                                            {orgRole}
+                                        </span>
+                                    )}
+                                    {orgs.map((o) => (
+                                        <span
+                                            key={o.id}
+                                            className="max-w-full truncate rounded-full bg-white/8 px-2.5 py-1 font-label text-[10px] uppercase tracking-wider text-white/70"
+                                        >
+                                            {o.name}
+                                        </span>
+                                    ))}
                                     {rank && (
                                         <span className="rounded-full bg-braid/15 px-2.5 py-1 font-label text-[10px] uppercase tracking-wider text-braid-bright">
                                             {rank.name}

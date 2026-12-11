@@ -9,6 +9,7 @@ import { Play, CheckCircle, Loader2, Lock, Trophy } from 'lucide-react';
 import { PageHead } from '@/components/dashboard/ui';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { useAuth } from '@/context/AuthContext';
 import { useToast } from '@/context/ToastContext';
 import ExamAccessNotice, { FeePaidNote } from '@/components/ExamAccessNotice';
 import { useState, useEffect } from 'react';
@@ -98,6 +99,7 @@ function CountdownPanel({ examDate }: { examDate: string }) {
 // ── Main page ───────────────────────────────────────────────────────────────
 export default function StudentExamsPage() {
     const qc = useQueryClient();
+    const { user } = useAuth();
     const router = useRouter();
     const toast = useToast();
 
@@ -143,10 +145,10 @@ export default function StudentExamsPage() {
         'flex w-full items-center justify-center gap-2 rounded-lg bg-parade py-3 text-sm font-bold text-white transition-transform active:scale-[0.98] disabled:opacity-60 dark:bg-braid dark:text-ink';
 
     return (
-        <ProtectedRoute allowedRoles={['RA']}>
+        <ProtectedRoute allowedRoles={['RA', 'EXTERNAL']}>
             <div className="mx-auto max-w-5xl space-y-8">
                 <PageHead
-                    eyebrow="Open for your rank"
+                    eyebrow={user?.role === 'EXTERNAL' ? 'Open to you' : 'Open for your rank'}
                     title={
                         <>
                             My <span className="text-braid">exams.</span>

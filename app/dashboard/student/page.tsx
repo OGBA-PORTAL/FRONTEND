@@ -45,6 +45,8 @@ export default function StudentDashboardPage() {
     };
 
     const level = user?.ranks?.level ?? 0;
+    const outsider = user?.role === 'EXTERNAL';
+    const orgName = user?.organisations?.[0]?.name;
 
     return (
         <ProtectedRoute>
@@ -63,10 +65,10 @@ export default function StudentDashboardPage() {
 
                             <div className="mt-6 inline-flex items-baseline gap-3 rounded-xl border border-white/15 bg-white/5 px-4 py-3">
                                 <span className="font-label text-[10px] uppercase tracking-[0.2em] text-white/50">
-                                    Current rank
+                                    {outsider ? 'Candidate of' : 'Current rank'}
                                 </span>
                                 <span className="font-display text-2xl font-extrabold uppercase">
-                                    {user?.ranks?.name ?? 'None yet'}
+                                    {outsider ? (orgName ?? 'your organisation') : (user?.ranks?.name ?? 'None yet')}
                                 </span>
                             </div>
 
@@ -83,7 +85,7 @@ export default function StudentDashboardPage() {
                             )}
                         </div>
 
-                        <div>
+                        <div className={outsider ? 'hidden' : undefined}>
                             <RankStairs level={level} className="h-36" />
                             <p className="mt-3 flex justify-between font-label text-[10px] uppercase tracking-[0.2em] text-white/45">
                                 <span>Assistant Intern</span>
