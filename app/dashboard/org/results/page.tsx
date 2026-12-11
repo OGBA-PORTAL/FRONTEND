@@ -2,11 +2,12 @@
 
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Loader2, Search } from 'lucide-react';
+import { Download, Loader2, Search } from 'lucide-react';
 import ProtectedRoute from '@/components/ProtectedRoute';
 import { PageHead } from '@/components/dashboard/ui';
 import { useToast } from '@/context/ToastContext';
 import api from '@/lib/api';
+import { downloadCsv } from '@/lib/csvDownload';
 import { apiMessage } from '@/lib/errors';
 
 interface Row {
@@ -49,7 +50,32 @@ export default function OrgResultsPage() {
     return (
         <ProtectedRoute allowedRoles={['ORG_ADMIN']}>
             <div className="mx-auto max-w-5xl space-y-6">
-                <PageHead eyebrow={`${rows.length} sittings`} title="Results" />
+                <PageHead
+                    eyebrow={`${rows.length} sittings`}
+                    title="Results"
+                    action={
+                        rows.length > 0 && (
+                            <button
+                                onClick={() =>
+                                    downloadCsv('results.csv', [
+                                        ['Candidate', 'Login number', 'Exam', 'Score (%)', 'Result', 'Submitted'],
+                                        ...rows.map((r) => [
+                                            `${r.users?.firstName ?? ''} ${r.users?.lastName ?? ''}`.trim(),
+                                            r.users?.raNumber ?? '',
+                                            r.exams?.title ?? '',
+                                            r.score ?? '',
+                                            r.passed ? 'Passed' : 'Failed',
+                                            r.submittedAt ? new Date(r.submittedAt).toLocaleString('en-GB') : '',
+                                        ]),
+                                    ])
+                                }
+                                className="inline-flex h-12 items-center gap-2 rounded-lg border border-parade/20 px-5 text-sm font-bold hover:bg-parade/5 dark:border-white/20 dark:hover:bg-white/5"
+                            >
+                                <Download className="h-4 w-4" /> Download CSV
+                            </button>
+                        )
+                    }
+                />
                 <div className="relative sm:w-80">
                     <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-parade/40 dark:text-white/40" />
                     <input

@@ -107,6 +107,15 @@ export default function ExamDetailPage() {
         onError: (err: unknown) => toast.error('Import failed', apiMessage(err, 'Could not import the questions')),
     });
 
+    const clearQuestionsMutation = useMutation({
+        mutationFn: () => api.delete(`/exams/${examId}/questions`),
+        onSuccess: () => {
+            qc.invalidateQueries({ queryKey: ['exam-questions', examId] });
+            toast.success('Questions removed', 'The exam is empty. Upload or write a new set.');
+        },
+        onError: (err: unknown) => toast.error('Could not remove the questions', apiMessage(err, 'Please try again.')),
+    });
+
     const deleteQuestionMutation = useMutation({
         mutationFn: (qId: string) => api.delete(`/exams/${examId}/questions/${qId}`),
         onSuccess: () => {
@@ -261,6 +270,27 @@ export default function ExamDetailPage() {
                                         }}
                                     />
                                 </label>
+                                {questions.length > 0 && (
+                                    <button
+                                        onClick={() => {
+                                            if (
+                                                window.confirm(
+                                                    `Remove all ${questions.length} questions from this exam? You can then upload a new set.`,
+                                                )
+                                            )
+                                                clearQuestionsMutation.mutate();
+                                        }}
+                                        disabled={clearQuestionsMutation.isPending}
+                                        className="inline-flex items-center gap-2 rounded-lg border border-red-500/40 px-4 py-2.5 text-sm font-bold text-red-700 hover:bg-red-500/10 disabled:opacity-60 dark:text-red-400"
+                                    >
+                                        {clearQuestionsMutation.isPending ? (
+                                            <Loader2 className="h-4 w-4 animate-spin" />
+                                        ) : (
+                                            <Trash2 className="h-4 w-4" />
+                                        )}
+                                        Remove all
+                                    </button>
+                                )}
                                 <button
                                     onClick={() => setShowAddQ(true)}
                                     className="inline-flex items-center gap-2 rounded-lg bg-parade px-4 py-2.5 text-sm font-bold text-white active:scale-[0.97] dark:bg-braid dark:text-ink"
