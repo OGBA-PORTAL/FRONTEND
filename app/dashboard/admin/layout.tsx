@@ -33,6 +33,7 @@ const sections: NavSection[] = [
             { href: '/dashboard/admin/programmes', label: 'Programmes', icon: CalendarDays },
             { href: '/dashboard/admin/exam-fees', label: 'Exam fees', icon: Ticket },
             { href: '/dashboard/admin/dues', label: 'Annual dues', icon: Landmark },
+            { href: '/dashboard/admin/payments-report', label: 'Payments report', icon: FileText },
             { href: '/dashboard/admin/payments', label: 'Payments to review', icon: AlertTriangle },
         ],
     },
