@@ -37,11 +37,10 @@ const STATUS_OPTIONS: { value: ProgrammeStatus; label: string; hint: string }[] 
     { value: 'CANCELLED', label: 'Cancelled', hint: 'Visible as cancelled. No registration.' },
 ];
 
-const field =
-    'w-full px-3.5 py-2.5 rounded-xl text-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-400/70 focus:border-amber-400 transition';
-const label =
-    'block text-[0.68rem] font-semibold tracking-[0.14em] uppercase text-slate-500 dark:text-slate-400 mb-1.5';
-const sectionTitle = 'text-[0.7rem] font-semibold tracking-[0.18em] uppercase text-amber-600 dark:text-amber-400 mb-3';
+const field = 'w-full px-3.5 py-2.5 text-sm';
+const label = 'mb-1.5 block font-label text-[10px] uppercase tracking-[0.18em] text-parade/60 dark:text-white/50';
+const sectionTitle =
+    'mb-4 border-b-2 border-parade pb-2 font-display text-2xl font-black uppercase leading-none dark:border-white/70';
 
 /** Shrinks a poster in the browser so uploads stay small and fast on weak connections. */
 async function compressImage(file: File, maxSide = 1400): Promise<Blob> {
@@ -66,7 +65,7 @@ function Segmented<T extends string>({
     options: { value: T; label: string }[];
 }) {
     return (
-        <div role="radiogroup" className="inline-flex p-1 rounded-xl bg-slate-100 dark:bg-slate-800 gap-1">
+        <div role="radiogroup" className="inline-flex gap-1 rounded-xl bg-parade/[0.06] p-1 dark:bg-white/[0.06]">
             {options.map((o) => (
                 <button
                     key={o.value}
@@ -74,10 +73,10 @@ function Segmented<T extends string>({
                     role="radio"
                     aria-checked={value === o.value}
                     onClick={() => onChange(o.value)}
-                    className={`px-3.5 py-1.5 rounded-lg text-sm font-medium transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-500 ${
+                    className={`rounded-lg px-3.5 py-2 text-sm font-bold transition-colors ${
                         value === o.value
-                            ? 'bg-[#0e1a45] text-white shadow-sm dark:bg-amber-400 dark:text-[#0e1a45]'
-                            : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+                            ? 'bg-parade text-white dark:bg-braid dark:text-ink'
+                            : 'opacity-60 hover:opacity-100'
                     }`}
                 >
                     {o.label}
@@ -266,21 +265,21 @@ export default function ProgrammeFormModal({
     return (
         <div
             onMouseDown={(e) => e.target === e.currentTarget && requestClose()}
-            className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-3 sm:p-10"
+            className="dash-theme font-body fixed inset-0 z-50 flex items-center justify-center bg-ink/70 p-3 backdrop-blur-sm animate-in fade-in duration-200 sm:p-8"
             role="dialog"
             aria-modal="true"
             aria-label={programme ? 'Edit programme' : 'New programme'}
         >
             <form
                 onSubmit={save}
-                className="bg-white dark:bg-slate-900 rounded-2xl sm:rounded-3xl w-full max-w-[72rem] max-h-[calc(100dvh-1.5rem)] sm:max-h-[calc(100dvh-5rem)] flex flex-col overflow-hidden shadow-2xl"
+                className="flex max-h-[calc(100dvh-1.5rem)] w-full max-w-[72rem] flex-col overflow-hidden rounded-2xl bg-chalk text-parade shadow-2xl animate-in zoom-in-95 duration-200 dark:bg-[#07102b] dark:text-slate-200 sm:max-h-[calc(100dvh-4rem)]"
             >
-                <header className="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+                <header className="relative flex items-center justify-between bg-parade px-6 py-5 text-white">
                     <div>
-                        <p className="text-[0.68rem] font-semibold tracking-[0.18em] uppercase text-amber-600 dark:text-amber-400">
+                        <p className="font-label text-[11px] uppercase tracking-[0.24em] text-braid">
                             {programme ? 'Edit programme' : 'New programme'}
                         </p>
-                        <h2 className="text-xl font-extrabold text-slate-900 dark:text-slate-100 leading-tight">
+                        <h2 className="mt-1 font-display text-4xl font-black uppercase leading-[0.9]">
                             {f.title.trim() || 'Untitled programme'}
                         </h2>
                     </div>
@@ -288,10 +287,11 @@ export default function ProgrammeFormModal({
                         type="button"
                         onClick={requestClose}
                         aria-label="Close (Esc)"
-                        className="p-2 rounded-xl text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"
+                        className="rounded-lg p-2 hover:bg-white/10"
                     >
-                        <X className="w-5 h-5" />
+                        <X className="h-5 w-5" />
                     </button>
+                    <div className="absolute inset-x-0 bottom-0 h-1 bg-braid" />
                 </header>
 
                 <div className="grid lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] flex-1 min-h-0 overflow-y-auto lg:overflow-hidden">
@@ -325,10 +325,10 @@ export default function ProgrammeFormModal({
                                                     type="button"
                                                     aria-pressed={on}
                                                     onClick={() => set('type', t)}
-                                                    className={`flex flex-col items-center gap-1.5 rounded-xl px-2 py-3 text-[0.7rem] font-medium text-center leading-tight border transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-500 ${
+                                                    className={`flex flex-col items-center gap-1.5 rounded-xl border-2 px-2 py-3 text-center text-[0.7rem] font-bold leading-tight transition-colors ${
                                                         on
-                                                            ? 'border-[#0e1a45] bg-[#0e1a45] text-white dark:border-amber-400 dark:bg-amber-400 dark:text-[#0e1a45]'
-                                                            : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-slate-400'
+                                                            ? 'border-braid bg-braid/15'
+                                                            : 'border-parade/12 hover:border-parade/35 dark:border-white/12 dark:hover:border-white/35'
                                                     }`}
                                                 >
                                                     <Icon className="w-5 h-5" aria-hidden />
@@ -432,7 +432,7 @@ export default function ProgrammeFormModal({
                                     />
                                     {f.paid && (
                                         <div className="relative mt-2">
-                                            <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm">
+                                            <span className="absolute left-3.5 top-1/2 -translate-y-1/2 opacity-55 text-sm">
                                                 ₦
                                             </span>
                                             <input
@@ -504,7 +504,7 @@ export default function ProgrammeFormModal({
                                                 placeholder="Largest team (default 30)"
                                             />
                                         </div>
-                                        <p className="text-xs text-slate-500 dark:text-slate-400 mt-2">
+                                        <p className="text-xs text-parade/60 dark:text-white/50 mt-2">
                                             Each church enters one team: the church marching, with its members and an
                                             optional captain. The fee and the places above count per church. The
                                             questions below are answered once per team.
@@ -513,16 +513,16 @@ export default function ProgrammeFormModal({
                                     </>
                                 )}
                             </div>
-                            <label className="mt-5 flex items-start gap-3 rounded-xl border border-slate-200 dark:border-slate-700 p-3.5 cursor-pointer has-[:checked]:border-purple-400 has-[:checked]:bg-purple-50 dark:has-[:checked]:bg-purple-900/20">
+                            <label className="mt-5 flex items-start gap-3 rounded-xl border border-parade/15 dark:border-white/15 p-3.5 cursor-pointer has-[:checked]:border-purple-400 has-[:checked]:bg-purple-50 dark:has-[:checked]:bg-purple-900/20">
                                 <input
                                     type="checkbox"
                                     className="mt-1 accent-purple-600"
                                     checked={f.isJoint}
                                     onChange={(e) => set('isJoint', e.target.checked)}
                                 />
-                                <span className="text-sm text-slate-700 dark:text-slate-200">
+                                <span className="text-sm">
                                     <b className="font-semibold">Joint with Lydia Ambassadors</b>
-                                    <span className="block text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                                    <span className="block text-xs text-parade/60 dark:text-white/50 mt-0.5">
                                         They attend as guests. You add their names after saving.
                                     </span>
                                 </span>
@@ -531,7 +531,7 @@ export default function ProgrammeFormModal({
 
                         <section>
                             <h3 className={sectionTitle}>Registration questions</h3>
-                            <p className="text-xs text-slate-500 dark:text-slate-400 -mt-1 mb-3">
+                            <p className="text-xs text-parade/60 dark:text-white/50 -mt-1 mb-3">
                                 {f.teamMode
                                     ? 'What each team must tell you when it is entered (for example, the parade theme). Member names and churches are already known.'
                                     : 'What each member must tell you when they register for this event. Their name and church are already known.'}
@@ -546,9 +546,9 @@ export default function ProgrammeFormModal({
 
                         <section>
                             <h3 className={sectionTitle}>Poster</h3>
-                            <label className="flex items-center gap-4 rounded-xl border-2 border-dashed border-slate-300 dark:border-slate-700 p-4 cursor-pointer hover:border-amber-400 transition focus-within:border-amber-400">
-                                <ImagePlus className="w-6 h-6 text-slate-400" aria-hidden />
-                                <span className="text-sm text-slate-600 dark:text-slate-300 flex-1 min-w-0">
+                            <label className="flex items-center gap-4 rounded-xl border-2 border-dashed border-parade/25 dark:border-white/25 p-4 cursor-pointer hover:border-braid transition focus-within:border-amber-400">
+                                <ImagePlus className="w-6 h-6 opacity-55" aria-hidden />
+                                <span className="text-sm  flex-1 min-w-0">
                                     {file ? (
                                         <b className="font-semibold truncate block">{file.name}</b>
                                     ) : programme?.imageUrl ? (
@@ -556,7 +556,7 @@ export default function ProgrammeFormModal({
                                     ) : (
                                         'Add a picture or flyer'
                                     )}
-                                    <span className="block text-xs text-slate-400">
+                                    <span className="block text-xs opacity-55">
                                         JPEG, PNG or WebP. It is resized for you.
                                     </span>
                                 </span>
@@ -571,7 +571,7 @@ export default function ProgrammeFormModal({
                                 <button
                                     type="button"
                                     onClick={() => setFile(null)}
-                                    className="mt-2 text-xs text-slate-500 underline"
+                                    className="mt-2 text-xs opacity-60 underline"
                                 >
                                     Remove selected file
                                 </button>
@@ -585,13 +585,13 @@ export default function ProgrammeFormModal({
                                 onChange={(v) => set('status', v)}
                                 options={STATUS_OPTIONS.map((o) => ({ value: o.value, label: o.label }))}
                             />
-                            <p className="text-xs text-slate-500 dark:text-slate-400 mt-2">{statusHint}</p>
+                            <p className="text-xs text-parade/60 dark:text-white/50 mt-2">{statusHint}</p>
                         </section>
                     </div>
 
                     {/* ---------- live preview ---------- */}
                     <aside
-                        className="bg-slate-100 dark:bg-slate-950 border-t lg:border-t-0 lg:border-l border-slate-200 dark:border-slate-800 p-6 flex flex-col gap-5 lg:overflow-y-auto"
+                        className="flex flex-col gap-5 border-t border-parade/10 bg-parade/[0.04] p-6 dark:border-white/10 dark:bg-black/20 lg:overflow-y-auto lg:border-l lg:border-t-0"
                         style={{
                             backgroundImage: 'radial-gradient(rgb(100 116 139 / 0.18) 1px, transparent 1px)',
                             backgroundSize: '18px 18px',
@@ -599,10 +599,8 @@ export default function ProgrammeFormModal({
                     >
                         <div className="flex items-center justify-between gap-3">
                             <div>
-                                <p className="text-[0.68rem] font-semibold tracking-[0.18em] uppercase text-slate-500 dark:text-slate-400">
-                                    Live preview
-                                </p>
-                                <p className="text-xs text-slate-500 dark:text-slate-400">This is what members see.</p>
+                                <p className="font-display text-2xl font-black uppercase leading-none">Live preview</p>
+                                <p className="text-xs text-parade/60 dark:text-white/50">This is what members see.</p>
                             </div>
                             <Segmented
                                 value={previewAs}
@@ -616,17 +614,15 @@ export default function ProgrammeFormModal({
                         </div>
                         <div className="my-auto">
                             {previewAs === 'form' ? (
-                                <div className="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 max-w-lg mx-auto shadow-xl">
-                                    <p className="text-[0.68rem] font-semibold tracking-[0.18em] uppercase text-amber-600 dark:text-amber-400">
+                                <div className="mx-auto max-w-lg rounded-2xl border border-parade/12 bg-white p-6 shadow-xl dark:border-white/10 dark:bg-white/[0.04]">
+                                    <p className="font-label text-[11px] uppercase tracking-[0.24em] text-braid">
                                         Register
                                     </p>
-                                    <h3 className="text-lg font-extrabold text-slate-900 dark:text-slate-100 mb-4">
+                                    <h3 className="mb-4 font-display text-3xl font-black uppercase leading-none">
                                         {preview.title}
                                     </h3>
                                     {f.formFields.length === 0 ? (
-                                        <p className="text-sm text-slate-500">
-                                            No questions: members just press Register.
-                                        </p>
+                                        <p className="text-sm opacity-60">No questions: members just press Register.</p>
                                     ) : (
                                         <RegistrationFields
                                             fields={f.formFields.filter((q) => q.label.trim())}
@@ -646,7 +642,7 @@ export default function ProgrammeFormModal({
                                 />
                             )}
                             {preview.status === 'DRAFT' && (
-                                <p className="text-xs text-slate-500 dark:text-slate-400 mt-4 text-center">
+                                <p className="text-xs text-parade/60 dark:text-white/50 mt-4 text-center">
                                     Draft: members will not see this until you set it to Open.
                                 </p>
                             )}
@@ -654,19 +650,19 @@ export default function ProgrammeFormModal({
                     </aside>
                 </div>
 
-                <footer className="px-6 py-4 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
+                <footer className="flex items-center justify-between gap-3 border-t border-parade/10 px-6 py-4 dark:border-white/10">
                     <p className="text-xs text-red-600 min-h-4">{f.title.trim().length >= 2 ? problem : ''}</p>
                     <div className="flex gap-2">
                         <button
                             type="button"
                             onClick={requestClose}
-                            className="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
+                            className="rounded-lg border border-parade/20 px-4 py-2.5 text-sm font-bold hover:bg-parade/5 dark:border-white/20 dark:hover:bg-white/5"
                         >
                             Cancel
                         </button>
                         <button
                             disabled={busy || !!problem}
-                            className="px-6 py-2.5 rounded-xl text-sm font-bold flex items-center gap-2 bg-[#0e1a45] text-white dark:bg-amber-400 dark:text-[#0e1a45] disabled:opacity-50 hover:brightness-110 transition"
+                            className="flex items-center gap-2 rounded-lg bg-parade px-6 py-2.5 text-sm font-bold text-white transition hover:brightness-110 disabled:opacity-50 dark:bg-braid dark:text-ink"
                         >
                             {busy && <Loader2 className="w-4 h-4 animate-spin" />}
                             {programme
