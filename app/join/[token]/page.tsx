@@ -2,7 +2,8 @@
 
 import { use, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { CheckCircle, Loader2, UserPlus } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
+import AuthCard, { authButton, authField } from '@/components/AuthCard';
 import api from '@/lib/api';
 
 type ApiError = { response?: { status?: number; data?: { message?: string; errors?: { message: string }[] } } };
@@ -38,84 +39,85 @@ export default function JoinPage({ params }: { params: Promise<{ token: string }
         }
     };
 
-    const field =
-        'w-full px-4 py-3 border-2 border-slate-200 rounded-xl text-sm focus:outline-none focus:border-blue-500';
-    const shell = (children: React.ReactNode) => (
-        <div className="min-h-screen flex items-center justify-center bg-slate-50 p-4">
-            <div className="w-full max-w-md bg-white rounded-3xl shadow-xl p-8">{children}</div>
-        </div>
-    );
-
-    if (church.isLoading) return shell(<Loader2 className="w-6 h-6 animate-spin mx-auto text-slate-400" />);
+    if (church.isLoading)
+        return (
+            <AuthCard eyebrow="One moment" title="Checking link">
+                <Loader2 className="mx-auto h-6 w-6 animate-spin text-braid" />
+            </AuthCard>
+        );
     if (church.isError)
-        return shell(
-            <div className="text-center">
-                <h1 className="text-xl font-bold text-slate-800 mb-2">Link not valid</h1>
-                <p className="text-sm text-slate-500">
+        return (
+            <AuthCard eyebrow="Registration link" title="Link not valid">
+                <p className="text-sm leading-relaxed text-parade/65">
                     This registration link has expired or been turned off. Ask your church admin for a new one.
                 </p>
-            </div>,
+            </AuthCard>
         );
     if (raNumber)
-        return shell(
-            <div className="text-center space-y-4">
-                <CheckCircle className="w-12 h-12 text-emerald-500 mx-auto" />
-                <h1 className="text-xl font-bold text-slate-800">You&apos;re registered</h1>
-                <p className="text-sm text-slate-500">
-                    Write down your RA number. You can sign in once your church admin approves you.
-                </p>
-                <div className="py-4 rounded-xl bg-slate-100 font-mono font-bold text-slate-800 select-all">
-                    {raNumber}
+        return (
+            <AuthCard
+                eyebrow="Registration complete"
+                title={
+                    <>
+                        You&apos;re <span className="text-braid">in.</span>
+                    </>
+                }
+            >
+                <div className="space-y-4 text-center">
+                    <p className="text-sm leading-relaxed text-parade/65">
+                        Write down your RA number. You can sign in once your church admin approves you.
+                    </p>
+                    <div className="rounded-xl border-2 border-dashed border-braid bg-braid/10 py-5 font-label text-lg font-bold tracking-wider select-all">
+                        {raNumber}
+                    </div>
                 </div>
-            </div>,
+            </AuthCard>
         );
 
-    return shell(
-        <form onSubmit={submit} className="space-y-4">
-            <div className="flex items-center gap-3 mb-2">
-                <div className="w-12 h-12 rounded-2xl bg-blue-600 flex items-center justify-center">
-                    <UserPlus className="w-6 h-6 text-white" />
+    return (
+        <AuthCard
+            eyebrow={church.data ?? 'Royal Ambassadors'}
+            title={
+                <>
+                    Join the <span className="text-braid">portal.</span>
+                </>
+            }
+        >
+            <form onSubmit={submit} className="space-y-4">
+                {error && <p className="rounded-xl bg-red-50 p-3 text-sm text-red-700">{error}</p>}
+                <div className="grid grid-cols-2 gap-3">
+                    <input
+                        className={authField}
+                        placeholder="First name"
+                        value={firstName}
+                        onChange={(e) => setFirst(e.target.value)}
+                        required
+                    />
+                    <input
+                        className={authField}
+                        placeholder="Last name"
+                        value={lastName}
+                        onChange={(e) => setLast(e.target.value)}
+                        required
+                    />
                 </div>
-                <div>
-                    <h1 className="text-xl font-bold text-slate-800">Join the portal</h1>
-                    <p className="text-sm text-slate-500">{church.data}</p>
-                </div>
-            </div>
-            {error && <p className="text-sm text-red-600 bg-red-50 rounded-xl p-3">{error}</p>}
-            <input
-                className={field}
-                placeholder="First name"
-                value={firstName}
-                onChange={(e) => setFirst(e.target.value)}
-                required
-            />
-            <input
-                className={field}
-                placeholder="Last name"
-                value={lastName}
-                onChange={(e) => setLast(e.target.value)}
-                required
-            />
-            <input
-                className={field}
-                type="password"
-                autoComplete="new-password"
-                placeholder="Choose a password (min. 6 characters)"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-                minLength={6}
-            />
-            <button
-                disabled={busy}
-                className="w-full py-3.5 rounded-xl text-white font-semibold flex items-center justify-center gap-2 disabled:opacity-60"
-                style={{ background: 'linear-gradient(135deg, #0b1b4a, #1f3a8a)' }}
-            >
-                {busy && <Loader2 className="w-5 h-5 animate-spin" />} Register
-            </button>
-            <p className="text-xs text-slate-400 text-center">
-                Your church admin will approve your registration. We only store your name and church.
-            </p>
-        </form>,
+                <input
+                    className={authField}
+                    type="password"
+                    autoComplete="new-password"
+                    placeholder="Choose a password (min. 6 characters)"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    required
+                    minLength={6}
+                />
+                <button disabled={busy} className={authButton}>
+                    {busy && <Loader2 className="h-5 w-5 animate-spin" />} Register
+                </button>
+                <p className="text-center text-xs text-parade/50">
+                    Your church admin will approve your registration. We only store your name and church.
+                </p>
+            </form>
+        </AuthCard>
     );
 }

@@ -1,7 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import { Loader2, KeyRound } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
+import AuthCard, { authButton, authField } from '@/components/AuthCard';
 import api from '@/lib/api';
 import { useAuth } from '@/context/AuthContext';
 
@@ -32,24 +33,19 @@ export default function ChangePasswordPage() {
         }
     };
 
-    const field =
-        'w-full px-4 py-3 border-2 border-slate-200 rounded-xl text-sm focus:outline-none focus:border-blue-500';
-
     return (
-        <div className="min-h-screen flex items-center justify-center bg-slate-50 p-4">
-            <form onSubmit={submit} className="w-full max-w-md bg-white rounded-3xl shadow-xl p-8 space-y-5">
-                <div className="flex items-center gap-3">
-                    <div className="w-12 h-12 rounded-2xl bg-blue-600 flex items-center justify-center">
-                        <KeyRound className="w-6 h-6 text-white" />
-                    </div>
-                    <div>
-                        <h1 className="text-xl font-bold text-slate-800">Choose your password</h1>
-                        <p className="text-sm text-slate-500">You signed in with a temporary password.</p>
-                    </div>
-                </div>
-                {error && <p className="text-sm text-red-600 bg-red-50 rounded-xl p-3">{error}</p>}
+        <AuthCard
+            eyebrow="You signed in with a temporary password"
+            title={
+                <>
+                    Choose your <span className="text-braid">password.</span>
+                </>
+            }
+        >
+            <form onSubmit={submit} className="space-y-4">
+                {error && <p className="rounded-xl bg-red-50 p-3 text-sm text-red-700">{error}</p>}
                 <input
-                    className={field}
+                    className={authField}
                     type="password"
                     autoComplete="current-password"
                     placeholder="Temporary password"
@@ -58,17 +54,17 @@ export default function ChangePasswordPage() {
                     required
                 />
                 <input
-                    className={field}
+                    className={authField}
                     type="password"
                     autoComplete="new-password"
-                    placeholder="New password"
+                    placeholder="New password (min. 6 characters)"
                     value={next}
                     onChange={(e) => setNext(e.target.value)}
                     required
                     minLength={6}
                 />
                 <input
-                    className={field}
+                    className={authField}
                     type="password"
                     autoComplete="new-password"
                     placeholder="Confirm new password"
@@ -76,21 +72,17 @@ export default function ChangePasswordPage() {
                     onChange={(e) => setConfirm(e.target.value)}
                     required
                 />
-                <button
-                    disabled={busy}
-                    className="w-full py-3.5 rounded-xl text-white font-semibold flex items-center justify-center gap-2 disabled:opacity-60"
-                    style={{ background: 'linear-gradient(135deg, #0b1b4a, #1f3a8a)' }}
-                >
-                    {busy && <Loader2 className="w-5 h-5 animate-spin" />} Save and continue
+                <button disabled={busy} className={authButton}>
+                    {busy && <Loader2 className="h-5 w-5 animate-spin" />} Save and continue
                 </button>
                 <button
                     type="button"
                     onClick={() => logout()}
-                    className="w-full text-sm text-slate-500 hover:underline"
+                    className="w-full text-sm font-semibold text-parade/55 hover:underline"
                 >
                     Sign out
                 </button>
             </form>
-        </div>
+        </AuthCard>
     );
 }
