@@ -82,28 +82,32 @@ export function NotificationsMenu() {
 
             {/* Dropdown Menu */}
             {isOpen && (
-                <div className="absolute right-0 top-full mt-2 w-80 bg-white dark:bg-slate-900 rounded-2xl shadow-xl border border-slate-100 dark:border-slate-800 overflow-hidden z-50 animate-slide-down">
-                    <div className="px-4 py-3 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
-                        <h3 className="font-semibold text-slate-800 dark:text-slate-200">Notifications</h3>
+                <div className="absolute right-0 top-full z-50 mt-2 w-[min(22rem,calc(100vw-2rem))] overflow-hidden rounded-2xl bg-chalk text-parade shadow-2xl ring-1 ring-parade/10 animate-slide-down dark:bg-[#0a1535] dark:text-slate-200 dark:ring-white/10">
+                    <div className="relative flex items-center justify-between bg-parade px-4 py-3.5 text-white">
+                        <h3 className="font-display text-2xl font-black uppercase leading-none">Notifications</h3>
                         {unreadCount > 0 && (
                             <button
                                 onClick={() => markAllAsRead.mutate()}
                                 disabled={markAllAsRead.isPending}
-                                className="text-xs font-semibold text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300"
+                                className="font-label text-[10px] uppercase tracking-[0.14em] text-braid hover:underline"
                             >
-                                Mark all as read
+                                Mark all read
                             </button>
                         )}
+                        <div className="absolute inset-x-0 bottom-0 h-1 bg-braid" />
                     </div>
 
                     <div className="max-h-80 overflow-y-auto custom-scrollbar p-1">
                         {isLoading ? (
-                            <div className="flex items-center justify-center p-6 text-slate-400">
-                                <Loader2 className="w-5 h-5 animate-spin" />
+                            <div className="flex items-center justify-center p-6">
+                                <Loader2 className="h-5 w-5 animate-spin text-braid" />
                             </div>
                         ) : notifications.length === 0 ? (
                             <div className="p-6 text-center">
-                                <p className="text-sm text-slate-500 dark:text-slate-400">You have no notifications.</p>
+                                <p className="font-display text-2xl font-black uppercase">All caught up</p>
+                                <p className="mt-1 text-xs text-parade/60 dark:text-white/50">
+                                    You have no notifications.
+                                </p>
                             </div>
                         ) : (
                             <div className="space-y-1">
@@ -115,38 +119,32 @@ export function NotificationsMenu() {
                                         }}
                                         className={`w-full text-left p-3 rounded-xl transition-colors ${
                                             n.read
-                                                ? 'hover:bg-slate-50 dark:hover:bg-slate-800/50 opacity-70'
-                                                : 'bg-blue-50/50 hover:bg-blue-50 dark:bg-blue-900/10 dark:hover:bg-blue-900/20'
+                                                ? 'opacity-65 hover:bg-parade/5 dark:hover:bg-white/5'
+                                                : 'bg-braid/12 hover:bg-braid/20'
                                         }`}
                                     >
                                         <div className="flex items-start justify-between gap-3">
                                             <div className="flex-1 min-w-0">
                                                 <p
-                                                    className={`text-sm truncate ${n.read ? 'font-medium text-slate-700 dark:text-slate-300' : 'font-bold text-slate-900 dark:text-white'}`}
+                                                    className={`text-sm truncate ${n.read ? 'font-medium' : 'font-bold'}`}
                                                 >
                                                     {n.title}
                                                 </p>
-                                                <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 line-clamp-2 leading-relaxed">
+                                                <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-parade/65 dark:text-white/55">
                                                     {n.message}
                                                 </p>
-                                                <p className="text-[10px] font-semibold text-slate-400 dark:text-slate-500 mt-2 uppercase tracking-wider">
+                                                <p className="mt-2 font-label text-[10px] uppercase tracking-[0.14em] text-parade/45 dark:text-white/40">
                                                     {timeAgo(n.createdAt)}
                                                 </p>
                                             </div>
                                             {!n.read && (
-                                                <div className="w-2 h-2 rounded-full bg-blue-500 flex-shrink-0 mt-1.5" />
+                                                <div className="mt-1.5 h-2 w-2 flex-shrink-0 rounded-full bg-braid" />
                                             )}
                                         </div>
                                     </button>
                                 ))}
                             </div>
                         )}
-                    </div>
-
-                    <div className="bg-slate-50 dark:bg-slate-800/50 p-3 pt-2 text-center border-t border-slate-100 dark:border-slate-800">
-                        <span className="text-[11px] text-slate-400 font-semibold uppercase tracking-wider">
-                            Real-time Activity
-                        </span>
                     </div>
                 </div>
             )}

@@ -19,11 +19,11 @@ export default function Pager({
     const from = (page - 1) * pageSize + 1;
     const to = Math.min(page * pageSize, total);
     const btn =
-        'p-2 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 disabled:opacity-40 hover:bg-slate-50 dark:hover:bg-slate-800';
+        'rounded-lg border border-parade/20 p-2 hover:bg-parade/5 disabled:opacity-30 dark:border-white/20 dark:hover:bg-white/5';
     return (
         <nav
             aria-label="Pages"
-            className="flex items-center justify-between gap-3 px-4 py-3 border-t border-slate-100 dark:border-slate-800 text-sm text-slate-500 dark:text-slate-400"
+            className="flex items-center justify-between gap-3 border-t border-parade/10 px-4 py-3 font-label text-[11px] uppercase tracking-[0.14em] text-parade/60 dark:border-white/10 dark:text-white/50"
         >
             <span>
                 {from}–{to} of {total}
