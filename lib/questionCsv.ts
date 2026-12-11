@@ -1,6 +1,6 @@
 export type ParsedQuestion = {
     text: string;
-    options: { A: string; B: string; C: string; D: string };
+    options: { A: string; B: string; C: string; D?: string };
     correctAnswer: 'A' | 'B' | 'C' | 'D';
     points: number;
 };
@@ -81,13 +81,15 @@ export function parseQuestionCsv(input: string): CsvResult {
         if (!text) return void problems.push({ row, message: 'The question text is empty.' });
         if (text.length > 2000)
             return void problems.push({ row, message: 'The question is longer than 2000 characters.' });
-        const empty = (['A', 'B', 'C', 'D'] as const).filter((_, i) => ![A, B, C, D][i]);
+        // Three or four options: D may be left empty, but then it cannot be the answer.
+        const empty = (['A', 'B', 'C'] as const).filter((_, i) => ![A, B, C][i]);
         if (empty.length) return void problems.push({ row, message: `Option ${empty.join(', ')} is empty.` });
         if ([A, B, C, D].some((o) => o.length > 500))
             return void problems.push({ row, message: 'An option is longer than 500 characters.' });
         const answer = answerRaw.toUpperCase();
         if (!['A', 'B', 'C', 'D'].includes(answer))
             return void problems.push({ row, message: `Answer must be A, B, C or D (found "${answerRaw}").` });
+        if (answer === 'D' && !D) return void problems.push({ row, message: 'The answer is D but option D is empty.' });
         const points = pointsRaw === '' ? 1 : Number(pointsRaw);
         if (!Number.isInteger(points) || points < 1 || points > 100)
             return void problems.push({
@@ -96,7 +98,7 @@ export function parseQuestionCsv(input: string): CsvResult {
             });
         questions.push({
             text,
-            options: { A, B, C, D },
+            options: { A, B, C, ...(D ? { D } : {}) },
             correctAnswer: answer as ParsedQuestion['correctAnswer'],
             points,
         });
