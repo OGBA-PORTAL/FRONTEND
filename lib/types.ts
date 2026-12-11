@@ -40,6 +40,8 @@ export interface User {
     rankId?: string;
     churches?: Church;
     ranks?: Rank;
+    /** Outside accounts only: the organisation(s) they belong to and their role in each. */
+    organisations?: { id: string; name: string; code: string; memberRole: 'ADMIN' | 'PARTICIPANT' }[];
     createdAt: string;
 }
 

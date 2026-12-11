@@ -74,6 +74,14 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         localStorage.setItem('token', newToken);
         setToken(newToken);
         setUser(data.user);
+        // The profile read also carries an outside account's organisation, shown as their badge
+        if (data.user.role === 'ORG_ADMIN' || data.user.role === 'EXTERNAL') {
+            try {
+                setUser((await api.get('/users/me')).data.data.user);
+            } catch {
+                /* the badge appears on the next refresh */
+            }
+        }
 
         if (data.user.mustChangePassword) {
             router.push('/change-password');

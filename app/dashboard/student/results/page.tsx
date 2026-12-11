@@ -41,7 +41,7 @@ export default function StudentResultsPage() {
     const pendingReview = completed.filter((a) => !a.exams?.resultsReleased);
 
     return (
-        <ProtectedRoute allowedRoles={['RA']}>
+        <ProtectedRoute allowedRoles={['RA', 'EXTERNAL']}>
             <div className="mx-auto max-w-4xl space-y-8">
                 <PageHead
                     eyebrow="Your exam history"
