@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowRight, BarChart3, BookOpen, Loader2 } from 'lucide-react';
+import { ArrowRight, BarChart3, BookOpen, Loader2, Users } from 'lucide-react';
 import ProtectedRoute from '@/components/ProtectedRoute';
 import { PageHead } from '@/components/dashboard/ui';
 import { useAuth } from '@/context/AuthContext';
