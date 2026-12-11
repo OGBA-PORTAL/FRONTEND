@@ -3,10 +3,11 @@
 import Loader from '@/components/Loader';
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Download, Search } from 'lucide-react';
+import { Download, Loader2, Search, TrendingUp } from 'lucide-react';
 import ProtectedRoute from '@/components/ProtectedRoute';
 import { PageHead } from '@/components/dashboard/ui';
 import { useToast } from '@/context/ToastContext';
+import { useConfirm } from '@/context/ConfirmContext';
 import api from '@/lib/api';
 import { downloadCsv } from '@/lib/csvDownload';
 import { apiMessage } from '@/lib/errors';
@@ -20,6 +21,81 @@ interface Row {
     outcome: string;
     users?: { firstName: string; lastName: string; raNumber: string };
     exams?: { title: string };
+}
+
+interface PromotionLine {
+    userId: string;
+    name: string;
+    raNumber: string;
+    fromRank: string;
+    toRank: string;
+}
+
+/** Candidates who passed a ranked exam and are ready to move up. The organiser promotes them with one click. */
+function Promotions() {
+    const qc = useQueryClient();
+    const toast = useToast();
+    const confirm = useConfirm();
+    const mine = useQuery<{ id: string }[]>({
+        queryKey: ['org-mine'],
+        queryFn: async () => (await api.get('/organisations/mine')).data.data.organisations,
+    });
+    const orgId = mine.data?.[0]?.id;
+    const plan = useQuery<PromotionLine[]>({
+        queryKey: ['org-promotions', orgId],
+        queryFn: async () => (await api.get(`/organisations/${orgId}/promotions/preview`)).data.data.promotions,
+        enabled: !!orgId,
+    });
+    const run = useMutation({
+        mutationFn: async () => (await api.post(`/organisations/${orgId}/promotions`)).data.data.promoted as number,
+        onSuccess: (n) => {
+            qc.invalidateQueries({ queryKey: ['org-promotions', orgId] });
+            qc.invalidateQueries({ queryKey: ['org-participants', orgId] });
+            toast.success('Promoted', `${n} ${n === 1 ? 'candidate moved' : 'candidates moved'} up a rank.`);
+        },
+        onError: (e) => toast.error('Could not promote', apiMessage(e, 'Please try again.')),
+    });
+    const lines = plan.data ?? [];
+    if (lines.length === 0) return null;
+    return (
+        <section className="rounded-2xl border border-braid/40 bg-braid/10 p-5">
+            <div className="flex flex-wrap items-center gap-3">
+                <TrendingUp className="h-5 w-5 text-braid" aria-hidden />
+                <p className="flex-1 text-sm font-semibold">
+                    {lines.length} {lines.length === 1 ? 'candidate' : 'candidates'} passed and can move up a rank.
+                </p>
+                <button
+                    disabled={run.isPending}
+                    onClick={async () => {
+                        if (
+                            await confirm({
+                                title: `Promote ${lines.length} ${lines.length === 1 ? 'candidate' : 'candidates'}?`,
+                                message: 'Each one moves up to the rank of the exam they passed, and is told.',
+                                confirmLabel: 'Promote',
+                            })
+                        )
+                            run.mutate();
+                    }}
+                    className="inline-flex h-11 items-center gap-2 rounded-lg bg-parade px-5 text-sm font-bold text-white disabled:opacity-60 dark:bg-braid dark:text-ink"
+                >
+                    {run.isPending && <Loader2 className="h-4 w-4 animate-spin" />} Promote all
+                </button>
+            </div>
+            <ul className="mt-3 divide-y divide-parade/10 text-sm dark:divide-white/10">
+                {lines.map((l) => (
+                    <li key={l.userId} className="flex flex-wrap gap-x-4 py-2">
+                        <span className="font-semibold">{l.name}</span>
+                        <span className="font-label text-[11px] tracking-wide text-parade/50 dark:text-white/45">
+                            {l.raNumber}
+                        </span>
+                        <span className="ml-auto">
+                            {l.fromRank} → <strong>{l.toRank}</strong>
+                        </span>
+                    </li>
+                ))}
+            </ul>
+        </section>
+    );
 }
 
 /** Results of one organisation's exams. Grading is the exam alone, so every submitted result is final. */
@@ -77,6 +153,7 @@ export default function OrgResultsPage() {
                         )
                     }
                 />
+                <Promotions />
                 <div className="relative sm:w-80">
                     <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-parade/40 dark:text-white/40" />
                     <input

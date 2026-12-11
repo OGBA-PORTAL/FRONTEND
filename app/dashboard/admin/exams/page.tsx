@@ -60,7 +60,6 @@ export default function AdminExamsPage() {
     const { data: ranks = [] } = useQuery<Rank[]>({
         queryKey: ['ranks'],
         queryFn: async () => (await api.get('/ranks')).data.data.ranks,
-        enabled: !orgMode,
     });
 
     const {
@@ -244,13 +243,14 @@ export default function AdminExamsPage() {
                                 <div className="overflow-hidden rounded-2xl bg-white text-parade">
                                     <div className="flex h-[120px] items-end justify-between bg-parade px-5 pb-3 text-white">
                                         <span className="font-display text-[96px] font-black leading-[0.78] text-braid-bright tabular-nums">
-                                            {orgMode ? '' : draftRank ? String(draftRank.level).padStart(2, '0') : '--'}
+                                            {draftRank ? String(draftRank.level).padStart(2, '0') : orgMode ? '' : '--'}
                                         </span>
                                         <p className="max-w-[8rem] pb-1 text-right font-display text-lg font-extrabold uppercase leading-none">
                                             {orgMode
-                                                ? draft.fee
-                                                    ? `₦${Number(draft.fee).toLocaleString('en-NG')}`
-                                                    : 'Free exam'
+                                                ? (draftRank?.name ??
+                                                  (draft.fee
+                                                      ? `₦${Number(draft.fee).toLocaleString('en-NG')}`
+                                                      : 'Free exam'))
                                                 : (draftRank?.name ?? 'Pick a rank')}
                                         </p>
                                     </div>
@@ -277,7 +277,7 @@ export default function AdminExamsPage() {
                                         return;
                                     }
                                     createMutation.mutate(
-                                        orgMode ? { ...d, rankId: undefined } : { ...d, fee: undefined },
+                                        orgMode ? { ...d, rankId: d.rankId || undefined } : { ...d, fee: undefined },
                                     );
                                 })}
                                 className="flex min-h-0 flex-1 flex-col"
@@ -342,6 +342,24 @@ export default function AdminExamsPage() {
                                             {errors.fee && (
                                                 <p className="mt-1.5 text-sm text-red-600">{errors.fee.message}</p>
                                             )}
+                                            <label htmlFor="e-org-rank" className={`${label} mt-5`}>
+                                                Rank this exam is for (optional)
+                                            </label>
+                                            <select
+                                                id="e-org-rank"
+                                                {...register('rankId')}
+                                                className="h-12 w-full px-4 text-sm"
+                                            >
+                                                <option value="">Open to everyone</option>
+                                                {ranks.map((r) => (
+                                                    <option key={r.id} value={r.id}>
+                                                        {String(r.level).padStart(2, '0')} · {r.name}
+                                                    </option>
+                                                ))}
+                                            </select>
+                                            <p className="mt-1.5 text-xs text-parade/50 dark:text-white/40">
+                                                With a rank, candidates see this exam only when it is their next rank.
+                                            </p>
                                         </div>
                                     ) : (
                                         <div>

@@ -19,6 +19,8 @@ interface Participant {
     memberRole: 'ADMIN' | 'PARTICIPANT';
     kind: 'OUTSIDER' | 'MEMBER';
     joinedAt: string;
+    rankId: string | null;
+    rankName: string | null;
 }
 
 const link = 'text-sm font-bold underline decoration-braid decoration-2 underline-offset-4 disabled:opacity-60';
@@ -72,11 +74,29 @@ export default function OrgCandidatesPage() {
         onSuccess: setReset,
         onError: (e) => toast.error('Could not reset the password', apiMessage(e, 'Please try again.')),
     });
-    const remove = useMutation({
-        mutationFn: async (p: Participant) => api.delete(`/organisations/${org!.id}/participants/${p.userId}`),
+    const ranks = useQuery<{ id: string; name: string }[]>({
+        queryKey: ['ranks'],
+        queryFn: async () => (await api.get('/ranks')).data.data.ranks,
+        staleTime: 10 * 60_000,
+    });
+    const setRank = useMutation({
+        mutationFn: async (v: { p: Participant; rankId: string | null }) =>
+            api.patch(`/organisations/${org!.id}/participants/${v.p.userId}`, { rankId: v.rankId }),
         onSuccess: () => {
             qc.invalidateQueries({ queryKey: ['org-participants', org?.id] });
-            toast.success('Removed', 'They can no longer see this organisation’s exams.');
+            toast.success('Rank changed');
+        },
+        onError: (e) => toast.error('Could not change the rank', apiMessage(e, 'Please try again.')),
+    });
+    const remove = useMutation({
+        mutationFn: async (p: Participant) =>
+            (await api.delete(`/organisations/${org!.id}/participants/${p.userId}`)).data.data.outcome as string,
+        onSuccess: (outcome) => {
+            qc.invalidateQueries({ queryKey: ['org-participants', org?.id] });
+            if (outcome === 'ERASED') toast.success('Removed', 'Their login and results are deleted.');
+            else if (outcome === 'LOCKED')
+                toast.success('Removed', 'Their login is locked. Their payment record stays.');
+            else toast.success('Removed', 'They can no longer see this organisation’s exams.');
         },
         onError: (e) => toast.error('Could not remove them', apiMessage(e, 'Please try again.')),
     });
@@ -188,6 +208,26 @@ export default function OrgCandidatesPage() {
                                         {p.kind === 'MEMBER' && ' · Royal Ambassador'}
                                     </p>
                                 </div>
+                                {p.kind === 'OUTSIDER' ? (
+                                    <select
+                                        aria-label={`Rank of ${p.firstName}`}
+                                        value={p.rankId ?? ''}
+                                        disabled={setRank.isPending}
+                                        onChange={(e) => setRank.mutate({ p, rankId: e.target.value || null })}
+                                        className="h-9 w-48 px-2 text-xs"
+                                    >
+                                        <option value="">No rank yet</option>
+                                        {(ranks.data ?? []).map((r) => (
+                                            <option key={r.id} value={r.id}>
+                                                {r.name}
+                                            </option>
+                                        ))}
+                                    </select>
+                                ) : (
+                                    <span className="text-xs text-parade/50 dark:text-white/45">
+                                        {p.rankName ?? 'No rank yet'}
+                                    </span>
+                                )}
                                 {p.kind === 'OUTSIDER' && (
                                     <button
                                         onClick={() => resetPw.mutate(p)}
@@ -202,7 +242,10 @@ export default function OrgCandidatesPage() {
                                         if (
                                             await confirm({
                                                 title: `Remove ${p.firstName}?`,
-                                                message: `${p.firstName} ${p.lastName} will lose access to this organisation's exams.`,
+                                                message:
+                                                    p.kind === 'OUTSIDER'
+                                                        ? `${p.firstName} ${p.lastName}'s login will stop working and their account is deleted, as if they never signed up. If they have paid, the account is locked and the payment record kept.`
+                                                        : `${p.firstName} ${p.lastName} will lose access to this organisation's exams. Their own account is not touched.`,
                                                 confirmLabel: 'Remove',
                                                 tone: 'danger',
                                             })

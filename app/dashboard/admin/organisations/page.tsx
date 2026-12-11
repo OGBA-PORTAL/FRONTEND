@@ -34,6 +34,68 @@ interface Credentials {
     tempPassword: string;
 }
 
+interface OrgPerson {
+    userId: string;
+    firstName: string;
+    lastName: string;
+    raNumber: string;
+    memberRole: 'ADMIN' | 'PARTICIPANT';
+}
+
+/** The admins of one organisation, with a way to remove one (their login stops working). */
+function OrgAdmins({ org, onChanged }: { org: Organisation; onChanged: () => void }) {
+    const qc = useQueryClient();
+    const toast = useToast();
+    const confirm = useConfirm();
+    const people = useQuery<OrgPerson[]>({
+        queryKey: ['org-admins', org.id],
+        queryFn: async () => (await api.get(`/organisations/${org.id}/participants`)).data.data.participants,
+    });
+    const remove = useMutation({
+        mutationFn: async (p: OrgPerson) =>
+            (await api.delete(`/organisations/${org.id}/admins/${p.userId}`)).data.data.outcome as string,
+        onSuccess: () => {
+            qc.invalidateQueries({ queryKey: ['org-admins', org.id] });
+            onChanged();
+            toast.success('Admin removed', 'Their login no longer works.');
+        },
+        onError: (e) => toast.error('Could not remove the admin', apiMessage(e, 'Please try again.')),
+    });
+    const admins = (people.data ?? []).filter((p) => p.memberRole === 'ADMIN');
+    if (admins.length === 0) return null;
+    return (
+        <ul className="divide-y divide-parade/10 border-t border-parade/10 dark:divide-white/10 dark:border-white/10">
+            {admins.map((a) => (
+                <li key={a.userId} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-5 py-2.5 text-sm">
+                    <span className="font-semibold">
+                        {a.firstName} {a.lastName}
+                    </span>
+                    <span className="font-label text-[11px] tracking-wide text-parade/50 dark:text-white/45">
+                        {a.raNumber}
+                    </span>
+                    <button
+                        onClick={async () => {
+                            if (
+                                await confirm({
+                                    title: `Remove ${a.firstName}?`,
+                                    message: `${a.firstName} ${a.lastName} stops being an admin of ${org.name} and their login is deleted.`,
+                                    confirmLabel: 'Remove admin',
+                                    tone: 'danger',
+                                })
+                            )
+                                remove.mutate(a);
+                        }}
+                        disabled={remove.isPending}
+                        className="ml-auto text-sm font-semibold text-red-700 hover:underline disabled:opacity-60 dark:text-red-400"
+                    >
+                        Remove
+                    </button>
+                </li>
+            ))}
+        </ul>
+    );
+}
+
 const field = 'h-11 w-full px-3 text-sm';
 const lbl = 'mb-1.5 block font-label text-[10px] uppercase tracking-[0.18em] text-parade/55 dark:text-white/50';
 const link =
@@ -376,6 +438,7 @@ export default function OrganisationsPage() {
                                         </button>
                                     </div>
                                 )}
+                                {canEdit && <OrgAdmins org={o} onChanged={refresh} />}
                                 {payFor === o.id && (
                                     <form
                                         onSubmit={(e) => {
