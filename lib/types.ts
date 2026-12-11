@@ -66,7 +66,8 @@ export interface Exam {
     access?: {
         ok: boolean;
         reason?: string;
-        needs?: 'DUES' | 'EXAM_FEE';
+        needs?: 'DUES' | 'EXAM_FEE' | 'ORG_EXAM';
+        examId?: string;
         amount?: number;
         price?: number;
         paid?: number;

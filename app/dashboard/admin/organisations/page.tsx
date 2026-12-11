@@ -8,6 +8,7 @@ import { PageHead } from '@/components/dashboard/ui';
 import { useAuth } from '@/context/AuthContext';
 import { useToast } from '@/context/ToastContext';
 import api from '@/lib/api';
+import { OrgMoney } from '@/lib/orgMoney';
 import { apiMessage, money } from '@/lib/programmes';
 
 interface Organisation {
@@ -19,6 +20,11 @@ interface Organisation {
     admins: number;
     participants: number;
     exams: number;
+    money: OrgMoney;
+}
+interface Earnings {
+    totalFees: number;
+    months: { month: string; candidates: number; gross: number; fees: number }[];
 }
 interface Credentials {
     org: string;
@@ -85,12 +91,34 @@ export default function OrganisationsPage() {
     const [feeFor, setFeeFor] = useState<string | null>(null);
     const [feeValue, setFeeValue] = useState('');
     const [creds, setCreds] = useState<Credentials | null>(null);
+    const [payFor, setPayFor] = useState<string | null>(null);
+    const [payAmount, setPayAmount] = useState('');
+    const [payRef, setPayRef] = useState('');
 
     const orgs = useQuery<Organisation[]>({
         queryKey: ['organisations'],
         queryFn: async () => (await api.get('/organisations')).data.data.organisations,
     });
-    const refresh = () => qc.invalidateQueries({ queryKey: ['organisations'] });
+    const earnings = useQuery<Earnings>({
+        queryKey: ['org-earnings'],
+        queryFn: async () => (await api.get('/organisations/earnings')).data.data,
+    });
+    const refresh = () => {
+        qc.invalidateQueries({ queryKey: ['organisations'] });
+        qc.invalidateQueries({ queryKey: ['org-earnings'] });
+    };
+    const payout = useMutation({
+        mutationFn: (id: string) =>
+            api.post(`/organisations/${id}/payouts`, { amount: Number(payAmount), reference: payRef }),
+        onSuccess: () => {
+            refresh();
+            setPayFor(null);
+            setPayAmount('');
+            setPayRef('');
+            toast.success('Payout recorded', 'The balance owed has gone down.');
+        },
+        onError: (e) => toast.error('Could not record the payout', apiMessage(e, 'Please try again.')),
+    });
 
     const create = useMutation({
         mutationFn: () => api.post('/organisations', { name, code, feePerHead: Number(fee) || 0 }),
@@ -146,6 +174,23 @@ export default function OrganisationsPage() {
                         )
                     }
                 />
+
+                {earnings.data && earnings.data.months.length > 0 && (
+                    <section className="rounded-2xl border border-braid/40 bg-braid/10 p-5">
+                        <p className={lbl}>Portal fees kept, all organisations</p>
+                        <p className="font-display text-4xl font-extrabold leading-none">
+                            {money(earnings.data.totalFees)}
+                        </p>
+                        <ul className="mt-3 flex flex-wrap gap-x-6 gap-y-1 text-sm">
+                            {earnings.data.months.slice(0, 6).map((m) => (
+                                <li key={m.month}>
+                                    <span className="font-bold">{m.month}</span> · {money(m.fees)} from {m.candidates}{' '}
+                                    {m.candidates === 1 ? 'candidate' : 'candidates'}
+                                </li>
+                            ))}
+                        </ul>
+                    </section>
+                )}
 
                 {creds && <CredentialsCard c={creds} onDone={() => setCreds(null)} />}
 
@@ -239,12 +284,14 @@ export default function OrganisationsPage() {
                                     </span>
                                 </div>
                                 <div className="h-1 bg-braid" />
-                                <dl className="grid grid-cols-2 divide-x divide-parade/10 border-b border-parade/10 dark:divide-white/10 dark:border-white/10 sm:grid-cols-4">
+                                <dl className="grid grid-cols-2 divide-x divide-parade/10 border-b border-parade/10 dark:divide-white/10 dark:border-white/10 sm:grid-cols-3">
                                     {[
                                         ['Our fee per head', money(o.feePerHead)],
                                         ['Admins', String(o.admins)],
                                         ['Candidates', String(o.participants)],
                                         ['Exams', String(o.exams)],
+                                        ['Owed to them', money(o.money.balance)],
+                                        ['Candidates paid', String(o.money.candidatesPaid)],
                                     ].map(([l, v]) => (
                                         <div key={l} className="px-5 py-3.5">
                                             <dt className={lbl}>{l}</dt>
@@ -274,6 +321,18 @@ export default function OrganisationsPage() {
                                             Change fee
                                         </button>
                                         <button
+                                            onClick={() => {
+                                                setPayFor(payFor === o.id ? null : o.id);
+                                                setPayAmount(String(o.money.balance));
+                                                setAdminFor(null);
+                                                setFeeFor(null);
+                                            }}
+                                            disabled={o.money.balance <= 0}
+                                            className={`${link} disabled:no-underline disabled:opacity-40`}
+                                        >
+                                            Record payout
+                                        </button>
+                                        <button
                                             onClick={() =>
                                                 update.mutate({
                                                     id: o.id,
@@ -286,6 +345,49 @@ export default function OrganisationsPage() {
                                             {o.status === 'ACTIVE' ? 'Suspend' : 'Reactivate'}
                                         </button>
                                     </div>
+                                )}
+                                {payFor === o.id && (
+                                    <form
+                                        onSubmit={(e) => {
+                                            e.preventDefault();
+                                            payout.mutate(o.id);
+                                        }}
+                                        className="grid gap-3 border-t border-parade/10 bg-parade/[0.04] p-5 dark:border-white/10 dark:bg-white/[0.04] sm:grid-cols-[10rem_1fr_auto] sm:items-end"
+                                    >
+                                        <div>
+                                            <label className={lbl}>Amount paid (₦)</label>
+                                            <input
+                                                type="number"
+                                                min={1}
+                                                max={o.money.balance}
+                                                value={payAmount}
+                                                onChange={(e) => setPayAmount(e.target.value)}
+                                                className={field}
+                                                required
+                                            />
+                                        </div>
+                                        <div>
+                                            <label className={lbl}>Transfer reference</label>
+                                            <input
+                                                value={payRef}
+                                                onChange={(e) => setPayRef(e.target.value)}
+                                                placeholder="Bank transfer reference"
+                                                className={field}
+                                                required
+                                            />
+                                        </div>
+                                        <button
+                                            disabled={payout.isPending}
+                                            className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-parade px-5 text-sm font-bold text-white disabled:opacity-60 dark:bg-braid dark:text-ink"
+                                        >
+                                            {payout.isPending && <Loader2 className="h-4 w-4 animate-spin" />} Record
+                                            payout
+                                        </button>
+                                        <p className="text-xs text-parade/55 dark:text-white/45 sm:col-span-3">
+                                            Record this after you have sent the money. It cannot be more than{' '}
+                                            {money(o.money.balance)}, what is owed now.
+                                        </p>
+                                    </form>
                                 )}
                                 {adminFor === o.id && (
                                     <form
