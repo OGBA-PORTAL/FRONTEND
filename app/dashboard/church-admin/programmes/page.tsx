@@ -7,6 +7,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Loader2 } from 'lucide-react';
 import api from '@/lib/api';
 import { Programme } from '@/lib/programmes';
+import { PageHead } from '@/components/dashboard/ui';
 
 export default function ChurchProgrammesPage() {
     const { data: programmes = [], isLoading } = useQuery<Programme[]>({
@@ -15,15 +16,25 @@ export default function ChurchProgrammesPage() {
     });
     return (
         <ProtectedRoute allowedRoles={['CHURCH_ADMIN']}>
-            <div className="space-y-6">
-                <div>
-                    <h1 className="text-3xl font-extrabold text-slate-900 dark:text-slate-100">Programmes</h1>
-                    <p className="text-slate-500 text-sm mt-1">
-                        Register your church&apos;s members, record payments and check people in.
-                    </p>
-                </div>
+            <div className="space-y-8">
+                <PageHead
+                    eyebrow="Register members, record payments, check in"
+                    title={
+                        <>
+                            Programmes<span className="text-braid">.</span>
+                        </>
+                    }
+                />
+                <div className="h-0.5 bg-parade dark:bg-white/70" />
                 {isLoading ? (
-                    <Loader2 className="w-6 h-6 animate-spin text-slate-400" />
+                    <Loader2 className="h-6 w-6 animate-spin text-braid" />
+                ) : programmes.length === 0 ? (
+                    <div className="py-16 text-center">
+                        <p className="font-display text-4xl font-black uppercase">Nothing scheduled</p>
+                        <p className="mt-2 text-sm text-parade/60 dark:text-white/50">
+                            New programmes appear here when the association publishes them.
+                        </p>
+                    </div>
                 ) : (
                     <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
                         {programmes.map((p) => (
@@ -33,7 +44,7 @@ export default function ChurchProgrammesPage() {
                                 actions={
                                     <Link
                                         href={`/dashboard/church-admin/programmes/${p.id}`}
-                                        className="px-4 py-2 rounded-xl bg-blue-600 text-white text-sm font-semibold"
+                                        className="rounded-lg bg-parade px-5 py-2.5 text-sm font-bold text-white dark:bg-braid dark:text-ink"
                                     >
                                         Manage
                                     </Link>

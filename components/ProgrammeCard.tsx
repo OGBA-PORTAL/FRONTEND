@@ -1,65 +1,96 @@
-import { Calendar, MapPin, Users, Wallet, HeartHandshake } from 'lucide-react';
+import { HeartHandshake, MapPin } from 'lucide-react';
 import { Programme, STATUS_LABELS, formatWhen, isPaidProgramme, kindName, money } from '@/lib/programmes';
 
 const statusStyle: Record<string, string> = {
-    DRAFT: 'bg-slate-100 text-slate-600',
-    PUBLISHED: 'bg-emerald-100 text-emerald-700',
-    CLOSED: 'bg-amber-100 text-amber-700',
-    CANCELLED: 'bg-red-100 text-red-600',
+    DRAFT: 'bg-white/15 text-white',
+    PUBLISHED: 'bg-emerald-400 text-ink',
+    CLOSED: 'bg-braid text-ink',
+    CANCELLED: 'bg-red-500 text-white',
 };
 
-/** One programme as a card. `actions` is whatever the page needs (register button, manage link …). */
+/** One programme as a ticket: a navy stub with the date, then the details. `actions` is whatever the page needs. */
 export default function ProgrammeCard({ p, actions }: { p: Programme; actions?: React.ReactNode }) {
+    const date = p.startsAt ? new Date(p.startsAt) : null;
+    const registered = p.registeredCount ?? 0;
+    const fill = p.capacity ? Math.min(100, Math.round((registered / p.capacity) * 100)) : null;
     return (
-        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden flex flex-col">
-            {p.imageUrl ? (
-                // eslint-disable-next-line @next/next/no-img-element -- remote Supabase Storage URL, not known at build time
-                <img src={p.imageUrl} alt="" className="h-40 w-full object-cover" />
-            ) : (
-                <div
-                    className="h-40 w-full flex items-center justify-center text-white text-lg font-bold px-4 text-center"
-                    style={{ background: 'linear-gradient(135deg, #0b1b4a, #1f3a8a)' }}
-                >
-                    {kindName(p)}
-                </div>
-            )}
-            <div className="p-5 flex flex-col gap-3 flex-1">
-                <div className="flex items-start justify-between gap-2">
-                    <h3 className="font-bold text-slate-900 dark:text-slate-100 leading-snug">{p.title}</h3>
+        <article className="flex flex-col overflow-hidden rounded-2xl border border-parade/12 bg-white dark:border-white/10 dark:bg-white/[0.04]">
+            <div className="relative bg-parade text-white">
+                {p.imageUrl && (
+                    // eslint-disable-next-line @next/next/no-img-element -- remote Supabase Storage URL, not known at build time
+                    <img src={p.imageUrl} alt="" className="absolute inset-0 h-full w-full object-cover opacity-25" />
+                )}
+                <div className="relative flex items-start justify-between gap-4 p-5">
+                    <div>
+                        <p className="font-label text-[10px] uppercase tracking-[0.22em] text-braid">{kindName(p)}</p>
+                        {date ? (
+                            <p className="mt-2 flex items-baseline gap-2">
+                                <span className="font-display text-6xl font-black leading-none text-braid-bright">
+                                    {date.getDate()}
+                                </span>
+                                <span className="font-label text-xs uppercase tracking-[0.18em] text-white/70">
+                                    {date.toLocaleDateString('en-GB', { month: 'short', year: 'numeric' })}
+                                </span>
+                            </p>
+                        ) : (
+                            <p className="mt-2 font-display text-3xl font-black uppercase leading-none text-white/70">
+                                Date to be set
+                            </p>
+                        )}
+                    </div>
                     <span
-                        className={`text-xs font-semibold px-2 py-1 rounded-full whitespace-nowrap ${statusStyle[p.status]}`}
+                        className={`whitespace-nowrap rounded-full px-2.5 py-1 font-label text-[10px] uppercase tracking-[0.14em] ${statusStyle[p.status]}`}
                     >
                         {STATUS_LABELS[p.status]}
                     </span>
                 </div>
-                <div className="text-sm text-slate-500 dark:text-slate-400 space-y-1.5">
-                    <div className="flex items-center gap-2">
-                        <Calendar className="w-4 h-4" /> {formatWhen(p.startsAt)}
-                    </div>
+                <div className="relative h-1.5 bg-braid" />
+            </div>
+
+            <div className="flex flex-1 flex-col gap-4 p-5">
+                <div>
+                    <h3 className="font-display text-3xl font-extrabold uppercase leading-[0.95]">{p.title}</h3>
+                    <p className="mt-2 text-sm text-parade/60 dark:text-white/50">{formatWhen(p.startsAt)}</p>
                     {p.venue && (
-                        <div className="flex items-center gap-2">
-                            <MapPin className="w-4 h-4" /> {p.venue}
-                        </div>
+                        <p className="mt-1 flex items-center gap-1.5 text-sm text-parade/60 dark:text-white/50">
+                            <MapPin className="h-3.5 w-3.5 shrink-0" /> {p.venue}
+                        </p>
                     )}
-                    <div className="flex items-center gap-2">
-                        <Wallet className="w-4 h-4" /> {isPaidProgramme(p) ? money(p.fee!) : 'Free'}
-                    </div>
-                    <div className="flex items-center gap-2">
-                        <Users className="w-4 h-4" /> {p.registeredCount ?? 0} registered
-                        {p.capacity ? ` of ${p.capacity}` : ''}
-                    </div>
                     {p.isJoint && (
-                        <div className="flex items-center gap-2 text-purple-600">
-                            <HeartHandshake className="w-4 h-4" /> Joint with Lydia Ambassadors
+                        <p className="mt-2 flex items-center gap-1.5 text-xs font-semibold text-purple-600 dark:text-purple-300">
+                            <HeartHandshake className="h-3.5 w-3.5" /> Joint with Lydia Ambassadors
                             {p.guestCount ? ` · ${p.guestCount} guests` : ''}
-                        </div>
+                        </p>
                     )}
                 </div>
+
                 {p.description && (
-                    <p className="text-sm text-slate-600 dark:text-slate-300 line-clamp-3">{p.description}</p>
+                    <p className="line-clamp-2 text-sm text-parade/70 dark:text-white/60">{p.description}</p>
                 )}
-                {actions && <div className="mt-auto pt-2 flex flex-wrap gap-2">{actions}</div>}
+
+                <div className="mt-auto flex items-end justify-between gap-4 border-t border-dashed border-parade/25 pt-4 dark:border-white/20">
+                    <div>
+                        <p className="font-label text-[10px] uppercase tracking-[0.18em] text-parade/50 dark:text-white/45">
+                            Fee
+                        </p>
+                        <p className="font-display text-3xl font-black leading-none">
+                            {isPaidProgramme(p) ? money(p.fee!) : 'Free'}
+                        </p>
+                    </div>
+                    <div className="min-w-0 flex-1 text-right">
+                        <p className="font-label text-[10px] uppercase tracking-[0.18em] text-parade/50 dark:text-white/45">
+                            {registered} registered{p.capacity ? ` of ${p.capacity}` : ''}
+                        </p>
+                        {fill !== null && (
+                            <div className="ml-auto mt-2 h-1.5 w-full max-w-[9rem] overflow-hidden rounded-full bg-parade/10 dark:bg-white/10">
+                                <div className="h-full rounded-full bg-braid" style={{ width: `${fill}%` }} />
+                            </div>
+                        )}
+                    </div>
+                </div>
+
+                {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
             </div>
-        </div>
+        </article>
     );
 }
