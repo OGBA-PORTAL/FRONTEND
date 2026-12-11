@@ -16,15 +16,20 @@ import { useToast } from '@/context/ToastContext';
 import { apiMessage } from '@/lib/errors';
 import { CSV_TEMPLATE, CsvResult, parseQuestionCsv } from '@/lib/questionCsv';
 
-const questionSchema = z.object({
-    text: z.string().min(5, 'Question text required'),
-    optionA: z.string().min(1, 'Option A required'),
-    optionB: z.string().min(1, 'Option B required'),
-    optionC: z.string().min(1, 'Option C required'),
-    optionD: z.string().min(1, 'Option D required'),
-    correctAnswer: z.enum(['A', 'B', 'C', 'D']),
-    points: z.number().min(1),
-});
+const questionSchema = z
+    .object({
+        text: z.string().min(5, 'Question text required'),
+        optionA: z.string().min(1, 'Option A required'),
+        optionB: z.string().min(1, 'Option B required'),
+        optionC: z.string().min(1, 'Option C required'),
+        optionD: z.string().optional(),
+        correctAnswer: z.enum(['A', 'B', 'C', 'D']),
+        points: z.number().min(1),
+    })
+    .refine((q) => q.correctAnswer !== 'D' || !!q.optionD?.trim(), {
+        message: 'Option D is empty, so it cannot be the right answer',
+        path: ['optionD'],
+    });
 type QuestionForm = z.infer<typeof questionSchema>;
 
 export default function ExamDetailPage() {
@@ -69,7 +74,7 @@ export default function ExamDetailPage() {
         mutationFn: (data: QuestionForm) =>
             api.post(`/exams/${examId}/questions`, {
                 text: data.text,
-                options: { A: data.optionA, B: data.optionB, C: data.optionC, D: data.optionD },
+                options: { A: data.optionA, B: data.optionB, C: data.optionC, D: data.optionD?.trim() || undefined },
                 correctAnswer: data.correctAnswer,
                 points: data.points,
             }),
@@ -336,6 +341,7 @@ export default function ExamDetailPage() {
                                                     const label = Array.isArray(q.options)
                                                         ? q.options[optIndex]
                                                         : (q.options as Record<string, string>)[opt];
+                                                    if (!label) return null; // a three-option question has no D
                                                     return (
                                                         <div
                                                             key={opt}
@@ -437,7 +443,9 @@ export default function ExamDetailPage() {
                                                             `option${opt}` as
                                                                 'optionA' | 'optionB' | 'optionC' | 'optionD',
                                                         )}
-                                                        placeholder={`Option ${opt}`}
+                                                        placeholder={
+                                                            opt === 'D' ? 'Option D (optional)' : `Option ${opt}`
+                                                        }
                                                         aria-label={`Option ${opt}`}
                                                         className="h-12 min-w-0 flex-1 px-4 text-sm"
                                                     />
@@ -540,8 +548,8 @@ export default function ExamDetailPage() {
 
                             {csv.result.total === 0 && (
                                 <p className="text-sm">
-                                    No rows found in this file. Each row needs: question, options A to D, the answer
-                                    (A–D) and optionally points.
+                                    No rows found in this file. Each row needs: question, options A to C (D is
+                                    optional), the answer (A–D) and optionally points.
                                 </p>
                             )}
 
