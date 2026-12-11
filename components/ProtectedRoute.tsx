@@ -3,6 +3,7 @@
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
+import { homeFor } from '@/lib/roles';
 import { UserRole } from '@/lib/types';
 
 interface ProtectedRouteProps {
@@ -11,7 +12,7 @@ interface ProtectedRouteProps {
 }
 
 export default function ProtectedRoute({ children, allowedRoles }: ProtectedRouteProps) {
-    const { isAuthenticated, isLoading, hasRole } = useAuth();
+    const { user, isAuthenticated, isLoading, hasRole } = useAuth();
     const router = useRouter();
 
     useEffect(() => {
@@ -24,15 +25,9 @@ export default function ProtectedRoute({ children, allowedRoles }: ProtectedRout
 
         if (allowedRoles && !hasRole(...allowedRoles)) {
             // Redirect to the appropriate dashboard based on role
-            if (hasRole('SYSTEM_ADMIN', 'ASSOCIATION_OFFICER')) {
-                router.replace('/dashboard/admin');
-            } else if (hasRole('CHURCH_ADMIN')) {
-                router.replace('/dashboard/church-admin');
-            } else {
-                router.replace('/dashboard/student');
-            }
+            router.replace(homeFor(user!.role));
         }
-    }, [isAuthenticated, isLoading, allowedRoles, hasRole, router]);
+    }, [isAuthenticated, isLoading, allowedRoles, hasRole, router, user]);
 
     if (isLoading) {
         return (

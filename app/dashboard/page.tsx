@@ -4,6 +4,7 @@ import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Loader2 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
+import { homeFor } from '@/lib/roles';
 
 /** /dashboard has no content of its own: send each signed-in user to the dashboard for their role. */
 export default function DashboardIndexPage() {
@@ -13,10 +14,7 @@ export default function DashboardIndexPage() {
     useEffect(() => {
         if (isLoading) return;
         if (!user) router.replace('/login');
-        else if (user.role === 'SYSTEM_ADMIN' || user.role === 'ASSOCIATION_OFFICER')
-            router.replace('/dashboard/admin');
-        else if (user.role === 'CHURCH_ADMIN') router.replace('/dashboard/church-admin');
-        else router.replace('/dashboard/student');
+        else router.replace(homeFor(user.role));
     }, [user, isLoading, router]);
 
     return (
