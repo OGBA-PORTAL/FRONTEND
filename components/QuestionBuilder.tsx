@@ -12,8 +12,7 @@ import {
 } from '@/lib/programmes';
 
 const MAX_FIELDS = 20;
-const input =
-    'w-full px-3 py-2 rounded-lg text-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-amber-400/70 focus:border-amber-400';
+const input = 'w-full px-3 py-2 text-sm';
 
 /** Lets the admin decide what each registrant must tell us for this event. */
 export default function QuestionBuilder({
@@ -39,12 +38,15 @@ export default function QuestionBuilder({
     return (
         <div className="space-y-3">
             {fields.length === 0 && (
-                <p className="text-sm text-slate-500 dark:text-slate-400">
+                <p className="text-sm text-parade/60 dark:text-white/50">
                     No questions. Members will just press Register.
                 </p>
             )}
             {fields.map((f, i) => (
-                <div key={f.id} className="rounded-xl border border-slate-200 dark:border-slate-700 p-3 space-y-2.5">
+                <div
+                    key={f.id}
+                    className="rounded-xl border border-parade/15 bg-white p-3 space-y-2.5 dark:border-white/15 dark:bg-white/[0.04]"
+                >
                     <div className="flex gap-2">
                         <input
                             aria-label="Question"
@@ -84,10 +86,10 @@ export default function QuestionBuilder({
                         />
                     )}
                     <div className="flex items-center justify-between gap-3">
-                        <label className="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-300 cursor-pointer">
+                        <label className="flex items-center gap-2 cursor-pointer text-sm font-semibold">
                             <input
                                 type="checkbox"
-                                className="accent-[#0e1a45]"
+                                className="accent-[#d4a93c]"
                                 checked={f.required}
                                 onChange={(e) => update(f.id, { required: e.target.checked })}
                             />{' '}
@@ -99,7 +101,7 @@ export default function QuestionBuilder({
                                 aria-label="Move up"
                                 disabled={i === 0}
                                 onClick={() => move(i, -1)}
-                                className="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-30"
+                                className="rounded-lg p-1.5 opacity-60 hover:bg-parade/10 hover:opacity-100 disabled:opacity-20 dark:hover:bg-white/10"
                             >
                                 <ArrowUp className="w-4 h-4" />
                             </button>
@@ -108,7 +110,7 @@ export default function QuestionBuilder({
                                 aria-label="Move down"
                                 disabled={i === fields.length - 1}
                                 onClick={() => move(i, 1)}
-                                className="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-30"
+                                className="rounded-lg p-1.5 opacity-60 hover:bg-parade/10 hover:opacity-100 disabled:opacity-20 dark:hover:bg-white/10"
                             >
                                 <ArrowDown className="w-4 h-4" />
                             </button>
@@ -116,7 +118,7 @@ export default function QuestionBuilder({
                                 type="button"
                                 aria-label="Delete question"
                                 onClick={() => onChange(fields.filter((x) => x.id !== f.id))}
-                                className="p-1.5 rounded-lg text-slate-500 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20"
+                                className="rounded-lg p-1.5 opacity-60 hover:bg-red-500/10 hover:text-red-600 hover:opacity-100"
                             >
                                 <Trash2 className="w-4 h-4" />
                             </button>
@@ -131,7 +133,7 @@ export default function QuestionBuilder({
                     onClick={() =>
                         onChange([...fields, { id: newFieldId(), label: '', type: 'TEXT', required: false }])
                     }
-                    className="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-sm flex items-center gap-1.5 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-50"
+                    className="flex items-center gap-1.5 rounded-lg border border-parade/20 px-3 py-2 text-sm font-bold hover:bg-parade/5 dark:border-white/20 dark:hover:bg-white/5 disabled:opacity-50"
                 >
                     <Plus className="w-4 h-4" /> Add a question
                 </button>
@@ -146,7 +148,7 @@ export default function QuestionBuilder({
                                 ),
                             )
                         }
-                        className="px-3 py-2 rounded-xl text-sm flex items-center gap-1.5 text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-900/20 hover:brightness-95"
+                        className="flex items-center gap-1.5 rounded-lg bg-braid/20 px-3 py-2 text-sm font-bold hover:bg-braid/30"
                     >
                         <Sparkles className="w-4 h-4" /> Add the usual questions for {TYPE_LABELS[kind]}
                     </button>

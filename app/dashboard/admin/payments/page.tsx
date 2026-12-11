@@ -9,6 +9,7 @@ import api from '@/lib/api';
 import { apiMessage } from '@/lib/errors';
 import { useToast } from '@/context/ToastContext';
 import { money } from '@/lib/programmes';
+import { PageHead } from '@/components/dashboard/ui';
 
 interface Held {
     id: string;
@@ -60,22 +61,32 @@ export default function PaymentsReviewPage() {
 
     return (
         <ProtectedRoute allowedRoles={['SYSTEM_ADMIN', 'ASSOCIATION_OFFICER']}>
-            <div className="max-w-5xl space-y-5">
-                <header>
-                    <h1 className="text-3xl font-extrabold text-slate-900 dark:text-slate-100">Payments to review</h1>
-                    <p className="text-slate-500 text-sm mt-1">
-                        Money that arrived but could not be applied on its own, for example a fee that was already paid.
-                        Refund or fix it in the Bachs dashboard, then close it out here with a note of what you did.
-                    </p>
-                </header>
-                <div className="flex gap-2" role="tablist">
+            <div className="max-w-5xl space-y-8">
+                <PageHead
+                    eyebrow="Money that needs a human"
+                    title={
+                        <>
+                            Payments to <span className="text-braid">review.</span>
+                        </>
+                    }
+                />
+                <p className="max-w-2xl text-sm text-parade/65 dark:text-white/55">
+                    These payments arrived but could not be applied on their own, for example a fee that was already
+                    paid. Refund or fix each one in the Bachs dashboard, then close it out here with a note of what you
+                    did.
+                </p>
+                <div role="tablist" className="inline-flex gap-1 rounded-xl bg-parade/[0.06] p-1 dark:bg-white/[0.06]">
                     {(['open', 'resolved'] as const).map((t) => (
                         <button
                             key={t}
                             role="tab"
                             aria-selected={tab === t}
                             onClick={() => setTab(t)}
-                            className={`px-4 py-2 rounded-lg text-sm font-semibold ${tab === t ? 'bg-blue-600 text-white' : 'border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'}`}
+                            className={`rounded-lg px-4 py-2 text-sm font-bold transition-colors ${
+                                tab === t
+                                    ? 'bg-parade text-white dark:bg-braid dark:text-ink'
+                                    : 'text-parade/60 hover:text-parade dark:text-white/55 dark:hover:text-white'
+                            }`}
                         >
                             {t === 'open' ? 'Needs review' : 'Resolved'}
                         </button>
@@ -83,89 +94,108 @@ export default function PaymentsReviewPage() {
                 </div>
 
                 {list.isLoading ? (
-                    <Loader2 className="w-6 h-6 animate-spin text-slate-400" aria-hidden />
+                    <Loader2 className="h-6 w-6 animate-spin text-braid" aria-hidden />
                 ) : list.isError ? (
                     <p className="text-sm text-red-600">Could not load the payments. Refresh to try again.</p>
                 ) : rows.length === 0 ? (
-                    <p className="text-sm text-slate-500">
-                        {tab === 'open' ? 'Nothing to review. Every payment was applied.' : 'Nothing resolved yet.'}
-                    </p>
+                    <div className="py-14 text-center">
+                        <p className="font-display text-4xl font-black uppercase">
+                            {tab === 'open' ? 'All clear' : 'Nothing resolved yet'}
+                        </p>
+                        <p className="mt-2 text-sm text-parade/60 dark:text-white/50">
+                            {tab === 'open' ? 'Every payment was applied.' : 'Closed-out payments will be listed here.'}
+                        </p>
+                    </div>
                 ) : (
-                    <ul className="space-y-3">
+                    <ul className="space-y-4">
                         {rows.map((p) => (
                             <li
                                 key={p.id}
-                                className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5"
+                                className="overflow-hidden rounded-2xl border border-parade/12 bg-white dark:border-white/10 dark:bg-white/[0.04]"
                             >
-                                <div className="flex flex-wrap items-start justify-between gap-3">
-                                    <div>
-                                        <p className="font-bold text-slate-900 dark:text-slate-100">
-                                            {WHAT[p.purpose]} · {money(p.amount)}
+                                <div className="flex flex-wrap items-start justify-between gap-4 p-5">
+                                    <div className="min-w-0">
+                                        <p className="font-label text-[10px] uppercase tracking-[0.2em] text-braid">
+                                            {WHAT[p.purpose]}
                                         </p>
-                                        <p className="text-sm text-slate-500">
+                                        <p className="mt-1 font-display text-5xl font-black leading-none">
+                                            {money(p.amount)}
+                                        </p>
+                                        <p className="mt-2 text-sm text-parade/65 dark:text-white/55">
                                             {p.churchName ?? 'No church'} · paid by {p.payerName ?? 'unknown'} ·{' '}
                                             {when(p.paidAt)}
                                         </p>
                                     </div>
-                                    <Link href={`/payment/receipt/${p.id}`} className="text-xs text-blue-600">
+                                    <Link
+                                        href={`/payment/receipt/${p.id}`}
+                                        className="text-sm font-bold underline decoration-braid decoration-2 underline-offset-4"
+                                    >
                                         Receipt
                                     </Link>
                                 </div>
-                                <p className="mt-3 text-sm p-3 rounded-lg bg-amber-50 dark:bg-amber-900/20 text-amber-800 dark:text-amber-300">
+                                <p className="border-y border-braid/40 bg-braid/15 px-5 py-3 text-sm">
+                                    <span className="font-label text-[10px] uppercase tracking-[0.18em] text-parade/60 dark:text-white/55">
+                                        Why it is here{' '}
+                                    </span>
+                                    <br />
                                     {p.reviewReason}
                                 </p>
-                                {p.chargeId && (
-                                    <p className="text-xs text-slate-400 mt-2 font-mono">
-                                        Bachs reference: {p.chargeId}
-                                    </p>
-                                )}
-                                {tab === 'resolved' ? (
-                                    <p className="text-sm text-slate-600 dark:text-slate-300 mt-3">
-                                        <b>Done:</b> {p.resolution}{' '}
-                                        <span className="text-slate-400">({when(p.resolvedAt)})</span>
-                                    </p>
-                                ) : openId === p.id ? (
-                                    <form
-                                        className="mt-3 flex flex-wrap gap-2"
-                                        onSubmit={(e) => {
-                                            e.preventDefault();
-                                            if (note.trim().length >= 3) resolve.mutate({ id: p.id, note });
-                                        }}
-                                    >
-                                        <input
-                                            autoFocus
-                                            aria-label="What was done"
-                                            value={note}
-                                            onChange={(e) => setNote(e.target.value)}
-                                            maxLength={300}
-                                            placeholder="What did you do? e.g. Refunded ₦2,000 in Bachs"
-                                            className="flex-1 min-w-[240px] px-3 py-2 rounded-lg text-sm border border-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
-                                        />
-                                        <button
-                                            disabled={resolve.isPending || note.trim().length < 3}
-                                            className="px-4 py-2 rounded-lg bg-emerald-600 text-white text-sm font-semibold disabled:opacity-50"
+                                <div className="p-5">
+                                    {p.chargeId && (
+                                        <p className="mb-3 font-label text-[10px] uppercase tracking-[0.14em] text-parade/50 dark:text-white/45">
+                                            Bachs reference · {p.chargeId}
+                                        </p>
+                                    )}
+                                    {tab === 'resolved' ? (
+                                        <p className="text-sm">
+                                            <b>Done:</b> {p.resolution}{' '}
+                                            <span className="text-parade/50 dark:text-white/45">
+                                                ({when(p.resolvedAt)})
+                                            </span>
+                                        </p>
+                                    ) : openId === p.id ? (
+                                        <form
+                                            className="flex flex-wrap gap-2"
+                                            onSubmit={(e) => {
+                                                e.preventDefault();
+                                                if (note.trim().length >= 3) resolve.mutate({ id: p.id, note });
+                                            }}
                                         >
-                                            Mark resolved
-                                        </button>
+                                            <input
+                                                autoFocus
+                                                aria-label="What was done"
+                                                value={note}
+                                                onChange={(e) => setNote(e.target.value)}
+                                                maxLength={300}
+                                                placeholder="What did you do? e.g. Refunded ₦2,000 in Bachs"
+                                                className="h-11 min-w-[240px] flex-1 px-3 text-sm"
+                                            />
+                                            <button
+                                                disabled={resolve.isPending || note.trim().length < 3}
+                                                className="h-11 rounded-lg bg-parade px-5 text-sm font-bold text-white disabled:opacity-50 dark:bg-braid dark:text-ink"
+                                            >
+                                                Mark resolved
+                                            </button>
+                                            <button
+                                                type="button"
+                                                onClick={() => setOpenId(null)}
+                                                className="h-11 rounded-lg border border-parade/20 px-4 text-sm font-bold dark:border-white/20"
+                                            >
+                                                Cancel
+                                            </button>
+                                        </form>
+                                    ) : (
                                         <button
-                                            type="button"
-                                            onClick={() => setOpenId(null)}
-                                            className="px-3 py-2 text-sm text-slate-500"
+                                            onClick={() => {
+                                                setOpenId(p.id);
+                                                setNote('');
+                                            }}
+                                            className="rounded-lg border border-parade/20 px-4 py-2.5 text-sm font-bold hover:bg-parade/5 dark:border-white/20 dark:hover:bg-white/5"
                                         >
-                                            Cancel
+                                            Close it out
                                         </button>
-                                    </form>
-                                ) : (
-                                    <button
-                                        onClick={() => {
-                                            setOpenId(p.id);
-                                            setNote('');
-                                        }}
-                                        className="mt-3 text-sm text-blue-600 font-semibold"
-                                    >
-                                        Close out…
-                                    </button>
-                                )}
+                                    )}
+                                </div>
                             </li>
                         ))}
                     </ul>

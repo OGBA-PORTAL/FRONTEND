@@ -90,52 +90,58 @@ export default function CheckInPanel({ programmeId, onChecked }: { programmeId: 
     }, [scanning]);
 
     return (
-        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5">
-            <div className="flex items-center gap-2 font-bold text-slate-800 dark:text-slate-100 mb-3">
-                <ScanLine className="w-4 h-4 text-blue-600" /> Check-in
-            </div>
+        <section className="relative overflow-hidden rounded-2xl bg-parade p-5 text-white sm:p-6">
+            <p className="flex items-center gap-2 font-label text-[11px] uppercase tracking-[0.24em] text-braid">
+                <ScanLine className="h-4 w-4" /> At the gate
+            </p>
+            <h2 className="mt-1 font-display text-4xl font-black uppercase leading-[0.9]">Check-in</h2>
             <form
                 onSubmit={(e) => {
                     e.preventDefault();
                     void submit(ra);
                 }}
-                className="flex gap-2"
+                className="mt-4 flex flex-col gap-2 sm:flex-row"
             >
                 <input
                     value={ra}
                     onChange={(e) => setRa(e.target.value)}
                     placeholder="RA number e.g. RA/OGBA/TBC/2026/0007"
-                    className="flex-1 px-3 py-2 text-sm border border-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 rounded-lg font-mono"
+                    className="h-12 sm:flex-1 rounded-lg border-0 px-4 font-label text-sm !text-parade"
                 />
-                <button
-                    disabled={busy || !ra.trim()}
-                    className="px-4 py-2 rounded-lg bg-blue-600 text-white text-sm disabled:opacity-60 flex items-center gap-2"
-                >
-                    {busy && <Loader2 className="w-4 h-4 animate-spin" />} Check in
-                </button>
-                {canScan && (
+                <div className="flex gap-2">
                     <button
-                        type="button"
-                        onClick={() => setScanning((s) => !s)}
-                        className="px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 text-sm flex items-center gap-2 dark:text-slate-200"
+                        disabled={busy || !ra.trim()}
+                        className="flex h-12 flex-1 items-center justify-center gap-2 rounded-lg bg-braid px-5 text-sm font-bold text-ink disabled:opacity-60 sm:flex-none"
                     >
-                        {scanning ? <CameraOff className="w-4 h-4" /> : <Camera className="w-4 h-4" />}{' '}
-                        {scanning ? 'Stop' : 'Scan QR'}
+                        {busy && <Loader2 className="h-4 w-4 animate-spin" />} Check in
                     </button>
-                )}
+                    {canScan && (
+                        <button
+                            type="button"
+                            onClick={() => setScanning((s) => !s)}
+                            className="flex h-12 items-center gap-2 rounded-lg border border-white/25 px-4 text-sm font-bold hover:bg-white/10"
+                        >
+                            {scanning ? <CameraOff className="h-4 w-4" /> : <Camera className="h-4 w-4" />}{' '}
+                            {scanning ? 'Stop' : 'Scan QR'}
+                        </button>
+                    )}
+                </div>
             </form>
             {scanning && (
-                <video ref={videoRef} muted playsInline className="mt-3 w-full max-w-sm rounded-xl bg-black" />
+                <video ref={videoRef} muted playsInline className="mt-4 w-full max-w-sm rounded-xl bg-black" />
             )}
             {result && (
                 <div
-                    className={`mt-3 p-3 rounded-xl text-sm flex items-center gap-2 ${result.ok ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-900/20 dark:text-emerald-300' : 'bg-red-50 text-red-700 dark:bg-red-900/20 dark:text-red-300'}`}
+                    className={`mt-4 flex flex-wrap items-center gap-2 rounded-lg p-3 text-sm font-semibold ${result.ok ? 'bg-emerald-400 text-ink' : 'bg-red-500 text-white'}`}
                 >
-                    {result.ok ? <CheckCircle className="w-4 h-4" /> : <AlertCircle className="w-4 h-4" />}
+                    {result.ok ? <CheckCircle className="h-4 w-4" /> : <AlertCircle className="h-4 w-4" />}
                     <span>{result.text}</span>
-                    {result.warn && <span className="ml-auto font-semibold text-amber-600">{result.warn}</span>}
+                    {result.warn && (
+                        <span className="ml-auto rounded-full bg-ink/15 px-2.5 py-0.5 text-xs">{result.warn}</span>
+                    )}
                 </div>
             )}
-        </div>
+            <div className="absolute inset-x-0 bottom-0 h-1.5 bg-braid" />
+        </section>
     );
 }

@@ -465,7 +465,7 @@ export default function MemberDetailsModal({ user, onClose }: MemberDetailsModal
                                                                         })
                                                                     }
                                                                     disabled={changeRoleMutation.isPending}
-                                                                    className="w-full text-left px-4 py-3 text-sm text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700/50 flex flex-col gap-0.5"
+                                                                    className="w-full text-left px-4 py-3 text-sm hover:bg-parade/5 dark:hover:bg-white/10 flex flex-col gap-0.5"
                                                                 >
                                                                     <span className="font-semibold">{opt.label}</span>
                                                                 </button>
@@ -684,7 +684,7 @@ export default function MemberDetailsModal({ user, onClose }: MemberDetailsModal
                                             setNewPassword('');
                                             setShowPassword(false);
                                         }}
-                                        className="flex-1 py-3 rounded-xl border-2 border-slate-200 dark:border-slate-700 text-sm font-bold text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
+                                        className="flex-1 py-3 rounded-lg border border-parade/20 text-sm font-bold hover:bg-parade/5 dark:border-white/20 dark:hover:bg-white/5 transition-colors"
                                     >
                                         Cancel
                                     </button>

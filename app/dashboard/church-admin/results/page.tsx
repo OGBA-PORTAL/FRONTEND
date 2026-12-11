@@ -5,7 +5,8 @@ import ProtectedRoute from '@/components/ProtectedRoute';
 import { useQuery } from '@tanstack/react-query';
 import api from '@/lib/api';
 import { useState } from 'react';
-import { Award, CheckCircle, XCircle, Clock, Loader2, Eye, X, Search, Filter } from 'lucide-react';
+import { CheckCircle, XCircle, Clock, Loader2, Eye, X, Search } from 'lucide-react';
+import { PageHead } from '@/components/dashboard/ui';
 import { ExamAttempt, DetailedResult } from '@/lib/types';
 import ProctorCell from '@/components/exam/ProctorCell';
 
@@ -52,145 +53,140 @@ export default function ChurchAdminResultsPage() {
 
     return (
         <ProtectedRoute allowedRoles={['CHURCH_ADMIN']}>
-            <div className="space-y-5 max-w-4xl mx-auto">
-                <div>
-                    <h1 className="text-2xl font-bold text-slate-800 dark:text-slate-200">My Results</h1>
-                    <p className="text-slate-400 dark:text-slate-500 text-sm mt-0.5">Your completed exam results</p>
-                </div>
+            <div className="mx-auto max-w-4xl space-y-8">
+                <PageHead
+                    eyebrow="Your church's exam results"
+                    title={
+                        <>
+                            Results<span className="text-braid">.</span>
+                        </>
+                    }
+                />
 
-                {/* Filters */}
-                <div
-                    className="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row gap-3 transition-colors"
-                    style={{ boxShadow: '0 2px 12px rgba(0,0,0,0.06)' }}
-                >
+                <div className="flex flex-col gap-3 sm:flex-row">
                     <div className="relative flex-1">
-                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+                        <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-parade/40 dark:text-white/40" />
                         <input
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
-                            placeholder="Search by member name or exam..."
-                            className="w-full pl-9 pr-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-400 dark:text-slate-200 dark:placeholder-slate-500 transition-all"
+                            placeholder="Search by member or exam"
+                            className="w-full rounded-lg border border-parade/15 bg-white py-3 pl-10 pr-4 text-sm dark:border-white/15 dark:bg-white/[0.04]"
                         />
                     </div>
-                    <div className="relative">
-                        <Filter className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-                        <select
-                            value={filter}
-                            onChange={(e) => setFilter(e.target.value)}
-                            className="pl-9 pr-8 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-400 appearance-none cursor-pointer dark:text-slate-200 transition-all"
-                        >
-                            <option value="">All Results</option>
-                            <option value="PASSED">Passed</option>
-                            <option value="FAILED">Failed</option>
-                        </select>
+                    <div className="flex rounded-xl bg-parade/[0.06] p-1 dark:bg-white/[0.06]">
+                        {[
+                            ['', 'All'],
+                            ['PASSED', 'Passed'],
+                            ['FAILED', 'Failed'],
+                        ].map(([v, l]) => (
+                            <button
+                                key={v}
+                                onClick={() => setFilter(v)}
+                                className={`flex-1 rounded-lg px-4 py-2 text-sm font-bold transition-colors sm:flex-none ${
+                                    filter === v ? 'bg-parade text-white dark:bg-braid dark:text-ink' : 'opacity-60'
+                                }`}
+                            >
+                                {l}
+                            </button>
+                        ))}
                     </div>
                 </div>
 
                 {isLoading ? (
-                    <div className="flex items-center justify-center py-20">
-                        <Loader2 className="w-8 h-8 animate-spin text-blue-500" />
+                    <div className="flex justify-center py-20">
+                        <Loader2 className="h-8 w-8 animate-spin text-braid" />
                     </div>
                 ) : filtered.length === 0 ? (
-                    <div className="bg-white dark:bg-slate-900 rounded-2xl p-16 text-center border border-slate-100 dark:border-slate-800">
-                        <Award className="w-12 h-12 text-slate-200 dark:text-slate-700 mx-auto mb-3" />
-                        <p className="text-slate-500 dark:text-slate-400 font-medium">No results found</p>
+                    <div className="py-16 text-center">
+                        <p className="font-display text-5xl font-black uppercase">No results</p>
+                        <p className="mt-2 text-sm text-parade/60 dark:text-white/50">
+                            Nothing matches. Clear the search or filter, or wait for members to sit an exam.
+                        </p>
                     </div>
                 ) : (
-                    <div className="space-y-3">
+                    <ul className="divide-y divide-parade/10 border-t-2 border-parade dark:divide-white/10 dark:border-white/70">
                         {filtered.map((result) => {
                             const isPassed = attemptPassed(result);
                             const pending = attemptPending(result);
-
                             return (
-                                <div
-                                    key={result.id}
-                                    className="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row gap-5 sm:items-center justify-between hover:bg-slate-50/50 dark:hover:bg-slate-800/50 transition-colors"
-                                    style={{ boxShadow: '0 2px 12px rgba(0,0,0,0.06)' }}
-                                >
-                                    <div className="flex items-start gap-4 flex-1">
-                                        <div
-                                            className={`w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0 ${pending ? 'bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400' : isPassed ? 'bg-emerald-100 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400' : 'bg-red-100 dark:bg-red-900/30 text-red-500 dark:text-red-400'}`}
-                                        >
-                                            {pending ? (
-                                                <Clock className="w-6 h-6" />
-                                            ) : isPassed ? (
-                                                <CheckCircle className="w-6 h-6" />
-                                            ) : (
-                                                <XCircle className="w-6 h-6" />
-                                            )}
-                                        </div>
-                                        <div className="flex-1 min-w-0">
-                                            <div className="flex items-center gap-2 mb-1">
-                                                <span className="font-bold text-slate-800 dark:text-slate-200 text-sm truncate">
-                                                    {result.users?.firstName} {result.users?.lastName}
-                                                </span>
-                                                <span className="text-xs text-slate-400 dark:text-slate-500 font-mono bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded-md">
-                                                    {result.users?.raNumber}
-                                                </span>
-                                            </div>
-                                            <p className="font-medium text-slate-600 dark:text-slate-400 text-xs truncate">
-                                                {result.exams?.title ?? 'Exam'}
-                                            </p>
-                                            <div className="flex items-center gap-3 mt-2 flex-wrap">
-                                                <span
-                                                    className={`text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full ${pending ? 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400' : isPassed ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400' : 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400'}`}
-                                                >
-                                                    {pending ? 'Pending assessment' : isPassed ? 'Passed' : 'Failed'}
-                                                </span>
-                                                <ProctorCell attempt={result} />
-                                                {result.submittedAt && (
-                                                    <span className="flex items-center gap-1 text-xs text-slate-400 dark:text-slate-500">
-                                                        <Clock className="w-3 h-3" />
-                                                        {new Date(result.submittedAt).toLocaleString('en-US', {
-                                                            day: 'numeric',
-                                                            month: 'short',
-                                                            year: 'numeric',
-                                                            hour: 'numeric',
-                                                            minute: '2-digit',
-                                                            hour12: true,
-                                                        })}
-                                                    </span>
+                                <li key={result.id} className="flex items-center gap-4 py-5 sm:gap-6">
+                                    <span
+                                        className={`w-24 shrink-0 text-right font-display text-5xl font-black leading-none sm:w-28 sm:text-6xl ${
+                                            pending
+                                                ? 'text-parade/25 dark:text-white/25'
+                                                : isPassed
+                                                  ? 'text-emerald-600 dark:text-emerald-400'
+                                                  : 'text-red-600 dark:text-red-400'
+                                        }`}
+                                    >
+                                        {pending ? '–' : `${result.score ?? 0}%`}
+                                    </span>
+                                    <div className="min-w-0 flex-1">
+                                        <p className="truncate text-base font-bold">
+                                            {result.users?.firstName} {result.users?.lastName}
+                                        </p>
+                                        <p className="mt-0.5 truncate font-label text-[10px] uppercase tracking-[0.14em] text-parade/55 dark:text-white/45">
+                                            {result.users?.raNumber} · {result.exams?.title ?? 'Exam'}
+                                            {result.submittedAt &&
+                                                ` · ${new Date(result.submittedAt).toLocaleDateString('en-GB', {
+                                                    day: 'numeric',
+                                                    month: 'short',
+                                                    year: 'numeric',
+                                                })}`}
+                                        </p>
+                                        <div className="mt-2 flex flex-wrap items-center gap-3">
+                                            <span
+                                                className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 font-label text-[10px] uppercase tracking-[0.12em] ${
+                                                    pending
+                                                        ? 'bg-parade/10 dark:bg-white/10'
+                                                        : isPassed
+                                                          ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400'
+                                                          : 'bg-red-500/15 text-red-700 dark:text-red-400'
+                                                }`}
+                                            >
+                                                {pending ? (
+                                                    <Clock className="h-3 w-3" />
+                                                ) : isPassed ? (
+                                                    <CheckCircle className="h-3 w-3" />
+                                                ) : (
+                                                    <XCircle className="h-3 w-3" />
                                                 )}
-                                            </div>
+                                                {pending ? 'Pending assessment' : isPassed ? 'Passed' : 'Failed'}
+                                            </span>
+                                            <ProctorCell attempt={result} />
+                                            <button
+                                                onClick={() => handleReview(result.id)}
+                                                className="inline-flex items-center gap-1 text-xs font-bold underline decoration-braid decoration-2 underline-offset-4"
+                                            >
+                                                <Eye className="h-3.5 w-3.5" /> Review
+                                            </button>
                                         </div>
                                     </div>
-                                    <div className="flex items-center gap-4 text-right flex-shrink-0">
-                                        <div
-                                            className={`text-2xl font-black ${isPassed ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-500 dark:text-red-400'}`}
-                                        >
-                                            {result.score ?? 0}%
-                                        </div>
-                                        <button
-                                            onClick={() => handleReview(result.id)}
-                                            className="p-2 ml-2 rounded-lg bg-slate-50 dark:bg-slate-800 text-slate-500 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-900/30 transition-colors"
-                                            title="Detailed Review"
-                                        >
-                                            <Eye className="w-5 h-5" />
-                                        </button>
-                                    </div>
-                                </div>
+                                </li>
                             );
                         })}
-                    </div>
+                    </ul>
                 )}
 
                 {/* Detailed Review Modal Side-over (Same as global admin) */}
                 {reviewModalOpen && (
-                    <div className="fixed inset-0 z-50 flex justify-end bg-slate-900/50 backdrop-blur-sm transition-opacity">
-                        <div className="bg-white dark:bg-slate-900 w-full max-w-2xl h-full shadow-2xl flex flex-col border-l border-slate-200 dark:border-slate-800 animate-in slide-in-from-right duration-300">
+                    <div className="dash-theme font-body fixed inset-0 z-50 flex justify-end bg-ink/70 backdrop-blur-sm animate-in fade-in duration-200">
+                        <div className="absolute inset-0" onClick={() => setReviewModalOpen(false)} />
+                        <div className="relative flex h-full w-full max-w-2xl flex-col bg-chalk text-parade shadow-2xl animate-in slide-in-from-right duration-300 dark:bg-[#07102b] dark:text-slate-200">
                             {/* Header */}
-                            <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50">
+                            <div className="flex items-start justify-between bg-parade px-6 py-5 text-white">
                                 <div>
-                                    <h2 className="text-lg font-bold text-slate-800 dark:text-slate-200">
-                                        Result Review
-                                    </h2>
-                                    <p className="text-sm text-slate-500 dark:text-slate-400">
-                                        Detailed question breakdown
+                                    <p className="font-label text-[11px] uppercase tracking-[0.24em] text-braid">
+                                        Question by question
                                     </p>
+                                    <h2 className="mt-1 font-display text-4xl font-black uppercase leading-[0.9]">
+                                        Result review
+                                    </h2>
                                 </div>
                                 <button
                                     onClick={() => setReviewModalOpen(false)}
-                                    className="p-2 rounded-lg text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-800 transition-colors"
+                                    aria-label="Close"
+                                    className="rounded-lg p-2 hover:bg-white/10"
                                 >
                                     <X className="w-5 h-5" />
                                 </button>

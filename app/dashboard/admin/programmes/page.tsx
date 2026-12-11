@@ -10,6 +10,7 @@ import { Loader2, Plus } from 'lucide-react';
 import api from '@/lib/api';
 import { useToast } from '@/context/ToastContext';
 import { Programme, apiMessage } from '@/lib/programmes';
+import { PageHead } from '@/components/dashboard/ui';
 
 export default function AdminProgrammesPage() {
     const qc = useQueryClient();
@@ -27,26 +28,33 @@ export default function AdminProgrammesPage() {
 
     return (
         <ProtectedRoute allowedRoles={['SYSTEM_ADMIN', 'ASSOCIATION_OFFICER']}>
-            <div className="space-y-6">
-                <div className="flex items-end justify-between gap-4">
-                    <div>
-                        <h1 className="text-3xl font-extrabold text-slate-900 dark:text-slate-100">Programmes</h1>
-                        <p className="text-slate-500 text-sm mt-1">
-                            Create events, open registration, check people in.
+            <div className="space-y-8">
+                <PageHead
+                    eyebrow="Events, registration and check-in"
+                    title={
+                        <>
+                            Programmes<span className="text-braid">.</span>
+                        </>
+                    }
+                    action={
+                        <button
+                            onClick={() => setEditing('new')}
+                            className="inline-flex items-center gap-2 rounded-lg bg-parade px-5 py-3 text-sm font-bold text-white active:scale-[0.97] dark:bg-braid dark:text-ink"
+                        >
+                            <Plus className="h-4 w-4" /> New programme
+                        </button>
+                    }
+                />
+                <div className="h-0.5 bg-parade dark:bg-white/70" />
+                {isLoading ? (
+                    <Loader2 className="h-6 w-6 animate-spin text-braid" />
+                ) : programmes.length === 0 ? (
+                    <div className="py-16 text-center">
+                        <p className="font-display text-4xl font-black uppercase">No programmes yet</p>
+                        <p className="mt-2 text-sm text-parade/60 dark:text-white/50">
+                            Create the first one to open registration.
                         </p>
                     </div>
-                    <button
-                        onClick={() => setEditing('new')}
-                        className="px-5 py-2.5 rounded-xl text-white text-sm font-bold flex items-center gap-2"
-                        style={{ background: 'linear-gradient(135deg, #0b1b4a, #1f3a8a)' }}
-                    >
-                        <Plus className="w-4 h-4" /> New programme
-                    </button>
-                </div>
-                {isLoading ? (
-                    <Loader2 className="w-6 h-6 animate-spin text-slate-400" />
-                ) : programmes.length === 0 ? (
-                    <p className="text-slate-500">No programmes yet. Create the first one.</p>
                 ) : (
                     <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
                         {programmes.map((p) => (
@@ -57,13 +65,13 @@ export default function AdminProgrammesPage() {
                                     <>
                                         <Link
                                             href={`/dashboard/admin/programmes/${p.id}`}
-                                            className="px-4 py-2 rounded-xl bg-blue-600 text-white text-sm font-semibold"
+                                            className="rounded-lg bg-parade px-5 py-2.5 text-sm font-bold text-white dark:bg-braid dark:text-ink"
                                         >
                                             Open
                                         </Link>
                                         <button
                                             onClick={() => setEditing(p)}
-                                            className="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-sm dark:text-slate-200"
+                                            className="rounded-lg border border-parade/20 px-4 py-2.5 text-sm font-bold hover:bg-parade/5 dark:border-white/20 dark:hover:bg-white/5"
                                         >
                                             Edit
                                         </button>
@@ -72,7 +80,7 @@ export default function AdminProgrammesPage() {
                                                 onClick={() => {
                                                     if (confirm(`Delete "${p.title}"?`)) del.mutate(p.id);
                                                 }}
-                                                className="px-3 py-2 rounded-xl text-sm text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20"
+                                                className="rounded-lg px-3 py-2.5 text-sm font-bold text-red-600 hover:bg-red-500/10"
                                             >
                                                 Delete
                                             </button>

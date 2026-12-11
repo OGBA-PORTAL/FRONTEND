@@ -73,70 +73,68 @@ export default function ProctorGate({
         onReady({ stream, camera });
     };
 
-    const bullet = 'flex gap-3 text-sm text-slate-600 dark:text-slate-300';
-    const dot = <span className="mt-1.5 h-1.5 w-1.5 rounded-full bg-amber-500 flex-none" aria-hidden />;
-
+    const rules: React.ReactNode[] = [
+        <>
+            Take the exam <b>alone</b>, with your face in front of the camera.
+        </>,
+        <>Stay on this page and in full screen. Do not switch tabs or windows.</>,
+        <>
+            You get <b>3 warnings</b>. On the 3rd, your exam is submitted automatically and graded on what you have
+            answered.
+        </>,
+    ];
     return (
-        <div className="max-w-2xl mx-auto py-8 px-4">
-            <p className="text-xs font-semibold tracking-[0.18em] uppercase text-amber-600 dark:text-amber-400">
-                Before you start
-            </p>
-            <h1 className="text-3xl font-extrabold text-slate-900 dark:text-slate-100 mt-1">Exam rules</h1>
+        <div className="mx-auto max-w-2xl px-4 py-8">
+            <p className="font-label text-[11px] uppercase tracking-[0.24em] text-braid">Before you start</p>
+            <h1 className="mt-1.5 font-display text-6xl font-black uppercase leading-[0.9]">
+                Exam <span className="text-braid">rules.</span>
+            </h1>
+            <div className="mt-5 h-0.5 bg-parade dark:bg-white/70" />
 
-            <ul className="mt-6 space-y-3">
-                <li className={bullet}>
-                    {dot}
-                    <span>
-                        Take the exam <b>alone</b>, with your face in front of the camera.
-                    </span>
-                </li>
-                <li className={bullet}>
-                    {dot}
-                    <span>Stay on this page and in full screen. Do not switch tabs or windows.</span>
-                </li>
-                <li className={bullet}>
-                    {dot}
-                    <span>
-                        You get <b>3 warnings</b>. On the 3rd, your exam is submitted automatically and graded on what
-                        you have answered.
-                    </span>
-                </li>
-            </ul>
+            <ol className="mt-6 space-y-4">
+                {rules.map((r, i) => (
+                    <li key={i} className="flex gap-4">
+                        <span className="w-10 shrink-0 font-display text-5xl font-black leading-[0.8] text-braid">
+                            {i + 1}
+                        </span>
+                        <p className="pt-0.5 text-[15px] leading-relaxed">{r}</p>
+                    </li>
+                ))}
+            </ol>
 
-            <div className="mt-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60 p-4 flex gap-3 text-xs text-slate-500 dark:text-slate-400">
-                <ShieldCheck className="w-5 h-5 text-emerald-600 flex-none" aria-hidden />
+            <div className="mt-6 flex gap-3 rounded-xl border border-parade/12 bg-white p-4 text-xs leading-relaxed text-parade/70 dark:border-white/10 dark:bg-white/[0.04] dark:text-white/60">
+                <ShieldCheck className="h-5 w-5 flex-none text-emerald-600" aria-hidden />
                 <p>
                     Your video is checked on this device and is not recorded. When a warning happens, one small photo is
                     saved. Only exam officials can see it, and it is deleted after 30 days.
                 </p>
             </div>
 
-            <div className="mt-6 rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
+            <div className="mt-6 overflow-hidden rounded-2xl bg-parade p-5 text-white">
                 {phase === 'idle' || phase === 'requesting' ? (
                     <button
                         onClick={turnOn}
                         disabled={phase === 'requesting'}
-                        className="w-full py-3.5 rounded-xl font-bold text-white flex items-center justify-center gap-2 disabled:opacity-60"
-                        style={{ background: 'linear-gradient(135deg, #0b1b4a, #1f3a8a)' }}
+                        className="flex w-full items-center justify-center gap-2 rounded-lg bg-braid py-3.5 text-sm font-bold text-ink disabled:opacity-60"
                     >
                         {phase === 'requesting' ? (
-                            <Loader2 className="w-5 h-5 animate-spin" />
+                            <Loader2 className="h-5 w-5 animate-spin" />
                         ) : (
-                            <Camera className="w-5 h-5" />
+                            <Camera className="h-5 w-5" />
                         )}
                         {phase === 'requesting' ? 'Waiting for permission…' : 'Turn on camera'}
                     </button>
                 ) : phase === 'active' ? (
-                    <div className="grid sm:grid-cols-[220px_1fr] gap-5 items-center">
-                        <video ref={videoRef} muted playsInline className="w-full rounded-2xl bg-black -scale-x-100" />
+                    <div className="grid items-center gap-5 sm:grid-cols-[220px_1fr]">
+                        <video ref={videoRef} muted playsInline className="w-full -scale-x-100 rounded-xl bg-black" />
                         <div className="space-y-4">
                             <p
-                                className={`flex items-center gap-2 text-sm font-semibold ${seen === 'yes' ? 'text-emerald-600' : 'text-amber-600'}`}
+                                className={`flex items-center gap-2 text-sm font-semibold ${seen === 'yes' ? 'text-emerald-300' : 'text-braid-bright'}`}
                             >
                                 {seen === 'yes' ? (
-                                    <CheckCircle className="w-4 h-4" />
+                                    <CheckCircle className="h-4 w-4" />
                                 ) : (
-                                    <Loader2 className="w-4 h-4 animate-spin" />
+                                    <Loader2 className="h-4 w-4 animate-spin" />
                                 )}
                                 {seen === 'yes'
                                     ? detectorOk
@@ -149,7 +147,7 @@ export default function ProctorGate({
                             <button
                                 onClick={() => start(streamRef.current, 'ACTIVE')}
                                 disabled={seen !== 'yes'}
-                                className="w-full py-3.5 rounded-xl font-bold text-[#0e1a45] bg-amber-400 hover:bg-amber-300 disabled:opacity-50 transition"
+                                className="w-full rounded-lg bg-braid py-3.5 text-sm font-bold text-ink transition-opacity disabled:opacity-40"
                             >
                                 Start exam
                             </button>
@@ -157,8 +155,8 @@ export default function ProctorGate({
                     </div>
                 ) : (
                     <div className="space-y-4">
-                        <p className="flex items-start gap-3 text-sm text-slate-600 dark:text-slate-300">
-                            <CameraOff className="w-5 h-5 text-amber-600 flex-none" aria-hidden />
+                        <p className="flex items-start gap-3 text-sm leading-relaxed text-white/80">
+                            <CameraOff className="h-5 w-5 flex-none text-braid" aria-hidden />
                             <span>
                                 {phase === 'denied'
                                     ? 'Camera permission was blocked. Allow the camera in your browser, then try again.'
@@ -170,13 +168,13 @@ export default function ProctorGate({
                         <div className="flex gap-3">
                             <button
                                 onClick={turnOn}
-                                className="flex-1 py-3 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-semibold text-slate-700 dark:text-slate-200"
+                                className="flex-1 rounded-lg border border-white/25 py-3 text-sm font-bold hover:bg-white/10"
                             >
                                 Try again
                             </button>
                             <button
                                 onClick={() => start(null, phase === 'denied' ? 'DENIED' : 'UNAVAILABLE')}
-                                className="flex-1 py-3 rounded-xl bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-sm font-bold"
+                                className="flex-1 rounded-lg bg-braid py-3 text-sm font-bold text-ink"
                             >
                                 Start without camera
                             </button>

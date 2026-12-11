@@ -11,6 +11,7 @@ import RegisterDialog from '@/components/RegisterDialog';
 import { usePayOnline } from '@/lib/payments';
 import { Programme, Responses, apiMessage, money } from '@/lib/programmes';
 import { useState } from 'react';
+import { PageHead } from '@/components/dashboard/ui';
 
 const isOver = (p: Programme) =>
     !!(p.endsAt ?? p.startsAt) && new Date((p.endsAt ?? p.startsAt)!).getTime() < Date.now();
@@ -63,10 +64,10 @@ export default function MemberProgrammesPage() {
         list.length === 0 ? null : (
             <section className="space-y-4">
                 <div className="flex items-baseline gap-3">
-                    <h2 className="text-xs font-semibold tracking-[0.18em] uppercase text-slate-500 dark:text-slate-400">
-                        {title}
-                    </h2>
-                    <span className="text-xs text-slate-400">{hint}</span>
+                    <h2 className="font-display text-3xl font-black uppercase leading-none">{title}</h2>
+                    <span className="font-label text-[10px] uppercase tracking-[0.16em] text-parade/55 dark:text-white/45">
+                        {hint}
+                    </span>
                 </div>
                 <div className="space-y-5">
                     {list.map((p) => (
@@ -98,19 +99,24 @@ export default function MemberProgrammesPage() {
     return (
         <ProtectedRoute allowedRoles={['RA', 'CHURCH_ADMIN']}>
             <div className="max-w-4xl space-y-10">
-                <header>
-                    <p className="text-xs font-semibold tracking-[0.18em] uppercase text-amber-600 dark:text-amber-400">
-                        OGBA Royal Ambassadors
-                    </p>
-                    <h1 className="text-3xl font-extrabold text-slate-900 dark:text-slate-100 mt-1">Programmes</h1>
-                    <p className="text-slate-500 dark:text-slate-400 text-sm mt-1">
-                        Register once. Your pass carries your RA number for the gate.
-                    </p>
-                </header>
+                <PageHead
+                    eyebrow="Your pass carries your RA number for the gate"
+                    title={
+                        <>
+                            Programmes<span className="text-braid">.</span>
+                        </>
+                    }
+                />
+                <div className="h-0.5 bg-parade dark:bg-white/70" />
                 {isLoading ? (
-                    <Loader2 className="w-6 h-6 animate-spin text-slate-400" />
+                    <Loader2 className="h-6 w-6 animate-spin text-braid" />
                 ) : programmes.length === 0 ? (
-                    <p className="text-slate-500">No programmes yet. When one opens, it will show up here.</p>
+                    <div className="py-12 text-center">
+                        <p className="font-display text-4xl font-black uppercase">Nothing yet</p>
+                        <p className="mt-2 text-sm text-parade/60 dark:text-white/50">
+                            When a programme opens, it will show up here.
+                        </p>
+                    </div>
                 ) : (
                     <>
                         {section('Your passes', `${passes.length} upcoming`, passes)}

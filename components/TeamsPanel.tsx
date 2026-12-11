@@ -19,8 +19,7 @@ import {
 } from '@/lib/programmes';
 import { User } from '@/lib/types';
 
-const input =
-    'w-full px-3.5 py-2.5 rounded-xl text-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-amber-400/70 focus:border-amber-400';
+const input = 'w-full px-3.5 py-2.5 text-sm';
 
 /** Team entries for events like the Parade Competition: church admins enter teams, everyone sees them. */
 export default function TeamsPanel({ programme, scope }: { programme: Programme; scope: 'association' | 'church' }) {
@@ -68,25 +67,25 @@ export default function TeamsPanel({ programme, scope }: { programme: Programme;
 
     const list = teams.data ?? [];
     return (
-        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5">
-            <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
-                <h2 className="font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2">
-                    <UsersRound className="w-5 h-5 text-amber-500" />{' '}
+        <section>
+            <div className="mb-5 flex flex-wrap items-end justify-between gap-2 border-b-2 border-parade pb-3 dark:border-white/70">
+                <h2 className="flex items-center gap-2 font-display text-3xl font-black uppercase leading-none">
+                    <UsersRound className="h-6 w-6 text-braid" />{' '}
                     {scope === 'church' ? 'Our team' : `Churches marching (${list.length})`}
                 </h2>
                 {scope === 'church' && list.length === 0 && !teams.isLoading && (
                     <button
                         onClick={() => setEditing('new')}
-                        className="px-3 py-2 rounded-lg bg-blue-600 text-white text-sm flex items-center gap-2"
+                        className="flex items-center gap-2 rounded-lg bg-parade px-4 py-2.5 text-sm font-bold text-white dark:bg-braid dark:text-ink"
                     >
                         <UsersRound className="w-4 h-4" /> Enter our team
                     </button>
                 )}
             </div>
             {teams.isLoading ? (
-                <Loader2 className="w-5 h-5 animate-spin" />
+                <Loader2 className="h-5 w-5 animate-spin text-braid" />
             ) : list.length === 0 ? (
-                <p className="text-sm text-slate-500">
+                <p className="text-sm text-parade/60 dark:text-white/50">
                     Your church has not entered yet. A team has {min} to {max} members.
                 </p>
             ) : (
@@ -94,12 +93,19 @@ export default function TeamsPanel({ programme, scope }: { programme: Programme;
                     {list.map((t) => {
                         const locked = t.members.some((m) => m.checkedIn);
                         return (
-                            <li key={t.id} className="rounded-xl border border-slate-200 dark:border-slate-700 p-4">
+                            <li
+                                key={t.id}
+                                className="rounded-2xl border border-parade/12 bg-white p-5 dark:border-white/10 dark:bg-white/[0.04]"
+                            >
                                 <div className="flex items-start justify-between gap-2">
                                     <div>
-                                        <p className="font-bold text-slate-900 dark:text-slate-100">{t.name}</p>
+                                        <p className="font-display text-3xl font-extrabold uppercase leading-none">
+                                            {t.name}
+                                        </p>
                                         {scope === 'association' && (
-                                            <p className="text-xs text-slate-500">{t.churchName}</p>
+                                            <p className="mt-1 font-label text-[10px] uppercase tracking-[0.14em] opacity-55">
+                                                {t.churchName}
+                                            </p>
                                         )}
                                     </div>
                                     {scope === 'church' && (
@@ -108,7 +114,7 @@ export default function TeamsPanel({ programme, scope }: { programme: Programme;
                                                 <button
                                                     onClick={() => setEditing(t)}
                                                     aria-label={`Edit ${t.name}`}
-                                                    className="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"
+                                                    className="rounded-lg p-1.5 opacity-60 hover:bg-parade/10 hover:opacity-100 dark:hover:bg-white/10"
                                                 >
                                                     <Pencil className="w-4 h-4" />
                                                 </button>
@@ -120,7 +126,7 @@ export default function TeamsPanel({ programme, scope }: { programme: Programme;
                                                         withdraw.mutate(t.id)
                                                     }
                                                     aria-label={`Withdraw ${t.name}`}
-                                                    className="p-1.5 rounded-lg text-slate-500 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20"
+                                                    className="rounded-lg p-1.5 opacity-60 hover:bg-red-500/10 hover:text-red-600 hover:opacity-100"
                                                 >
                                                     <Trash2 className="w-4 h-4" />
                                                 </button>
@@ -128,21 +134,21 @@ export default function TeamsPanel({ programme, scope }: { programme: Programme;
                                         </div>
                                     )}
                                 </div>
-                                <ul className="mt-2 text-sm text-slate-700 dark:text-slate-300 space-y-0.5">
+                                <ul className="mt-3 space-y-1 text-sm">
                                     {t.members.map((m) => (
                                         <li key={m.id} className="flex items-center gap-1.5">
                                             {m.id === t.captainId && (
-                                                <Crown className="w-3.5 h-3.5 text-amber-500" aria-label="Captain" />
+                                                <Crown className="h-3.5 w-3.5 text-braid" aria-label="Captain" />
                                             )}
                                             <span>{m.name}</span>
-                                            <span className="text-xs font-mono text-slate-400 ml-auto">
+                                            <span className="ml-auto font-label text-[10px] tracking-wider opacity-55">
                                                 {m.checkedIn ? 'Arrived' : m.raNumber}
                                             </span>
                                         </li>
                                     ))}
                                 </ul>
                                 {fields.length > 0 && (
-                                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-2">
+                                    <p className="mt-2 text-xs text-parade/65 dark:text-white/55">
                                         {fields
                                             .map((q) => [q.label, answerText(q, t.responses?.[q.id])])
                                             .filter(([, a]) => a)
@@ -151,15 +157,17 @@ export default function TeamsPanel({ programme, scope }: { programme: Programme;
                                     </p>
                                 )}
                                 {paid && (
-                                    <div className="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 text-sm">
+                                    <div className="mt-4 border-t border-parade/10 pt-3 text-sm dark:border-white/10">
                                         <span
-                                            className={
-                                                t.paymentStatus === 'PAID' ? 'text-emerald-600' : 'text-amber-600'
-                                            }
+                                            className={`inline-flex rounded-full px-2.5 py-1 font-label text-[10px] uppercase tracking-[0.12em] ${
+                                                t.paymentStatus === 'PAID'
+                                                    ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400'
+                                                    : 'bg-braid/20'
+                                            }`}
                                         >
                                             {t.paymentStatus === 'PAID' ? 'Paid' : 'Pending'}
                                         </span>
-                                        <span className="text-xs text-slate-400 ml-2">
+                                        <span className="ml-2 text-xs opacity-55">
                                             {money(Number(t.amountPaid))} of {money(Number(programme.fee))}
                                         </span>
                                         {t.paymentStatus !== 'PAID' &&
@@ -180,15 +188,15 @@ export default function TeamsPanel({ programme, scope }: { programme: Programme;
                                                         value={amount}
                                                         onChange={(e) => setAmount(e.target.value)}
                                                         placeholder="₦"
-                                                        className="w-24 px-2 py-1 border border-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 rounded text-sm"
+                                                        className="w-24 px-2 py-1 text-sm"
                                                     />
-                                                    <button className="px-2 py-1 rounded bg-emerald-600 text-white text-xs">
+                                                    <button className="rounded-lg bg-parade px-3 text-xs font-bold text-white dark:bg-braid dark:text-ink">
                                                         {pay.isPending ? '…' : 'Save'}
                                                     </button>
                                                     <button
                                                         type="button"
                                                         onClick={() => setPayFor(null)}
-                                                        className="text-xs text-slate-500"
+                                                        className="text-xs opacity-60"
                                                     >
                                                         Cancel
                                                     </button>
@@ -206,7 +214,7 @@ export default function TeamsPanel({ programme, scope }: { programme: Programme;
                                                             ),
                                                         );
                                                     }}
-                                                    className="text-xs text-blue-600 flex items-center gap-1 mt-1"
+                                                    className="mt-1 flex items-center gap-1 text-xs font-bold underline decoration-braid decoration-2 underline-offset-4"
                                                 >
                                                     <Wallet className="w-3 h-3" /> Record team payment
                                                 </button>
@@ -215,7 +223,7 @@ export default function TeamsPanel({ programme, scope }: { programme: Programme;
                                             <button
                                                 onClick={() => payOnline.mutate({ kind: 'teams', id: t.id })}
                                                 disabled={payOnline.isPending}
-                                                className="text-xs text-blue-600 font-semibold flex items-center gap-1 mt-1"
+                                                className="mt-1 flex items-center gap-1 text-xs font-bold underline decoration-braid decoration-2 underline-offset-4"
                                             >
                                                 <Wallet className="w-3 h-3" /> Pay team fee online
                                             </button>
@@ -238,7 +246,7 @@ export default function TeamsPanel({ programme, scope }: { programme: Programme;
                     }}
                 />
             )}
-        </div>
+        </section>
     );
 }
 
@@ -319,7 +327,7 @@ function TeamDialog({
 
     return (
         <div
-            className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-3 sm:p-8"
+            className="dash-theme font-body fixed inset-0 z-50 flex justify-end bg-ink/70 backdrop-blur-sm animate-in fade-in duration-200"
             onMouseDown={(e) => e.target === e.currentTarget && !save.isPending && onClose()}
             role="dialog"
             aria-modal="true"
@@ -327,14 +335,14 @@ function TeamDialog({
         >
             <form
                 onSubmit={submit}
-                className="bg-white dark:bg-slate-900 rounded-3xl w-full max-w-2xl max-h-[calc(100dvh-2rem)] flex flex-col overflow-hidden shadow-2xl"
+                className="flex h-full w-full max-w-xl flex-col bg-chalk text-parade shadow-2xl animate-in slide-in-from-right duration-300 dark:bg-[#07102b] dark:text-slate-200"
             >
-                <div className="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-start justify-between gap-4">
+                <div className="relative flex items-start justify-between gap-4 bg-parade px-6 py-5 text-white">
                     <div>
-                        <p className="text-[0.68rem] font-semibold tracking-[0.18em] uppercase text-amber-600 dark:text-amber-400">
+                        <p className="font-label text-[11px] uppercase tracking-[0.24em] text-braid">
                             {team ? 'Edit our team' : 'Enter our team'}
                         </p>
-                        <h2 className="text-lg font-extrabold text-slate-900 dark:text-slate-100 leading-tight">
+                        <h2 className="mt-1 font-display text-4xl font-black uppercase leading-[0.9]">
                             {programme.title}
                         </h2>
                     </div>
@@ -342,40 +350,41 @@ function TeamDialog({
                         type="button"
                         onClick={onClose}
                         aria-label="Close"
-                        className="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800"
+                        className="rounded-lg p-2 hover:bg-white/10"
                     >
-                        <X className="w-5 h-5 text-slate-500" />
+                        <X className="h-5 w-5" />
                     </button>
+                    <div className="absolute inset-x-0 bottom-0 h-1 bg-braid" />
                 </div>
-                <div className="p-6 overflow-y-auto space-y-5">
+                <div className="custom-scrollbar flex-1 space-y-5 overflow-y-auto p-6">
                     <div>
                         <div className="flex items-center justify-between mb-1.5">
-                            <span className="text-sm font-medium text-slate-800 dark:text-slate-100">
+                            <span className="text-sm font-bold">
                                 Members{' '}
-                                <span className="text-xs font-normal text-slate-400">
+                                <span className="text-xs font-normal opacity-55">
                                     ({picked.length} picked, {min} to {max})
                                 </span>
                             </span>
                             <input
                                 aria-label="Search members"
-                                className="w-44 px-3 py-1.5 rounded-lg text-sm border border-slate-200 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+                                className="w-44 px-3 py-1.5 text-sm"
                                 placeholder="Search"
                                 value={search}
                                 onChange={(e) => setSearch(e.target.value)}
                             />
                         </div>
-                        <div className="max-h-56 overflow-y-auto rounded-xl border border-slate-200 dark:border-slate-700 divide-y divide-slate-100 dark:divide-slate-800">
+                        <div className="custom-scrollbar max-h-64 divide-y divide-parade/10 overflow-y-auto rounded-xl border border-parade/15 bg-white dark:divide-white/10 dark:border-white/15 dark:bg-white/[0.04]">
                             {members.isLoading ? (
                                 <div className="p-4">
-                                    <Loader2 className="w-4 h-4 animate-spin" />
+                                    <Loader2 className="h-4 w-4 animate-spin text-braid" />
                                 </div>
                             ) : candidates.length === 0 ? (
-                                <p className="p-4 text-sm text-slate-500">No members available.</p>
+                                <p className="p-4 text-sm opacity-60">No members available.</p>
                             ) : (
                                 candidates.map((m) => (
                                     <label
                                         key={m.id}
-                                        className="flex items-center gap-3 px-3 py-2 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800 dark:text-slate-200"
+                                        className="flex cursor-pointer items-center gap-3 px-3 py-2.5 hover:bg-braid/10"
                                     >
                                         <input
                                             type="checkbox"
@@ -389,21 +398,22 @@ function TeamDialog({
                                         <span className="text-sm">
                                             {m.firstName} {m.lastName}
                                         </span>
-                                        <span className="text-xs text-slate-400 font-mono ml-auto">{m.raNumber}</span>
+                                        <span className="ml-auto font-label text-[10px] tracking-wider opacity-55">
+                                            {m.raNumber}
+                                        </span>
                                     </label>
                                 ))
                             )}
                         </div>
                         {sizeProblem && (
-                            <p className="text-xs text-amber-700 dark:text-amber-400 mt-1">{sizeProblem}</p>
+                            <p className="mt-1 text-xs font-semibold text-amber-700 dark:text-braid-bright">
+                                {sizeProblem}
+                            </p>
                         )}
                     </div>
                     <div>
-                        <label
-                            htmlFor="team-captain"
-                            className="block text-sm font-medium text-slate-800 dark:text-slate-100 mb-1.5"
-                        >
-                            Captain <span className="text-xs font-normal text-slate-400">(optional)</span>
+                        <label htmlFor="team-captain" className="mb-1.5 block text-sm font-bold">
+                            Captain <span className="text-xs font-normal opacity-55">(optional)</span>
                         </label>
                         <select
                             id="team-captain"
@@ -434,8 +444,8 @@ function TeamDialog({
                         />
                     )}
                 </div>
-                <div className="px-6 py-4 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
-                    <p className="text-xs text-slate-500">
+                <div className="flex items-center justify-between gap-3 border-t border-parade/10 px-6 py-4 dark:border-white/10">
+                    <p className="text-xs font-bold opacity-65">
                         {isPaidProgramme(programme) ? `Team fee: ${money(programme.fee!)}` : 'Free to enter'}
                     </p>
                     <div className="flex gap-2">
@@ -443,13 +453,13 @@ function TeamDialog({
                             type="button"
                             onClick={onClose}
                             disabled={save.isPending}
-                            className="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-sm text-slate-700 dark:text-slate-200"
+                            className="rounded-lg border border-parade/20 px-4 py-2.5 text-sm font-bold dark:border-white/20"
                         >
                             Cancel
                         </button>
                         <button
                             disabled={save.isPending}
-                            className="px-5 py-2.5 rounded-xl text-sm font-bold bg-[#0e1a45] text-white dark:bg-amber-400 dark:text-[#0e1a45] flex items-center gap-2 disabled:opacity-60"
+                            className="flex items-center gap-2 rounded-lg bg-parade px-5 py-2.5 text-sm font-bold text-white disabled:opacity-60 dark:bg-braid dark:text-ink"
                         >
                             {save.isPending && <Loader2 className="w-4 h-4 animate-spin" />}{' '}
                             {team ? 'Save team' : 'Enter our team'}

@@ -3,6 +3,7 @@
 import ProtectedRoute from '@/components/ProtectedRoute';
 import { useQuery } from '@tanstack/react-query';
 import api from '@/lib/api';
+import { PageHead } from '@/components/dashboard/ui';
 import { useState, useMemo } from 'react';
 import raLogo from '@/app/assets/ralogo.png';
 import { Loader2, Printer, Search, Award, FileText, Eye, X, CheckCircle, XCircle, LayoutList } from 'lucide-react';
@@ -242,55 +243,56 @@ export default function ChurchAdminReportsPage() {
             ============================================================ */}
             <div className="space-y-6 max-w-5xl mx-auto pb-12">
                 {/* Screen header — hidden in print */}
-                <div className="no-print bg-white dark:bg-slate-900 rounded-2xl border border-slate-100 dark:border-slate-800 shadow-sm overflow-hidden">
-                    <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-6 border-b border-slate-100 dark:border-slate-800">
-                        <div>
-                            <h1 className="text-2xl font-bold text-slate-800 dark:text-slate-200">
-                                Church Exam Reports
-                            </h1>
-                            <p className="text-slate-500 text-sm mt-1">
-                                Hierarchical performance breakdown for your church.
-                            </p>
-                        </div>
-                        <div className="flex flex-wrap gap-2 w-full md:w-auto">
-                            <div className="relative flex-1 min-w-0">
-                                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-                                <input
-                                    value={searchTerm}
-                                    onChange={(e) => setSearchTerm(e.target.value)}
-                                    placeholder={`Search by ${activeTab}...`}
-                                    className="w-full pl-9 pr-4 py-2 border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 text-slate-700 dark:text-slate-300"
-                                />
-                            </div>
+                <div className="no-print space-y-6">
+                    <PageHead
+                        eyebrow="Your church, exam by exam"
+                        title={
+                            <>
+                                Exam <span className="text-braid">reports.</span>
+                            </>
+                        }
+                        action={
                             <button
                                 onClick={() => handlePrint(null)}
-                                className="no-print flex items-center justify-center gap-2 bg-blue-700 text-white px-4 py-2 rounded-xl text-sm font-bold hover:bg-blue-800 transition-colors shadow-md shadow-blue-700/20 whitespace-nowrap"
+                                className="inline-flex items-center gap-2 rounded-lg bg-parade px-5 py-3 text-sm font-bold text-white dark:bg-braid dark:text-ink"
                             >
-                                <Printer className="w-4 h-4" /> Print {activeTab === 'exam' ? 'All Exams' : 'All Ranks'}
+                                <Printer className="h-4 w-4" /> Print {activeTab === 'exam' ? 'all exams' : 'all ranks'}
                             </button>
+                        }
+                    />
+                    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                        <div className="flex w-fit rounded-xl bg-parade/[0.06] p-1 dark:bg-white/[0.06]">
+                            {(
+                                [
+                                    ['exam', 'By exam', LayoutList],
+                                    ['rank', 'By rank', Award],
+                                ] as const
+                            ).map(([k, l, Icon]) => (
+                                <button
+                                    key={k}
+                                    onClick={() => {
+                                        setActiveTab(k);
+                                        setSearchTerm('');
+                                    }}
+                                    className={`flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-bold transition-colors ${
+                                        activeTab === k
+                                            ? 'bg-parade text-white dark:bg-braid dark:text-ink'
+                                            : 'opacity-60'
+                                    }`}
+                                >
+                                    <Icon className="h-4 w-4" /> {l}
+                                </button>
+                            ))}
                         </div>
-                    </div>
-
-                    {/* Tabs */}
-                    <div className="flex px-4 pt-4 gap-2 overflow-x-auto bg-slate-50/50 dark:bg-slate-900/50">
-                        <button
-                            onClick={() => {
-                                setActiveTab('exam');
-                                setSearchTerm('');
-                            }}
-                            className={`flex items-center gap-2 px-5 py-3 border-b-2 font-medium text-sm transition-colors whitespace-nowrap ${activeTab === 'exam' ? 'border-blue-600 text-blue-700 dark:text-blue-400 bg-white dark:bg-slate-800/50' : 'border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300'}`}
-                        >
-                            <LayoutList className="w-4 h-4" /> Group by Exam
-                        </button>
-                        <button
-                            onClick={() => {
-                                setActiveTab('rank');
-                                setSearchTerm('');
-                            }}
-                            className={`flex items-center gap-2 px-5 py-3 border-b-2 font-medium text-sm transition-colors whitespace-nowrap ${activeTab === 'rank' ? 'border-blue-600 text-blue-700 dark:text-blue-400 bg-white dark:bg-slate-800/50' : 'border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300'}`}
-                        >
-                            <Award className="w-4 h-4" /> Group by Rank
-                        </button>
+                        <div className="relative sm:w-72">
+                            <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-parade/40 dark:text-white/40" />
+                            <input
+                                value={searchTerm}
+                                onChange={(e) => setSearchTerm(e.target.value)}
+                                placeholder={`Search by ${activeTab}`}
+                                className="w-full rounded-lg border border-parade/15 bg-white py-2.5 pl-10 pr-4 text-sm dark:border-white/15 dark:bg-white/[0.04]"
+                            />
+                        </div>
                     </div>
                 </div>
 

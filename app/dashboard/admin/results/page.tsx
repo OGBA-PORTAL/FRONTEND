@@ -529,12 +529,15 @@ export default function AdminResultsPage() {
 
                 {/* Delete Confirmation Modal */}
                 {confirmDeleteId && (
-                    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
-                        <div className="bg-white dark:bg-slate-900 rounded-2xl p-6 w-full max-w-sm shadow-xl border border-slate-100 dark:border-slate-800">
-                            <h3 className="text-lg font-bold text-slate-800 dark:text-slate-200 mb-2">
-                                Delete Result?
+                    <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/70 p-4 backdrop-blur-sm animate-in fade-in duration-200">
+                        <div className="w-full max-w-sm rounded-2xl bg-chalk p-6 text-parade shadow-2xl dark:bg-[#07102b] dark:text-slate-200">
+                            <p className="font-label text-[11px] uppercase tracking-[0.24em] text-red-500">
+                                Cannot be undone
+                            </p>
+                            <h3 className="mt-1 font-display text-4xl font-black uppercase leading-[0.9]">
+                                Delete result?
                             </h3>
-                            <p className="text-slate-500 dark:text-slate-400 text-sm mb-6">
+                            <p className="mb-6 mt-3 text-sm text-parade/65 dark:text-white/55">
                                 This will permanently remove this exam attempt. The student will be able to retake the
                                 exam. This action cannot be undone.
                             </p>
@@ -542,14 +545,14 @@ export default function AdminResultsPage() {
                                 <button
                                     onClick={() => setConfirmDeleteId(null)}
                                     disabled={deleteMutation.isPending}
-                                    className="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                                    className="rounded-lg border border-parade/20 px-4 py-2.5 text-sm font-bold hover:bg-parade/5 dark:border-white/20 dark:hover:bg-white/5"
                                 >
                                     Cancel
                                 </button>
                                 <button
                                     onClick={confirmDelete}
                                     disabled={deleteMutation.isPending}
-                                    className="px-4 py-2 rounded-xl text-sm font-semibold text-white bg-red-500 hover:bg-red-600 transition-colors flex items-center gap-2"
+                                    className="flex items-center gap-2 rounded-lg bg-red-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-red-700"
                                 >
                                     {deleteMutation.isPending ? (
                                         <Loader2 className="w-4 h-4 animate-spin" />
@@ -565,21 +568,23 @@ export default function AdminResultsPage() {
 
                 {/* Detailed Review Modal Side-over */}
                 {reviewModalOpen && (
-                    <div className="fixed inset-0 z-50 flex justify-end bg-slate-900/50 backdrop-blur-sm transition-opacity">
-                        <div className="bg-white dark:bg-slate-900 w-full max-w-2xl h-full shadow-2xl flex flex-col border-l border-slate-200 dark:border-slate-800 animate-in slide-in-from-right duration-300">
+                    <div className="fixed inset-0 z-50 flex justify-end bg-ink/70 backdrop-blur-sm animate-in fade-in duration-200">
+                        <div className="absolute inset-0" onClick={() => setReviewModalOpen(false)} />
+                        <div className="relative flex h-full w-full max-w-2xl flex-col bg-chalk text-parade shadow-2xl animate-in slide-in-from-right duration-300 dark:bg-[#07102b] dark:text-slate-200">
                             {/* Header */}
-                            <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50">
+                            <div className="flex items-start justify-between bg-parade px-6 py-5 text-white">
                                 <div>
-                                    <h2 className="text-lg font-bold text-slate-800 dark:text-slate-200">
-                                        Result Review
-                                    </h2>
-                                    <p className="text-sm text-slate-500 dark:text-slate-400">
-                                        Detailed question breakdown
+                                    <p className="font-label text-[11px] uppercase tracking-[0.24em] text-braid">
+                                        Question by question
                                     </p>
+                                    <h2 className="mt-1 font-display text-4xl font-black uppercase leading-[0.9]">
+                                        Result review
+                                    </h2>
                                 </div>
                                 <button
                                     onClick={() => setReviewModalOpen(false)}
-                                    className="p-2 rounded-lg text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-800 transition-colors"
+                                    aria-label="Close"
+                                    className="rounded-lg p-2 hover:bg-white/10"
                                 >
                                     <X className="w-5 h-5" />
                                 </button>
@@ -738,26 +743,27 @@ export default function AdminResultsPage() {
             </div>
             {/* Assessment Modal */}
             {assessmentModalOpen && selectedAttempt && (
-                <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-in fade-in duration-200">
-                    <div className="bg-white dark:bg-slate-900 rounded-3xl w-full max-w-md shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden animate-in zoom-in-95 duration-200">
-                        <div className="px-6 py-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between bg-slate-50/50 dark:bg-slate-800/50">
+                <div className="dash-theme font-body fixed inset-0 z-[100] flex items-center justify-center bg-ink/70 p-4 backdrop-blur-sm animate-in fade-in duration-200">
+                    <div className="w-full max-w-md overflow-hidden rounded-2xl bg-chalk text-parade shadow-2xl animate-in zoom-in-95 duration-200 dark:bg-[#07102b] dark:text-slate-200">
+                        <div className="relative flex items-start justify-between bg-parade px-6 py-5 text-white">
                             <div className="flex items-center gap-3">
-                                <div className="w-10 h-10 rounded-xl bg-blue-100 dark:bg-blue-900/40 flex items-center justify-center">
-                                    <ClipboardCheck className="w-5 h-5 text-blue-600 dark:text-blue-400" />
-                                </div>
                                 <div>
-                                    <h3 className="font-bold text-slate-800 dark:text-slate-100">Adjust Assessment</h3>
-                                    <p className="text-xs text-slate-500">
+                                    <p className="font-label text-[11px] uppercase tracking-[0.24em] text-braid">
                                         {selectedAttempt.users?.firstName} {selectedAttempt.users?.lastName}
                                     </p>
+                                    <h3 className="mt-1 font-display text-4xl font-black uppercase leading-[0.9]">
+                                        Adjust assessment
+                                    </h3>
                                 </div>
                             </div>
                             <button
                                 onClick={() => setAssessmentModalOpen(false)}
-                                className="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition-colors"
+                                aria-label="Close"
+                                className="rounded-lg p-2 hover:bg-white/10"
                             >
-                                <X className="w-5 h-5 text-slate-400" />
+                                <X className="w-5 h-5" />
                             </button>
+                            <div className="absolute inset-x-0 bottom-0 h-1 bg-braid" />
                         </div>
 
                         <form
@@ -827,7 +833,7 @@ export default function AdminResultsPage() {
                             <button
                                 type="submit"
                                 disabled={assessmentMutation.isPending}
-                                className="w-full py-4 bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white font-bold rounded-2xl shadow-lg shadow-blue-600/20 transition-all flex items-center justify-center gap-2"
+                                className="w-full py-4 bg-parade hover:brightness-110 dark:bg-braid dark:text-ink disabled:opacity-50 text-white font-bold rounded-lg  transition-all flex items-center justify-center gap-2"
                             >
                                 {assessmentMutation.isPending ? (
                                     <Loader2 className="w-5 h-5 animate-spin" />
@@ -841,23 +847,28 @@ export default function AdminResultsPage() {
             )}
             {/* Bulk Assessment Modal */}
             {bulkModalOpen && (
-                <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-in fade-in duration-200">
-                    <div className="bg-white dark:bg-slate-900 rounded-3xl w-full max-w-4xl max-h-[90vh] shadow-2xl border border-slate-200 dark:border-slate-800 flex flex-col overflow-hidden animate-in zoom-in-95 duration-200">
-                        <div className="px-6 py-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between bg-slate-50/50 dark:bg-slate-800/50">
+                <div className="dash-theme font-body fixed inset-0 z-[100] flex items-center justify-center bg-ink/70 p-4 backdrop-blur-sm animate-in fade-in duration-200">
+                    <div className="flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl bg-chalk text-parade shadow-2xl animate-in zoom-in-95 duration-200 dark:bg-[#07102b] dark:text-slate-200">
+                        <div className="relative flex items-start justify-between bg-parade px-6 py-5 text-white">
                             <div>
-                                <h3 className="font-black text-slate-800 dark:text-slate-100 text-lg flex items-center gap-2">
-                                    <ClipboardCheck className="w-6 h-6 text-indigo-600" /> Bulk Assessment Entry
+                                <p className="font-label text-[11px] uppercase tracking-[0.24em] text-braid">
+                                    LTC and hiking scores
+                                </p>
+                                <h3 className="mt-1 font-display text-4xl font-black uppercase leading-[0.9]">
+                                    Bulk assessment
                                 </h3>
-                                <p className="text-xs text-slate-500 mt-1">
+                                <p className="mt-2 text-xs text-white/65">
                                     Easily update LTC and Hiking scores for all participants on one page.
                                 </p>
                             </div>
                             <button
                                 onClick={() => setBulkModalOpen(false)}
-                                className="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition-colors text-slate-400"
+                                aria-label="Close"
+                                className="rounded-lg p-2 hover:bg-white/10"
                             >
-                                <X className="w-6 h-6" />
+                                <X className="h-6 w-6" />
                             </button>
+                            <div className="absolute inset-x-0 bottom-0 h-1 bg-braid" />
                         </div>
 
                         <div className="flex-1 overflow-y-auto p-0">
@@ -994,7 +1005,7 @@ export default function AdminResultsPage() {
                                     bulkAssessmentMutation.mutate(updates);
                                 }}
                                 disabled={bulkAssessmentMutation.isPending || submittableResults.length === 0}
-                                className="px-8 py-3 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white font-black rounded-2xl shadow-lg shadow-indigo-600/20 transition-all flex items-center gap-2"
+                                className="px-8 py-3 bg-parade hover:brightness-110 dark:bg-braid dark:text-ink disabled:opacity-50 text-white font-black rounded-lg  transition-all flex items-center gap-2"
                             >
                                 {bulkAssessmentMutation.isPending ? (
                                     <Loader2 className="w-5 h-5 animate-spin" />

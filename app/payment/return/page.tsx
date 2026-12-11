@@ -6,6 +6,7 @@ import { useSearchParams } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
 import { CheckCircle2, Clock, Loader2, XCircle } from 'lucide-react';
 import ProtectedRoute from '@/components/ProtectedRoute';
+import '@/components/landing/fonts';
 import api from '@/lib/api';
 import { PaymentStatus } from '@/lib/payments';
 import { money } from '@/lib/programmes';
@@ -25,47 +26,60 @@ function Result() {
         refetchInterval: (q) => (q.state.data?.status === 'PENDING' && q.state.dataUpdateCount < 20 ? 3000 : false),
     });
 
-    let icon = <Loader2 className="w-10 h-10 animate-spin text-slate-400" aria-hidden />;
-    let title = 'Confirming your payment…';
+    let icon = <Loader2 className="h-10 w-10 animate-spin text-braid" aria-hidden />;
+    let eyebrow = 'One moment';
+    let title = 'Confirming your payment';
     let body = 'This usually takes a few seconds.';
 
     if (cancelled || (data && data.status === 'EXPIRED')) {
-        icon = <XCircle className="w-10 h-10 text-slate-400" aria-hidden />;
+        icon = <XCircle className="h-10 w-10 text-white/60" aria-hidden />;
+        eyebrow = 'Nothing was charged';
         title = 'Payment cancelled';
-        body = 'Nothing was charged. You can start again whenever you are ready.';
+        body = 'You can start again whenever you are ready.';
     } else if (!checkoutId || isError) {
-        icon = <XCircle className="w-10 h-10 text-red-500" aria-hidden />;
+        icon = <XCircle className="h-10 w-10 text-red-400" aria-hidden />;
+        eyebrow = 'Not found';
         title = 'We could not find this payment';
         body = 'If money left your account, it will be applied once it is confirmed. Check again in a few minutes.';
     } else if (data?.status === 'PAID') {
-        icon = <CheckCircle2 className="w-10 h-10 text-emerald-500" aria-hidden />;
+        icon = <CheckCircle2 className="h-10 w-10 text-emerald-400" aria-hidden />;
+        eyebrow = 'Thank you';
         title = 'Payment received';
-        body = `${money(data.amount)} for ${WHAT[data.purpose]} is now recorded. Thank you.`;
+        body = `${money(data.amount)} for ${WHAT[data.purpose]} is now recorded.`;
     } else if (data?.status === 'REVIEW') {
-        icon = <Clock className="w-10 h-10 text-amber-500" aria-hidden />;
-        title = 'Payment received, being checked';
-        body = 'The association will confirm it shortly. You do not need to pay again.';
+        icon = <Clock className="h-10 w-10 text-braid" aria-hidden />;
+        eyebrow = 'You do not need to pay again';
+        title = 'Received, being checked';
+        body = 'The association will confirm it shortly.';
     }
 
     return (
-        <div className="max-w-md mx-auto mt-16 text-center bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-8">
-            <div className="flex justify-center mb-4">{icon}</div>
-            <h1 className="text-xl font-extrabold text-slate-900 dark:text-slate-100">{title}</h1>
-            <p className="text-sm text-slate-500 mt-2">{body}</p>
-            {data?.status === 'PAID' && (
-                <Link
-                    href={`/payment/receipt/${data.id}`}
-                    className="inline-block mt-6 mr-2 px-5 py-2.5 rounded-xl border border-blue-600 text-blue-700 dark:text-blue-300 text-sm font-bold"
-                >
-                    View receipt
-                </Link>
-            )}
-            <Link
-                href="/dashboard"
-                className="inline-block mt-6 px-5 py-2.5 rounded-xl bg-blue-600 text-white text-sm font-bold"
-            >
-                Back to my dashboard
-            </Link>
+        <div className="font-body flex min-h-[100svh] items-center justify-center bg-chalk p-4 text-parade">
+            <div className="w-full max-w-md overflow-hidden rounded-2xl bg-white text-center shadow-xl shadow-parade/10">
+                <div className="relative bg-parade px-7 pb-8 pt-7 text-white">
+                    <div className="mb-4 flex justify-center">{icon}</div>
+                    <p className="font-label text-[11px] uppercase tracking-[0.24em] text-braid">{eyebrow}</p>
+                    <h1 className="mt-1.5 font-display text-5xl font-black uppercase leading-[0.9]">{title}</h1>
+                    <div className="absolute inset-x-0 bottom-0 h-1.5 bg-braid" />
+                </div>
+                <div className="space-y-3 p-7">
+                    <p className="text-sm leading-relaxed text-parade/65">{body}</p>
+                    {data?.status === 'PAID' && (
+                        <Link
+                            href={`/payment/receipt/${data.id}`}
+                            className="flex h-12 items-center justify-center rounded-xl border-2 border-parade text-sm font-bold"
+                        >
+                            View receipt
+                        </Link>
+                    )}
+                    <Link
+                        href="/dashboard"
+                        className="flex h-12 items-center justify-center rounded-xl bg-parade text-sm font-bold text-white"
+                    >
+                        Back to my dashboard
+                    </Link>
+                </div>
+            </div>
         </div>
     );
 }
