@@ -1,5 +1,6 @@
 'use client';
 
+import Loader from '@/components/Loader';
 import ProtectedRoute from '@/components/ProtectedRoute';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import api from '@/lib/api';
@@ -13,6 +14,7 @@ import { examsBase } from '@/lib/roles';
 import { ArrowLeft, Plus, Trash2, Loader2, FileUp, Send, X, AlertTriangle, Download, Check } from 'lucide-react';
 import Link from 'next/link';
 import { useToast } from '@/context/ToastContext';
+import { useConfirm } from '@/context/ConfirmContext';
 import { apiMessage } from '@/lib/errors';
 import { CSV_TEMPLATE, CsvResult, parseQuestionCsv } from '@/lib/questionCsv';
 
@@ -41,6 +43,7 @@ export default function ExamDetailPage() {
     const [apiError, setApiError] = useState<string | null>(null);
     const [csv, setCsv] = useState<{ name: string; result: CsvResult } | null>(null);
     const toast = useToast();
+    const confirm = useConfirm();
 
     const { data: exam, isLoading } = useQuery<Exam>({
         queryKey: ['exam', examId],
@@ -156,7 +159,7 @@ export default function ExamDetailPage() {
     if (isLoading)
         return (
             <div className="flex h-64 items-center justify-center">
-                <Loader2 className="h-8 w-8 animate-spin text-braid" />
+                <Loader />
             </div>
         );
 
@@ -272,11 +275,14 @@ export default function ExamDetailPage() {
                                 </label>
                                 {questions.length > 0 && (
                                     <button
-                                        onClick={() => {
+                                        onClick={async () => {
                                             if (
-                                                window.confirm(
-                                                    `Remove all ${questions.length} questions from this exam? You can then upload a new set.`,
-                                                )
+                                                await confirm({
+                                                    title: 'Remove all questions?',
+                                                    message: `All ${questions.length} questions will be removed from this exam. You can then upload or write a new set.`,
+                                                    confirmLabel: 'Remove all',
+                                                    tone: 'danger',
+                                                })
                                             )
                                                 clearQuestionsMutation.mutate();
                                         }}
@@ -304,7 +310,7 @@ export default function ExamDetailPage() {
 
                     {qLoading ? (
                         <div className="py-16 text-center">
-                            <Loader2 className="mx-auto h-6 w-6 animate-spin text-braid" />
+                            <Loader />
                         </div>
                     ) : questions.length === 0 ? (
                         <div className="py-20 text-center">
@@ -353,8 +359,14 @@ export default function ExamDetailPage() {
                                                     </span>
                                                     {isDraft && (
                                                         <button
-                                                            onClick={() => {
-                                                                if (window.confirm('Delete this question?'))
+                                                            onClick={async () => {
+                                                                if (
+                                                                    await confirm({
+                                                                        title: 'Delete this question?',
+                                                                        message: `Question ${i + 1} will be removed from the exam.`,
+                                                                        tone: 'danger',
+                                                                    })
+                                                                )
                                                                     deleteQuestionMutation.mutate(q.id);
                                                             }}
                                                             aria-label={`Delete question ${i + 1}`}

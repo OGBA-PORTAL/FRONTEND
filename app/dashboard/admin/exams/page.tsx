@@ -1,5 +1,6 @@
 'use client';
 
+import Loader from '@/components/Loader';
 import ProtectedRoute from '@/components/ProtectedRoute';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import api from '@/lib/api';
@@ -143,7 +144,7 @@ export default function AdminExamsPage() {
 
                 {isLoading ? (
                     <div className="flex justify-center py-24">
-                        <Loader2 className="h-8 w-8 animate-spin text-braid" />
+                        <Loader />
                     </div>
                 ) : (
                     <>

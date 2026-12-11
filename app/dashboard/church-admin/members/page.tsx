@@ -1,9 +1,10 @@
 'use client';
 
+import Loader from '@/components/Loader';
 import ProtectedRoute from '@/components/ProtectedRoute';
 import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { Plus, Loader2, Search, ChevronRight } from 'lucide-react';
+import { Plus, Search, ChevronRight } from 'lucide-react';
 import Pager from '@/components/Pager';
 import { PAGE_SIZE, useDebounced, useMemberPage, useMemberStats } from '@/lib/members';
 import { User } from '@/lib/types';
@@ -172,7 +173,7 @@ export default function ChurchMembersPage() {
 
                     {isLoading ? (
                         <div className="flex justify-center py-20">
-                            <Loader2 className="h-8 w-8 animate-spin text-braid" />
+                            <Loader />
                         </div>
                     ) : members.length === 0 ? (
                         <div className="py-16 text-center">

@@ -1,8 +1,8 @@
 'use client';
 
+import Loader from '@/components/Loader';
 import PayChoice from '@/components/PayChoice';
 import { useQuery } from '@tanstack/react-query';
-import { Loader2 } from 'lucide-react';
 import ProtectedRoute from '@/components/ProtectedRoute';
 import api from '@/lib/api';
 import { DuesPayment, DuesYear, formatDate, isOverdue } from '@/lib/dues';
@@ -131,7 +131,7 @@ export default function ChurchDuesPage() {
                     }
                 />
                 {isLoading ? (
-                    <Loader2 className="h-6 w-6 animate-spin text-braid" />
+                    <Loader />
                 ) : years.length === 0 ? (
                     <div className="py-12 text-center">
                         <p className="font-display text-4xl font-black uppercase">No dues set</p>

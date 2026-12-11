@@ -1,8 +1,9 @@
 'use client';
 
+import Loader from '@/components/Loader';
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Download, Loader2, Search } from 'lucide-react';
+import { Download, Search } from 'lucide-react';
 import ProtectedRoute from '@/components/ProtectedRoute';
 import { PageHead } from '@/components/dashboard/ui';
 import { useToast } from '@/context/ToastContext';
@@ -87,7 +88,7 @@ export default function OrgResultsPage() {
                     />
                 </div>
                 {results.isLoading ? (
-                    <Loader2 className="h-5 w-5 animate-spin text-braid" />
+                    <Loader />
                 ) : rows.length === 0 ? (
                     <p className="rounded-2xl border border-dashed border-parade/20 p-10 text-center text-sm text-parade/60 dark:border-white/15 dark:text-white/50">
                         No one has submitted an exam yet.

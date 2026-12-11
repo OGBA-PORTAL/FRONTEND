@@ -1,5 +1,6 @@
 'use client';
 
+import Loader from '@/components/Loader';
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowRight, Award, Loader2 } from 'lucide-react';
@@ -78,7 +79,7 @@ export default function PromotionsPanel({ programmeId }: { programmeId: string }
             {open && (
                 <div className="mb-4 rounded-xl border-2 border-braid/60 bg-braid/10 p-4">
                     {preview.isLoading ? (
-                        <Loader2 className="h-5 w-5 animate-spin text-braid" />
+                        <Loader />
                     ) : (
                         <>
                             <p className="text-sm font-bold">

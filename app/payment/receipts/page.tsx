@@ -1,8 +1,9 @@
 'use client';
 
+import Loader from '@/components/Loader';
 import '@/components/landing/fonts';
 import Link from 'next/link';
-import { ArrowUpRight, Loader2 } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 import ProtectedRoute from '@/components/ProtectedRoute';
 import { useMyPayments } from '@/lib/payments';
 import { money } from '@/lib/programmes';
@@ -30,7 +31,7 @@ export default function ReceiptsPage() {
                 </div>
                 <div className="h-0.5 bg-parade dark:bg-white/70" />
                 {isLoading ? (
-                    <Loader2 className="h-6 w-6 animate-spin text-braid" aria-hidden />
+                    <Loader />
                 ) : isError ? (
                     <p className="text-sm text-red-600">
                         Could not load your receipts.{' '}

@@ -1,8 +1,9 @@
+import Loader from '@/components/Loader';
 import React, { useState, useEffect, useLayoutEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import api from '@/lib/api';
-import { Bell, BellOff, CheckCheck, Loader2, X } from 'lucide-react';
+import { Bell, BellOff, CheckCheck, X } from 'lucide-react';
 import { useToast } from '@/context/ToastContext';
 
 export interface Notification {
@@ -171,7 +172,7 @@ export function NotificationsMenu() {
                 <div className="custom-scrollbar min-h-0 flex-1 overflow-y-auto overscroll-contain pb-[env(safe-area-inset-bottom)]">
                     {isLoading ? (
                         <div className="flex items-center justify-center p-10">
-                            <Loader2 className="h-5 w-5 animate-spin text-braid" />
+                            <Loader />
                         </div>
                     ) : notifications.length === 0 ? (
                         <div className="px-6 py-12 text-center">

@@ -320,3 +320,76 @@ html::-webkit-scrollbar-track,
 html::-webkit-scrollbar-corner {
     background: transparent;
 }
+
+/* Loader: a parade dial. Two braid arcs circle the crest, ticks pulse round the rim. */
+@keyframes loader-cw {
+    to {
+        transform: rotate(360deg);
+    }
+}
+@keyframes loader-ccw {
+    to {
+        transform: rotate(-360deg);
+    }
+}
+@keyframes loader-breathe {
+    0%,
+    100% {
+        transform: scale(0.94);
+        opacity: 0.9;
+    }
+    50% {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+@keyframes loader-tick {
+    0%,
+    100% {
+        opacity: 0.12;
+    }
+    35% {
+        opacity: 1;
+    }
+}
+@keyframes loader-glow {
+    0%,
+    100% {
+        opacity: 0.25;
+        transform: scale(0.9);
+    }
+    50% {
+        opacity: 0.6;
+        transform: scale(1.05);
+    }
+}
+.loader-cw {
+    animation: loader-cw 1.8s linear infinite;
+    transform-origin: 60px 60px;
+}
+.loader-ccw {
+    animation: loader-ccw 2.8s linear infinite;
+    transform-origin: 60px 60px;
+}
+.loader-breathe {
+    animation: loader-breathe 2.4s ease-in-out infinite;
+}
+.loader-tick {
+    animation: loader-tick 1.8s ease-in-out infinite;
+}
+.loader-glow {
+    animation: loader-glow 2.4s ease-in-out infinite;
+    transform-origin: 60px 60px;
+}
+@media (prefers-reduced-motion: reduce) {
+    .loader-cw,
+    .loader-ccw,
+    .loader-breathe,
+    .loader-tick,
+    .loader-glow {
+        animation: none !important;
+    }
+    .loader-tick {
+        opacity: 0.5;
+    }
+}

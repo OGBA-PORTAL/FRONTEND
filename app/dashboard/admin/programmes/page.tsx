@@ -1,20 +1,23 @@
 'use client';
 
+import Loader from '@/components/Loader';
 import { useState } from 'react';
 import Link from 'next/link';
 import ProtectedRoute from '@/components/ProtectedRoute';
 import ProgrammeCard from '@/components/ProgrammeCard';
 import ProgrammeFormModal from '@/components/ProgrammeFormModal';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Loader2, Plus } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import api from '@/lib/api';
 import { useToast } from '@/context/ToastContext';
+import { useConfirm } from '@/context/ConfirmContext';
 import { Programme, apiMessage } from '@/lib/programmes';
 import { PageHead } from '@/components/dashboard/ui';
 
 export default function AdminProgrammesPage() {
     const qc = useQueryClient();
     const toast = useToast();
+    const confirm = useConfirm();
     const [editing, setEditing] = useState<Programme | 'new' | null>(null);
     const { data: programmes = [], isLoading } = useQuery<Programme[]>({
         queryKey: ['programmes'],
@@ -47,7 +50,7 @@ export default function AdminProgrammesPage() {
                 />
                 <div className="h-0.5 bg-parade dark:bg-white/70" />
                 {isLoading ? (
-                    <Loader2 className="h-6 w-6 animate-spin text-braid" />
+                    <Loader />
                 ) : programmes.length === 0 ? (
                     <div className="py-16 text-center">
                         <p className="font-display text-4xl font-black uppercase">No programmes yet</p>
@@ -77,8 +80,15 @@ export default function AdminProgrammesPage() {
                                         </button>
                                         {!p.registeredCount && (
                                             <button
-                                                onClick={() => {
-                                                    if (confirm(`Delete "${p.title}"?`)) del.mutate(p.id);
+                                                onClick={async () => {
+                                                    if (
+                                                        await confirm({
+                                                            title: 'Delete this programme?',
+                                                            message: `"${p.title}" will be removed for good.`,
+                                                            tone: 'danger',
+                                                        })
+                                                    )
+                                                        del.mutate(p.id);
                                                 }}
                                                 className="rounded-lg px-3 py-2.5 text-sm font-bold text-red-600 hover:bg-red-500/10"
                                             >

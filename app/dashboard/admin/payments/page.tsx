@@ -1,9 +1,9 @@
 'use client';
 
+import Loader from '@/components/Loader';
 import { useState } from 'react';
 import Link from 'next/link';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Loader2 } from 'lucide-react';
 import ProtectedRoute from '@/components/ProtectedRoute';
 import api from '@/lib/api';
 import { apiMessage } from '@/lib/errors';
@@ -100,7 +100,7 @@ export default function PaymentsReviewPage() {
                 </div>
 
                 {list.isLoading ? (
-                    <Loader2 className="h-6 w-6 animate-spin text-braid" aria-hidden />
+                    <Loader />
                 ) : list.isError ? (
                     <p className="text-sm text-red-600">Could not load the payments. Refresh to try again.</p>
                 ) : rows.length === 0 ? (

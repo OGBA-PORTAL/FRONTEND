@@ -2,7 +2,7 @@
 
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { Loader2 } from 'lucide-react';
+import Loader from '@/components/Loader';
 import { useAuth } from '@/context/AuthContext';
 import { homeFor } from '@/lib/roles';
 
@@ -17,9 +17,5 @@ export default function DashboardIndexPage() {
         else router.replace(homeFor(user.role));
     }, [user, isLoading, router]);
 
-    return (
-        <div className="flex min-h-screen items-center justify-center">
-            <Loader2 className="h-6 w-6 animate-spin text-slate-400" />
-        </div>
-    );
+    return <Loader size="lg" className="min-h-screen" />;
 }

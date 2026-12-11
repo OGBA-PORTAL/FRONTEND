@@ -1,8 +1,9 @@
 'use client';
 
+import Loader from '@/components/Loader';
 import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowRight, BarChart3, BookOpen, Loader2, Users } from 'lucide-react';
+import { ArrowRight, BarChart3, BookOpen, Users } from 'lucide-react';
 import ProtectedRoute from '@/components/ProtectedRoute';
 import { PageHead } from '@/components/dashboard/ui';
 import { useAuth } from '@/context/AuthContext';
@@ -31,7 +32,7 @@ export default function OrgOverviewPage() {
             <div className="mx-auto max-w-5xl space-y-8">
                 <PageHead eyebrow="Organisation portal" title={<>Welcome, {user?.firstName}.</>} />
                 {exams.isLoading ? (
-                    <Loader2 className="h-5 w-5 animate-spin text-braid" />
+                    <Loader />
                 ) : (
                     <dl className="grid grid-cols-3 divide-x divide-parade/10 overflow-hidden rounded-2xl border border-parade/12 bg-white dark:divide-white/10 dark:border-white/10 dark:bg-white/[0.04]">
                         {tiles.map((t) => (

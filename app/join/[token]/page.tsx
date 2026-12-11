@@ -1,5 +1,6 @@
 'use client';
 
+import Loader from '@/components/Loader';
 import { use, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Loader2 } from 'lucide-react';
@@ -42,7 +43,7 @@ export default function JoinPage({ params }: { params: Promise<{ token: string }
     if (church.isLoading)
         return (
             <AuthCard eyebrow="One moment" title="Checking link">
-                <Loader2 className="mx-auto h-6 w-6 animate-spin text-braid" />
+                <Loader />
             </AuthCard>
         );
     if (church.isError)

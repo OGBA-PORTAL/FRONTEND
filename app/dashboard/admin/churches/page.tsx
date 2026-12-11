@@ -1,5 +1,6 @@
 'use client';
 
+import Loader from '@/components/Loader';
 import ProtectedRoute from '@/components/ProtectedRoute';
 import { useQuery } from '@tanstack/react-query';
 import api from '@/lib/api';
@@ -7,7 +8,7 @@ import Pager from '@/components/Pager';
 import { PAGE_SIZE, useMemberPage } from '@/lib/members';
 import { Church } from '@/lib/types';
 import { useState } from 'react';
-import { Search, MapPin, Loader2, X, ArrowUpRight } from 'lucide-react';
+import { Search, MapPin, X, ArrowUpRight } from 'lucide-react';
 
 function ChurchMembersList({ churchId }: { churchId: string }) {
     const [page, setPage] = useState(1);
@@ -17,7 +18,7 @@ function ChurchMembersList({ churchId }: { churchId: string }) {
     if (isLoading)
         return (
             <div className="flex justify-center py-10">
-                <Loader2 className="h-6 w-6 animate-spin text-braid" />
+                <Loader />
             </div>
         );
 
@@ -116,7 +117,7 @@ export default function AdminChurchesPage() {
 
                 {isLoading ? (
                     <div className="flex justify-center py-20">
-                        <Loader2 className="h-8 w-8 animate-spin text-braid" />
+                        <Loader />
                     </div>
                 ) : filtered.length === 0 ? (
                     <div className="py-16 text-center">

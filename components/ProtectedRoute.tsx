@@ -2,6 +2,7 @@
 
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
+import Loader from '@/components/Loader';
 import { useAuth } from '@/context/AuthContext';
 import { homeFor } from '@/lib/roles';
 import { UserRole } from '@/lib/types';
@@ -29,16 +30,7 @@ export default function ProtectedRoute({ children, allowedRoles }: ProtectedRout
         }
     }, [isAuthenticated, isLoading, allowedRoles, hasRole, router, user]);
 
-    if (isLoading) {
-        return (
-            <div className="min-h-screen flex items-center justify-center gradient-blue">
-                <div className="text-center">
-                    <div className="w-12 h-12 border-4 border-white/30 border-t-white rounded-full animate-spin mx-auto mb-4" />
-                    <p className="text-white/80 text-sm">Loading...</p>
-                </div>
-            </div>
-        );
-    }
+    if (isLoading) return <Loader size="lg" className="min-h-[60vh]" />;
 
     if (!isAuthenticated) return null;
     if (allowedRoles && !hasRole(...allowedRoles)) return null;

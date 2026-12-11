@@ -1,5 +1,6 @@
 'use client';
 
+import Loader from '@/components/Loader';
 import ProtectedRoute from '@/components/ProtectedRoute';
 import { useQuery } from '@tanstack/react-query';
 import api from '@/lib/api';
@@ -74,7 +75,7 @@ export default function StudentResultsPage() {
                     </h3>
                     {isLoading ? (
                         <div className="py-16 text-center">
-                            <Loader2 className="mx-auto h-6 w-6 animate-spin text-braid" />
+                            <Loader />
                         </div>
                     ) : completed.length === 0 ? (
                         <div className="py-16 text-center">
