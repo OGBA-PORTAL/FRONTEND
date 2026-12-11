@@ -1,5 +1,6 @@
 'use client';
 
+import { homeFor } from '@/lib/roles';
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { useQueryClient } from '@tanstack/react-query';
@@ -80,14 +81,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         }
 
         // Role-based redirect
-        const role = data.user.role as UserRole;
-        if (role === 'SYSTEM_ADMIN' || role === 'ASSOCIATION_OFFICER') {
-            router.push('/dashboard/admin');
-        } else if (role === 'CHURCH_ADMIN') {
-            router.push('/dashboard/church-admin');
-        } else {
-            router.push('/dashboard/student');
-        }
+        router.push(homeFor(data.user.role as UserRole));
     };
 
     const logout = async () => {

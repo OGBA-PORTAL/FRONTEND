@@ -13,11 +13,13 @@ import { CheckCircle, FileText, Loader2, PauseCircle, Plus, Search, Send, X } fr
 import { ExamCard } from '@/components/admin/ExamCard';
 import { useToast } from '@/context/ToastContext';
 import { apiMessage } from '@/lib/errors';
+import { useAuth } from '@/context/AuthContext';
 
 const createExamSchema = z.object({
     title: z.string().min(3, 'Title must be at least 3 characters'),
     description: z.string().optional(),
-    rankId: z.string().min(1, 'Choose the rank this exam is for'),
+    rankId: z.string().optional(), // required for association exams (checked on submit), none for an organisation's
+    fee: z.number().min(0, 'Cannot be negative').optional(),
     duration: z.number().min(5, 'At least 5 minutes').max(300, 'At most 300 minutes'),
     passMark: z.number().min(1).max(100),
     questionCount: z.number().min(1, 'At least 1'),
@@ -42,6 +44,8 @@ const lanes: { key: Exam['status']; title: string; hint: string }[] = [
 const label = 'mb-2 block font-label text-[11px] uppercase tracking-[0.18em] text-parade/60 dark:text-white/55';
 
 export default function AdminExamsPage() {
+    const { user } = useAuth();
+    const orgMode = user?.role === 'ORG_ADMIN'; // an organisation's exams have a price and no rank
     const qc = useQueryClient();
     const toast = useToast();
     const [search, setSearch] = useState('');
@@ -55,6 +59,7 @@ export default function AdminExamsPage() {
     const { data: ranks = [] } = useQuery<Rank[]>({
         queryKey: ['ranks'],
         queryFn: async () => (await api.get('/ranks')).data.data.ranks,
+        enabled: !orgMode,
     });
 
     const {
@@ -62,6 +67,7 @@ export default function AdminExamsPage() {
         handleSubmit,
         reset,
         watch,
+        setError,
         formState: { errors, isSubmitting },
     } = useForm<CreateExamForm>({
         resolver: zodResolver(createExamSchema),
@@ -103,7 +109,7 @@ export default function AdminExamsPage() {
     const draftRank = ranks.find((r) => r.id === draft.rankId);
 
     return (
-        <ProtectedRoute allowedRoles={['SYSTEM_ADMIN', 'ASSOCIATION_OFFICER']}>
+        <ProtectedRoute allowedRoles={['SYSTEM_ADMIN', 'ASSOCIATION_OFFICER', 'ORG_ADMIN']}>
             <div className="mx-auto max-w-[1500px] space-y-6">
                 <div className="flex flex-wrap items-end justify-between gap-4">
                     <div>
@@ -237,10 +243,14 @@ export default function AdminExamsPage() {
                                 <div className="overflow-hidden rounded-2xl bg-white text-parade">
                                     <div className="flex h-[120px] items-end justify-between bg-parade px-5 pb-3 text-white">
                                         <span className="font-display text-[96px] font-black leading-[0.78] text-braid-bright tabular-nums">
-                                            {draftRank ? String(draftRank.level).padStart(2, '0') : '--'}
+                                            {orgMode ? '' : draftRank ? String(draftRank.level).padStart(2, '0') : '--'}
                                         </span>
                                         <p className="max-w-[8rem] pb-1 text-right font-display text-lg font-extrabold uppercase leading-none">
-                                            {draftRank?.name ?? 'Pick a rank'}
+                                            {orgMode
+                                                ? draft.fee
+                                                    ? `₦${Number(draft.fee).toLocaleString('en-NG')}`
+                                                    : 'Free exam'
+                                                : (draftRank?.name ?? 'Pick a rank')}
                                         </p>
                                     </div>
                                     <div className="border-t-2 border-dashed border-parade/20 px-5 py-4">
@@ -260,7 +270,15 @@ export default function AdminExamsPage() {
                             </div>
 
                             <form
-                                onSubmit={handleSubmit((d) => createMutation.mutate(d))}
+                                onSubmit={handleSubmit((d) => {
+                                    if (!orgMode && !d.rankId) {
+                                        setError('rankId', { message: 'Choose the rank this exam is for' });
+                                        return;
+                                    }
+                                    createMutation.mutate(
+                                        orgMode ? { ...d, rankId: undefined } : { ...d, fee: undefined },
+                                    );
+                                })}
                                 className="flex min-h-0 flex-1 flex-col"
                             >
                                 <div className="flex items-start justify-between gap-4 px-8 pb-2 pt-8">
@@ -304,26 +322,48 @@ export default function AdminExamsPage() {
                                         )}
                                     </div>
 
-                                    <div>
-                                        <label htmlFor="e-rank" className={label}>
-                                            Rank being examined
-                                        </label>
-                                        <select
-                                            id="e-rank"
-                                            {...register('rankId')}
-                                            className="h-12 w-full px-4 text-sm"
-                                        >
-                                            <option value="">Choose a rank</option>
-                                            {ranks.map((r) => (
-                                                <option key={r.id} value={r.id}>
-                                                    {String(r.level).padStart(2, '0')} · {r.name}
-                                                </option>
-                                            ))}
-                                        </select>
-                                        {errors.rankId && (
-                                            <p className="mt-1.5 text-sm text-red-600">{errors.rankId.message}</p>
-                                        )}
-                                    </div>
+                                    {orgMode ? (
+                                        <div>
+                                            <label htmlFor="e-fee" className={label}>
+                                                Price per candidate (₦)
+                                            </label>
+                                            <input
+                                                id="e-fee"
+                                                {...register('fee', { valueAsNumber: true })}
+                                                type="number"
+                                                min={0}
+                                                placeholder="0 for a free exam"
+                                                className="h-12 w-full px-4 text-sm"
+                                            />
+                                            <p className="mt-1.5 text-xs text-parade/50 dark:text-white/40">
+                                                Candidates pay this before they can start. Leave 0 to make it free.
+                                            </p>
+                                            {errors.fee && (
+                                                <p className="mt-1.5 text-sm text-red-600">{errors.fee.message}</p>
+                                            )}
+                                        </div>
+                                    ) : (
+                                        <div>
+                                            <label htmlFor="e-rank" className={label}>
+                                                Rank being examined
+                                            </label>
+                                            <select
+                                                id="e-rank"
+                                                {...register('rankId')}
+                                                className="h-12 w-full px-4 text-sm"
+                                            >
+                                                <option value="">Choose a rank</option>
+                                                {ranks.map((r) => (
+                                                    <option key={r.id} value={r.id}>
+                                                        {String(r.level).padStart(2, '0')} · {r.name}
+                                                    </option>
+                                                ))}
+                                            </select>
+                                            {errors.rankId && (
+                                                <p className="mt-1.5 text-sm text-red-600">{errors.rankId.message}</p>
+                                            )}
+                                        </div>
+                                    )}
 
                                     <div className="grid grid-cols-3 gap-4">
                                         <div>

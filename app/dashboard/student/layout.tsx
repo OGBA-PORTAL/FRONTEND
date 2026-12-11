@@ -1,6 +1,7 @@
 'use client';
 
 import { Award, BookOpen, CalendarDays, LayoutDashboard, User } from 'lucide-react';
+import { useAuth } from '@/context/AuthContext';
 import DashboardShell, { type NavSection } from '@/components/dashboard/DashboardShell';
 
 const sections: NavSection[] = [
@@ -16,11 +17,17 @@ const sections: NavSection[] = [
 ];
 
 export default function StudentLayout({ children }: { children: React.ReactNode }) {
+    const { user } = useAuth();
+    // outside candidates sit an organisation's exams: no programmes
+    const nav =
+        user?.role === 'EXTERNAL'
+            ? sections.map((s) => ({ ...s, items: s.items.filter((i) => !i.href.endsWith('/programmes')) }))
+            : sections;
     return (
         <DashboardShell
             portal="Member portal"
             crumb="Portal"
-            sections={sections}
+            sections={nav}
             profileHref="/dashboard/student/profile"
             paymentBanner
         >

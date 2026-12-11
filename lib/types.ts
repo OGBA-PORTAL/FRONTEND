@@ -1,4 +1,12 @@
-export type UserRole = 'RA' | 'CHURCH_ADMIN' | 'ASSOCIATION_OFFICER' | 'SYSTEM_ADMIN';
+export type UserRole =
+    | 'RA'
+    | 'CHURCH_ADMIN'
+    | 'ASSOCIATION_OFFICER'
+    | 'SYSTEM_ADMIN'
+    /** Runs an outside organisation's exams. */
+    | 'ORG_ADMIN'
+    /** An outside candidate sitting an organisation's exams. */
+    | 'EXTERNAL';
 export type UserStatus = 'PENDING_ACTIVATION' | 'ACTIVE' | 'SUSPENDED';
 
 export interface Rank {
@@ -38,7 +46,11 @@ export interface User {
 export interface Exam {
     id: string;
     title: string;
-    rankId: string;
+    rankId: string | null;
+    /** Set on an outside organisation's exam; null on the association's. */
+    organisationId?: string | null;
+    /** Price per candidate (organisation exams); null or 0 is free. */
+    fee?: number | null;
     duration: number;
     passMark: number;
     questionCount: number;

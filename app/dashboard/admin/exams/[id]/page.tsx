@@ -8,7 +8,8 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { useParams } from 'next/navigation';
+import { useParams, usePathname } from 'next/navigation';
+import { examsBase } from '@/lib/roles';
 import { ArrowLeft, Plus, Trash2, Loader2, FileUp, Send, X, AlertTriangle, Download, Check } from 'lucide-react';
 import Link from 'next/link';
 import { useToast } from '@/context/ToastContext';
@@ -28,6 +29,7 @@ type QuestionForm = z.infer<typeof questionSchema>;
 
 export default function ExamDetailPage() {
     const params = useParams();
+    const pathname = usePathname();
     const qc = useQueryClient();
     const examId = params.id as string;
     const [showAddQ, setShowAddQ] = useState(false);
@@ -148,7 +150,7 @@ export default function ExamDetailPage() {
         return (
             <div className="py-20 text-center">
                 <p className="font-display text-3xl font-black uppercase">Exam not found</p>
-                <Link href="/dashboard/admin/exams" className="mt-3 inline-block text-sm font-semibold text-braid">
+                <Link href={examsBase(pathname)} className="mt-3 inline-block text-sm font-semibold text-braid">
                     ← Back to the exam board
                 </Link>
             </div>
@@ -162,12 +164,12 @@ export default function ExamDetailPage() {
         'mb-2 block font-label text-[11px] uppercase tracking-[0.18em] text-parade/60 dark:text-white/55';
 
     return (
-        <ProtectedRoute allowedRoles={['SYSTEM_ADMIN', 'ASSOCIATION_OFFICER']}>
+        <ProtectedRoute allowedRoles={['SYSTEM_ADMIN', 'ASSOCIATION_OFFICER', 'ORG_ADMIN']}>
             <div className="mx-auto max-w-5xl space-y-8">
                 {/* Masthead */}
                 <div className="flex flex-wrap items-start gap-4">
                     <Link
-                        href="/dashboard/admin/exams"
+                        href={examsBase(pathname)}
                         aria-label="Back to the exam board"
                         className="mt-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-parade/15 hover:bg-parade/5 dark:border-white/15 dark:hover:bg-white/5"
                     >

@@ -1,3 +1,5 @@
+import { usePathname } from 'next/navigation';
+import { examsBase } from '@/lib/roles';
 import React, { useState } from 'react';
 import { motion } from 'motion/react';
 import { Exam, Rank } from '@/lib/types';
@@ -41,6 +43,7 @@ interface ExamCardProps {
 export const ExamCard = ({ exam, ranks, statusConfig }: ExamCardProps) => {
     const qc = useQueryClient();
     const toast = useToast();
+    const pathname = usePathname();
     const [isFlipped, setIsFlipped] = useState(false);
     const [confirmDelete, setConfirmDelete] = useState(false);
 
@@ -62,14 +65,15 @@ export const ExamCard = ({ exam, ranks, statusConfig }: ExamCardProps) => {
             duration: exam.duration,
             passMark: exam.passMark,
             questionCount: exam.questionCount,
-            rankId: exam.ranks?.id || '',
+            rankId: exam.ranks?.id || undefined,
         },
     });
 
     const invalidate = () => qc.invalidateQueries({ queryKey: ['admin-exams'] });
 
     const updateMutation = useMutation({
-        mutationFn: (data: UpdateExamForm) => api.patch(`/exams/${exam.id}`, data),
+        mutationFn: (data: UpdateExamForm) =>
+            api.patch(`/exams/${exam.id}`, exam.organisationId ? { ...data, rankId: undefined } : data),
         onSuccess: () => {
             invalidate();
             toast.success('Exam Updated', 'The exam properties have been saved.');
@@ -149,7 +153,7 @@ export const ExamCard = ({ exam, ranks, statusConfig }: ExamCardProps) => {
                     <div className="p-4 space-y-2 flex-1 flex flex-col justify-end">
                         <div className="flex gap-2">
                             <Link
-                                href={`/dashboard/admin/exams/${exam.id}`}
+                                href={`${examsBase(pathname)}/${exam.id}`}
                                 className="flex-1 flex items-center justify-center py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-semibold hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors"
                             >
                                 <Eye className="w-3.5 h-3.5 mr-1" />
@@ -315,16 +319,18 @@ export const ExamCard = ({ exam, ranks, statusConfig }: ExamCardProps) => {
                                     className="w-full px-3 py-1.5 text-xs"
                                 />
                             </div>
-                            <div>
-                                <label className="text-[9px] text-slate-500 ml-1">Rank Level</label>
-                                <select {...register('rankId')} className="w-full px-3 py-1.5 text-xs">
-                                    {ranks.map((r) => (
-                                        <option key={r.id} value={r.id}>
-                                            {r.name}
-                                        </option>
-                                    ))}
-                                </select>
-                            </div>
+                            {!exam.organisationId && (
+                                <div>
+                                    <label className="text-[9px] text-slate-500 ml-1">Rank Level</label>
+                                    <select {...register('rankId')} className="w-full px-3 py-1.5 text-xs">
+                                        {ranks.map((r) => (
+                                            <option key={r.id} value={r.id}>
+                                                {r.name}
+                                            </option>
+                                        ))}
+                                    </select>
+                                </div>
+                            )}
                         </div>
 
                         <div className="mt-auto pt-1">
