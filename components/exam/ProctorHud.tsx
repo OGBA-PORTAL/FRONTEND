@@ -61,30 +61,30 @@ export default function ProctorHud({ videoRef, hasCamera, violations, max, warni
                 </div>
             )}
 
-            <div className="fixed bottom-4 right-4 z-40 rounded-2xl bg-slate-900/90 backdrop-blur p-2 shadow-xl w-40">
+            <div className="fixed bottom-[5.5rem] right-3 z-40 w-16 rounded-2xl bg-slate-900/90 p-1 shadow-xl backdrop-blur sm:bottom-4 sm:right-4 sm:w-40 sm:p-2">
                 {hasCamera ? (
                     <video
                         ref={videoRef}
                         muted
                         playsInline
                         autoPlay
-                        className="w-full rounded-xl bg-black -scale-x-100"
+                        className="aspect-square w-full rounded-xl bg-black object-cover -scale-x-100 sm:aspect-auto sm:object-contain"
                     />
                 ) : (
                     <div className="h-20 rounded-xl bg-slate-800 text-slate-400 text-[0.7rem] grid place-items-center text-center px-2">
                         Camera off · not monitored
                     </div>
                 )}
-                <div className="mt-2 flex items-center justify-between text-[0.7rem] text-slate-300">
+                <div className="mt-1 flex items-center justify-between text-[0.7rem] text-slate-300 sm:mt-2">
                     <span className="flex items-center gap-1.5">
                         <i className={`h-2 w-2 rounded-full ${hasCamera ? 'bg-emerald-400' : 'bg-slate-500'}`} />
-                        {hasCamera ? 'Monitoring' : 'Not monitored'}
+                        <span className="hidden sm:inline">{hasCamera ? 'Monitoring' : 'Not monitored'}</span>
                     </span>
                     <span aria-label={`${violations} of ${max} warnings`} className="flex gap-1">
                         {Array.from({ length: max }, (_, i) => (
                             <i
                                 key={i}
-                                className={`h-2 w-4 rounded-sm ${i < violations ? 'bg-red-500' : 'bg-slate-600'}`}
+                                className={`h-2 w-2 rounded-sm sm:w-4 ${i < violations ? 'bg-red-500' : 'bg-slate-600'}`}
                             />
                         ))}
                     </span>

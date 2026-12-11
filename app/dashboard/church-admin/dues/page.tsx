@@ -5,7 +5,7 @@ import PayChoice from '@/components/PayChoice';
 import { useQuery } from '@tanstack/react-query';
 import ProtectedRoute from '@/components/ProtectedRoute';
 import api from '@/lib/api';
-import { DuesPayment, DuesYear, formatDate, isOverdue } from '@/lib/dues';
+import { DuesPayment, DuesYear, formatDate, formatDateTime, isOverdue } from '@/lib/dues';
 import { usePayOnline } from '@/lib/payments';
 import { money } from '@/lib/programmes';
 import { PageHead } from '@/components/dashboard/ui';
@@ -102,7 +102,7 @@ function YearCard({ y }: { y: DuesYear }) {
                     {payments.data!.map((p) => (
                         <li key={p.id} className="flex justify-between">
                             <span className="text-parade/65 dark:text-white/55">
-                                {formatDate(p.createdAt)}
+                                {formatDateTime(p.createdAt)}
                                 {p.note ? `, ${p.note}` : ''}
                             </span>
                             <span className="font-bold">{money(Number(p.amount))}</span>
