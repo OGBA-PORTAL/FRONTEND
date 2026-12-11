@@ -107,6 +107,14 @@ export default function OrganisationsPage() {
         qc.invalidateQueries({ queryKey: ['organisations'] });
         qc.invalidateQueries({ queryKey: ['org-earnings'] });
     };
+    const remove = useMutation({
+        mutationFn: (o: Organisation) => api.delete(`/organisations/${o.id}`).then(() => o.name),
+        onSuccess: (name) => {
+            refresh();
+            toast.success('Organisation deleted', `${name} and its unused exams are gone.`);
+        },
+        onError: (e) => toast.error('Could not delete the organisation', apiMessage(e, 'Please try again.')),
+    });
     const payout = useMutation({
         mutationFn: (id: string) =>
             api.post(`/organisations/${id}/payouts`, { amount: Number(payAmount), reference: payRef }),
@@ -343,6 +351,18 @@ export default function OrganisationsPage() {
                                             className="text-sm font-semibold text-parade/60 hover:text-parade dark:text-white/55 dark:hover:text-white"
                                         >
                                             {o.status === 'ACTIVE' ? 'Suspend' : 'Reactivate'}
+                                        </button>
+                                        <button
+                                            onClick={() => {
+                                                const typed = window.prompt(
+                                                    `Delete ${o.name} for good, with its exams, sign-up link and candidate accounts? Type ${o.code} to confirm. This only works if it has no payments or results.`,
+                                                );
+                                                if (typed?.trim().toUpperCase() === o.code) remove.mutate(o);
+                                            }}
+                                            disabled={remove.isPending}
+                                            className="ml-auto text-sm font-semibold text-red-700 hover:underline disabled:opacity-60 dark:text-red-400"
+                                        >
+                                            Delete
                                         </button>
                                     </div>
                                 )}
