@@ -85,7 +85,7 @@ export default function StudentDashboardPage() {
                             )}
                         </div>
 
-                        <div className={outsider ? 'hidden' : undefined}>
+                        <div className={outsider && level === 0 ? 'hidden' : undefined}>
                             <RankStairs level={level} className="h-36" />
                             <p className="mt-3 flex justify-between font-label text-[10px] uppercase tracking-[0.2em] text-white/45">
                                 <span>Assistant Intern</span>

@@ -24,6 +24,7 @@ export default function JoinOrganisationPage({ params }: { params: Promise<{ tok
     const [password, setPassword] = useState('');
     const [error, setError] = useState<string | null>(null);
     const [busy, setBusy] = useState(false);
+    const [rankId, setRankId] = useState('');
     const [raNumber, setRaNumber] = useState<string | null>(null);
     const [joined, setJoined] = useState(false);
 
@@ -33,12 +34,23 @@ export default function JoinOrganisationPage({ params }: { params: Promise<{ tok
         retry: false,
     });
 
+    const ranks = useQuery<{ id: string; name: string; level: number }[]>({
+        queryKey: ['ranks'],
+        queryFn: async () => (await api.get('/ranks')).data.data.ranks,
+        staleTime: 10 * 60_000,
+    });
+
     const register = async (e: React.FormEvent) => {
         e.preventDefault();
         setError(null);
         setBusy(true);
         try {
-            const res = await api.post(`/org-invites/${token}/register`, { firstName, lastName, password });
+            const res = await api.post(`/org-invites/${token}/register`, {
+                firstName,
+                lastName,
+                password,
+                rankId: rankId || undefined,
+            });
             setRaNumber(res.data.data.raNumber);
         } catch (err) {
             setError(messageOf(err, 'Sign-up failed. Please try again.'));
@@ -167,6 +179,22 @@ export default function JoinOrganisationPage({ params }: { params: Promise<{ tok
                         onChange={(e) => setLast(e.target.value)}
                         required
                     />
+                </div>
+                <div>
+                    <label htmlFor="rank" className="mb-1.5 block text-xs font-semibold text-parade/60">
+                        Your current rank
+                    </label>
+                    <select id="rank" className={authField} value={rankId} onChange={(e) => setRankId(e.target.value)}>
+                        <option value="">No rank yet</option>
+                        {(ranks.data ?? []).map((r) => (
+                            <option key={r.id} value={r.id}>
+                                {r.name}
+                            </option>
+                        ))}
+                    </select>
+                    <p className="mt-1 text-xs text-parade/50">
+                        You will see the exam for the rank after this one. The organiser can correct it.
+                    </p>
                 </div>
                 <input
                     className={authField}

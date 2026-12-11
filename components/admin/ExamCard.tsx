@@ -73,7 +73,7 @@ export const ExamCard = ({ exam, ranks, statusConfig }: ExamCardProps) => {
 
     const updateMutation = useMutation({
         mutationFn: (data: UpdateExamForm) =>
-            api.patch(`/exams/${exam.id}`, exam.organisationId ? { ...data, rankId: undefined } : data),
+            api.patch(`/exams/${exam.id}`, exam.organisationId ? { ...data, rankId: data.rankId || null } : data),
         onSuccess: () => {
             invalidate();
             toast.success('Exam Updated', 'The exam properties have been saved.');
@@ -127,7 +127,7 @@ export const ExamCard = ({ exam, ranks, statusConfig }: ExamCardProps) => {
                                 {cfg.label}
                             </span>
                             <p className="mt-2 max-w-[9rem] truncate font-display text-lg font-extrabold uppercase leading-none">
-                                {exam.ranks?.name ?? 'No rank'}
+                                {exam.ranks?.name ?? (exam.organisationId ? 'Open to all' : 'No rank')}
                             </p>
                         </div>
                     </div>
@@ -319,10 +319,11 @@ export const ExamCard = ({ exam, ranks, statusConfig }: ExamCardProps) => {
                                     className="w-full px-3 py-1.5 text-xs"
                                 />
                             </div>
-                            {!exam.organisationId && (
+                            {
                                 <div>
                                     <label className="text-[9px] text-slate-500 ml-1">Rank Level</label>
                                     <select {...register('rankId')} className="w-full px-3 py-1.5 text-xs">
+                                        {exam.organisationId && <option value="">Open to everyone</option>}
                                         {ranks.map((r) => (
                                             <option key={r.id} value={r.id}>
                                                 {r.name}
@@ -330,7 +331,7 @@ export const ExamCard = ({ exam, ranks, statusConfig }: ExamCardProps) => {
                                         ))}
                                     </select>
                                 </div>
-                            )}
+                            }
                         </div>
 
                         <div className="mt-auto pt-1">
