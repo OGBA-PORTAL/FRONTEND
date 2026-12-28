@@ -45,11 +45,7 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
-<<<<<<< HEAD
-    "eslint-config-next": "^16.5.3",
-=======
-    "eslint-config-next": "^16.1.6",
->>>>>>> ceed1d1 (CI: keep Next lint rules as before, free gitleaks scanner, CodeQL ignores tests)
+    "eslint-config-next": "16.1.6",
     "prettier": "^3.10.2",
     "tailwindcss": "^4",
     "typescript": "^5"
