@@ -14,6 +14,7 @@ import api from '@/lib/api';
 import { formatDateTime } from '@/lib/dues';
 import { apiMessage } from '@/lib/errors';
 import { Church } from '@/lib/types';
+import Withdrawals from './Withdrawals';
 import { exportWorkbook, FEE_LABEL, monthLabel, naira, PaymentReport, STREAM_LABEL } from '@/lib/paymentReport';
 
 type Preset = 'month' | 'year' | 'all' | 'custom';
@@ -620,6 +621,8 @@ export default function PaymentsReportPage() {
                                 </p>
                             )}
                         </section>
+
+                        <Withdrawals data={d.withdrawals} canEdit={canEdit} />
 
                         {d.held.review.length > 0 && (
                             <section className={`${card} rpt-card overflow-x-auto`}>

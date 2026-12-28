@@ -30,6 +30,16 @@ export interface Line {
     owedToOrganisation: number;
     recordedBy: string | null;
 }
+export interface Withdrawal {
+    id: string;
+    withdrawnAt: string;
+    amount: number;
+    fee: number;
+    reference: string | null;
+    note: string | null;
+    recordedBy: string | null;
+}
+
 export interface PaymentReport {
     period: { from: string | null; to: string | null };
     rule: { percent: number | null; flat: number | null; cap: number | null };
@@ -60,6 +70,12 @@ export interface PaymentReport {
         paidOut: number;
         balance: number;
     }[];
+    withdrawals: {
+        list: Withdrawal[];
+        totals: { count: number; withdrawn: number; fees: number };
+        /** All time, so it can be compared with the balance shown in the gateway's own dashboard. */
+        position: { received: number; charges: number; withdrawn: number; withdrawalFees: number; atGateway: number };
+    };
     reconciliation: { unapplied: { id: string; paidAt: string | null; stream: Stream; amount: number }[] };
 }
 
@@ -102,6 +118,9 @@ export function exportWorkbook(r: PaymentReport, filename: string) {
         ['Portal fees kept (organisation exams)', t.portalFee],
         ['Owed to organisations', t.owedToOrganisations],
         ['Net to the association', t.net],
+        ['Withdrawn to the bank (period)', r.withdrawals.totals.withdrawn],
+        ['Withdrawal fees (period)', r.withdrawals.totals.fees],
+        ['Still at the gateway (all time)', r.withdrawals.position.atGateway],
         ['Held for review', r.held.reviewTotal],
         [],
         ['Stream', 'Payments', 'Received', 'Gateway charges', 'Net'],
@@ -186,6 +205,17 @@ export function exportWorkbook(r: PaymentReport, filename: string) {
     add('Organisations', [
         ['Organisation', 'Payments', 'Paid in', 'Portal fee kept', 'Owed to them', 'Paid out so far', 'Balance now'],
         ...r.organisations.map((o) => [o.name, o.payments, o.paidIn, o.portalFee, o.owed, o.paidOut, o.balance]),
+    ]);
+    add('Withdrawals', [
+        ['Date and time', 'Reached the bank', 'Gateway fee', 'Reference', 'Note', 'Recorded by'],
+        ...r.withdrawals.list.map((w) => [
+            w.withdrawnAt,
+            w.amount,
+            w.fee,
+            w.reference ?? '',
+            w.note ?? '',
+            w.recordedBy ?? '',
+        ]),
     ]);
     add('Held payments', [
         ['Date and time', 'Stream', 'Amount', 'Reason', 'Status'],
