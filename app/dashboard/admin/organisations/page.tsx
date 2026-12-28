@@ -159,6 +159,9 @@ export default function OrganisationsPage() {
     const [payFor, setPayFor] = useState<string | null>(null);
     const [payAmount, setPayAmount] = useState('');
     const [payRef, setPayRef] = useState('');
+    // One per opened payout form. With the amount and reference folded in, a retry or double-click records once,
+    // while a corrected amount is a new payout.
+    const [payKey, setPayKey] = useState(() => crypto.randomUUID());
 
     const orgs = useQuery<Organisation[]>({
         queryKey: ['organisations'],
@@ -182,12 +185,17 @@ export default function OrganisationsPage() {
     });
     const payout = useMutation({
         mutationFn: (id: string) =>
-            api.post(`/organisations/${id}/payouts`, { amount: Number(payAmount), reference: payRef }),
+            api.post(`/organisations/${id}/payouts`, {
+                amount: Number(payAmount),
+                reference: payRef,
+                idempotencyKey: `${payKey}:${Number(payAmount)}:${payRef.trim()}`.slice(0, 100),
+            }),
         onSuccess: () => {
             refresh();
             setPayFor(null);
             setPayAmount('');
             setPayRef('');
+            setPayKey(crypto.randomUUID());
             toast.success('Payout recorded', 'The balance owed has gone down.');
         },
         onError: (e) => toast.error('Could not record the payout', apiMessage(e, 'Please try again.')),
