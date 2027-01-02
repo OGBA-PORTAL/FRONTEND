@@ -7,6 +7,8 @@ export type FeeSource = 'BACHS' | 'MANUAL' | 'ESTIMATE' | 'NOT_SET' | 'NONE';
 export interface Totals {
     count: number;
     gross: number;
+    /** The gateway charge payers added on top of their price. */
+    payerFee: number;
     gatewayFee: number;
     portalFee: number;
     owedToOrganisations: number;
@@ -24,11 +26,32 @@ export interface Line {
     description: string;
     reference: string;
     gross: number;
+    payerFee: number;
     gatewayFee: number | null;
     gatewayFeeSource: FeeSource;
     portalFee: number;
     owedToOrganisation: number;
     recordedBy: string | null;
+}
+export interface OwedItem {
+    kind: 'DUES' | 'EXAM_FEE' | 'PROGRAMME' | 'TEAM';
+    who: string;
+    what: string;
+    due: number;
+    paid: number;
+    owed: number;
+    /** Annual dues only: has the church paid the half that opens exams? */
+    examsOpen?: boolean;
+}
+/** One church's unpaid money today, with who owes each part. */
+export interface Owing {
+    churchId: string | null;
+    church: string;
+    dues: number;
+    examFees: number;
+    programmes: number;
+    total: number;
+    items: OwedItem[];
 }
 export interface Withdrawal {
     id: string;
@@ -58,7 +81,7 @@ export interface PaymentReport {
         pendingCount: number;
         expiredCount: number;
     };
-    outstanding: { church: string; dues: number; examFees: number; programmes: number; total: number }[];
+    outstanding: Owing[];
     organisations: {
         id: string;
         name: string;
@@ -111,7 +134,8 @@ export function exportWorkbook(r: PaymentReport, filename: string) {
         ['Royal Ambassadors, OGBA Association: payments report'],
         ['Period', `${r.period.from ?? 'start'} to ${r.period.to ?? 'today'}`],
         [],
-        ['Total received', t.gross],
+        ['Total received (prices, without the charges payers added)', t.gross],
+        ['Gateway charges paid by payers on top', t.payerFee],
         ['Gateway charges, actual', r.summary.gatewayFee.actual],
         ['Gateway charges, estimated', r.summary.gatewayFee.estimated],
         ['Online payments with no gateway charge set', r.summary.gatewayFee.notSetCount],
@@ -152,6 +176,7 @@ export function exportWorkbook(r: PaymentReport, filename: string) {
             'Description',
             'Reference',
             'Received',
+            'Charge paid by payer',
             'Gateway charge',
             'Charge is',
             'Portal fee',
@@ -168,6 +193,7 @@ export function exportWorkbook(r: PaymentReport, filename: string) {
             l.description,
             l.reference,
             l.gross,
+            l.payerFee,
             l.gatewayFee ?? '',
             FEE_LABEL[l.gatewayFeeSource],
             l.portalFee,
@@ -201,6 +227,21 @@ export function exportWorkbook(r: PaymentReport, filename: string) {
         [],
         ['Still owed today', 'Annual dues', 'Exam fees', 'Programmes', 'Total'],
         ...r.outstanding.map((o) => [o.church, o.dues, o.examFees, o.programmes, o.total]),
+    ]);
+    add('Who owes what', [
+        ['Church', 'Owes', 'Who', 'For', 'Due', 'Paid', 'Still owed', 'Exams open'],
+        ...r.outstanding.flatMap((o) =>
+            o.items.map((i) => [
+                o.church,
+                { DUES: 'Annual dues', EXAM_FEE: 'Exam fee', PROGRAMME: 'Programme fee', TEAM: 'Team fee' }[i.kind],
+                i.who,
+                i.what,
+                i.due,
+                i.paid,
+                i.owed,
+                i.examsOpen === undefined ? '' : i.examsOpen ? 'Yes' : 'No',
+            ]),
+        ),
     ]);
     add('Organisations', [
         ['Organisation', 'Payments', 'Paid in', 'Portal fee kept', 'Owed to them', 'Paid out so far', 'Balance now'],

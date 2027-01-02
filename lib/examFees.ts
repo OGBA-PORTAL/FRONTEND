@@ -2,6 +2,7 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tansta
 import api from '@/lib/api';
 import { apiMessage } from '@/lib/errors';
 import { useToast } from '@/context/ToastContext';
+import { usePayMethod } from '@/context/PayMethodContext';
 import type { Instalment } from '@/lib/payments';
 
 export type FeeStatus = 'PAID' | 'PART' | 'UNPAID' | 'NO_EXAM' | 'FREE';
@@ -79,12 +80,26 @@ export function useFeeRates() {
 /** One checkout for the chosen members' exam fees; sends the payer to the secure payment page. */
 export function usePayExamFees() {
     const toast = useToast();
+    const choose = usePayMethod();
     return useMutation({
-        mutationFn: async ({ userIds, instalment }: { userIds: string[]; instalment?: Instalment }) =>
-            (await api.post('/exam-fees/pay', { userIds, instalment: instalment ?? 'FULL' })).data.data as {
-                checkoutUrl: string;
-            },
-        onSuccess: (d) => window.location.assign(d.checkoutUrl),
+        // `amount` is only for showing the payer the total; the server works out what is really charged
+        mutationFn: async ({
+            userIds,
+            instalment,
+            amount,
+        }: {
+            userIds: string[];
+            instalment?: Instalment;
+            amount?: number;
+        }) => {
+            const method = await choose({ amount });
+            if (!method) return null; // the payer closed the dialog
+            return (await api.post('/exam-fees/pay', { userIds, instalment: instalment ?? 'FULL', method })).data
+                .data as { checkoutUrl: string };
+        },
+        onSuccess: (d) => {
+            if (d) window.location.assign(d.checkoutUrl);
+        },
         onError: (e) => toast.error('Could not start the payment', apiMessage(e, 'Please try again.')),
     });
 }

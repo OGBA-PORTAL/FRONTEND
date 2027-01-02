@@ -235,8 +235,8 @@ export default function TeamsPanel({ programme, scope }: { programme: Programme;
                                                 due={Number(programme.fee)}
                                                 paid={Number(t.amountPaid)}
                                                 busy={payOnline.isPending}
-                                                onPay={(instalment) =>
-                                                    payOnline.mutate({ kind: 'teams', id: t.id, instalment })
+                                                onPay={(instalment, amount) =>
+                                                    payOnline.mutate({ kind: 'teams', id: t.id, instalment, amount })
                                                 }
                                                 className="mt-1 flex items-center gap-1 text-xs font-bold underline decoration-braid decoration-2 underline-offset-4"
                                             >

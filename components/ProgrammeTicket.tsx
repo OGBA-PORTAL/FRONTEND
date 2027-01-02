@@ -55,7 +55,7 @@ interface Props {
     onRegister: () => void;
     onCancel: () => void;
     /** Pay what is owed online; shown on an unpaid registration. */
-    onPayOnline?: (instalment: Instalment) => void;
+    onPayOnline?: (instalment: Instalment, amount: number) => void;
     /** Shown on a registered pass when the event asks questions. */
     onEditDetails?: () => void;
 }

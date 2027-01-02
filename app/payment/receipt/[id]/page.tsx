@@ -12,6 +12,7 @@ import ProtectedRoute from '@/components/ProtectedRoute';
 import api from '@/lib/api';
 import logo from '@/app/assets/ralogo.png';
 import { Receipt } from '@/lib/payments';
+import { naira2 } from '@/lib/gatewayFees';
 import { money } from '@/lib/programmes';
 import { useToast } from '@/context/ToastContext';
 
@@ -174,9 +175,22 @@ function ReceiptView() {
                                 </li>
                             ))}
                         </ul>
+                        {(data.fee ?? 0) > 0 && (
+                            <div className="flex items-start justify-between gap-4 border-t border-parade/10 py-2.5 text-sm">
+                                <span className="min-w-0">
+                                    Payment charge
+                                    <span className="block text-xs text-parade/55">
+                                        What the payment gateway takes for handling the payment
+                                    </span>
+                                </span>
+                                <span className="shrink-0 font-bold">{naira2(data.fee!)}</span>
+                            </div>
+                        )}
                         <div className="flex items-baseline justify-between border-t-2 border-parade pt-3">
                             <span className="font-label text-[10px] uppercase tracking-[0.22em]">Total paid</span>
-                            <span className="font-display text-3xl font-black">{money(data.amount)}</span>
+                            <span className="font-display text-3xl font-black">
+                                {(data.fee ?? 0) > 0 ? naira2(data.total ?? data.amount) : money(data.amount)}
+                            </span>
                         </div>
                     </div>
 

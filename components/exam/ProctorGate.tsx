@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { Camera, CameraOff, CheckCircle, Loader2, ShieldCheck } from 'lucide-react';
-import { loadFaceDetector, sampleFaces } from '@/lib/proctor/faceDetector';
+import { frameBrightness, loadFaceDetector, sampleFaces } from '@/lib/proctor/faceDetector';
 import { CameraResult } from '@/lib/proctor/useProctor';
 
 type Phase = 'idle' | 'requesting' | 'active' | 'denied' | 'unavailable';
@@ -18,6 +18,9 @@ export default function ProctorGate({
     const [phase, setPhase] = useState<Phase>('idle');
     const [seen, setSeen] = useState<'checking' | 'yes' | 'no'>('checking');
     const [detectorOk, setDetectorOk] = useState(true);
+    const [cameras, setCameras] = useState<{ id: string; label: string }[]>([]);
+    const [cameraId, setCameraId] = useState('');
+    const [picture, setPicture] = useState<'ok' | 'black' | 'dark'>('ok');
     const handedOver = useRef(false);
 
     useEffect(
@@ -27,20 +30,46 @@ export default function ProctorGate({
         [],
     );
 
-    const turnOn = async () => {
+    /** Infrared (Windows Hello) and depth cameras show up as cameras but give a black picture. */
+    const looksInfrared = (label: string) => /\b(ir|infrared|depth|hello)\b/i.test(label);
+
+    const openCamera = async (deviceId?: string) => {
         setPhase('requesting');
+        setSeen('checking');
+        setPicture('ok');
         if (!navigator.mediaDevices?.getUserMedia) return setPhase('unavailable');
-        try {
-            const stream = await navigator.mediaDevices.getUserMedia({
-                video: { width: 640, height: 480, facingMode: 'user' },
+        streamRef.current?.getTracks().forEach((t) => t.stop());
+        const open = (id?: string) =>
+            navigator.mediaDevices.getUserMedia({
+                video: id
+                    ? { deviceId: { exact: id }, width: 640, height: 480 }
+                    : { width: 640, height: 480, facingMode: 'user' },
                 audio: false,
             });
+        try {
+            let stream = await open(deviceId);
+            // the list of cameras (with names) is only available once permission is given
+            const all = (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === 'videoinput');
+            const list = all.map((d, n) => ({ id: d.deviceId, label: d.label || `Camera ${n + 1}` }));
+            setCameras(list);
+            const current = stream.getVideoTracks()[0]?.getSettings().deviceId ?? '';
+            const currentLabel = list.find((c) => c.id === current)?.label ?? '';
+            if (!deviceId && looksInfrared(currentLabel)) {
+                const normal = list.find((c) => !looksInfrared(c.label));
+                if (normal) {
+                    stream.getTracks().forEach((t) => t.stop());
+                    stream = await open(normal.id);
+                    setCameraId(normal.id);
+                } else setCameraId(current);
+            } else setCameraId(deviceId ?? current);
             streamRef.current = stream;
             setPhase('active');
         } catch (err) {
-            setPhase((err as DOMException).name === 'NotAllowedError' ? 'denied' : 'unavailable');
+            const name = (err as DOMException).name;
+            setPhase(name === 'NotAllowedError' ? 'denied' : 'unavailable');
         }
     };
+    const turnOn = () => openCamera();
 
     // Attach the stream and watch for a face so the child knows the camera works.
     useEffect(() => {
@@ -50,6 +79,14 @@ export default function ProctorGate({
         void video.play();
         let stop = false;
         let timer: ReturnType<typeof setInterval> | undefined;
+        // a black or very dark picture is a camera problem, not "no face": say so and say what to try
+        let blackReadings = 0;
+        const light = setInterval(() => {
+            const b = frameBrightness(video);
+            if (b === null) return;
+            blackReadings = b < 6 ? blackReadings + 1 : 0;
+            setPicture(blackReadings >= 3 ? 'black' : b < 35 ? 'dark' : 'ok');
+        }, 700);
         void loadFaceDetector().then((detector) => {
             if (stop) return;
             if (!detector) {
@@ -63,6 +100,7 @@ export default function ProctorGate({
         });
         return () => {
             stop = true;
+            clearInterval(light);
             if (timer) clearInterval(timer);
         };
     }, [phase]);
@@ -136,17 +174,56 @@ export default function ProctorGate({
                                 ) : (
                                     <Loader2 className="h-4 w-4 animate-spin" />
                                 )}
-                                {seen === 'yes'
-                                    ? detectorOk
-                                        ? 'I can see you.'
-                                        : 'Camera is working.'
-                                    : seen === 'no'
-                                      ? 'I cannot see one face. Move closer and face the screen.'
-                                      : 'Checking your camera…'}
+                                {picture === 'black'
+                                    ? 'The camera picture is black.'
+                                    : seen === 'yes'
+                                      ? detectorOk
+                                          ? 'I can see you.'
+                                          : 'Camera is working.'
+                                      : seen === 'no'
+                                        ? picture === 'dark'
+                                            ? 'It is too dark. Face a window or a light.'
+                                            : 'I cannot see one face. Move closer and face the screen.'
+                                        : 'Checking your camera…'}
                             </p>
+                            {picture === 'black' && (
+                                <ul className="list-disc space-y-1 pl-5 text-xs leading-relaxed text-white/75">
+                                    <li>Slide open the small cover over the camera, if your laptop has one.</li>
+                                    <li>Close Zoom, Teams, Meet or any other app that may be using the camera.</li>
+                                    <li>
+                                        {cameras.length > 1
+                                            ? 'Choose a different camera below. Names with “IR” or “Hello” are not normal cameras.'
+                                            : 'Click Try again, or reload this page and allow the camera.'}
+                                    </li>
+                                </ul>
+                            )}
+                            {cameras.length > 1 && (
+                                <label className="block text-xs text-white/75">
+                                    Camera
+                                    <select
+                                        value={cameraId}
+                                        onChange={(e) => void openCamera(e.target.value)}
+                                        className="mt-1 h-10 w-full rounded-lg border border-white/25 bg-white/10 px-2 text-sm text-white"
+                                    >
+                                        {cameras.map((c) => (
+                                            <option key={c.id} value={c.id} className="text-ink">
+                                                {c.label}
+                                            </option>
+                                        ))}
+                                    </select>
+                                </label>
+                            )}
+                            {picture === 'black' && cameras.length <= 1 && (
+                                <button
+                                    onClick={() => void openCamera(cameraId || undefined)}
+                                    className="w-full rounded-lg border border-white/25 py-2.5 text-sm font-bold hover:bg-white/10"
+                                >
+                                    Try again
+                                </button>
+                            )}
                             <button
                                 onClick={() => start(streamRef.current, 'ACTIVE')}
-                                disabled={seen !== 'yes'}
+                                disabled={seen !== 'yes' || picture === 'black'}
                                 className="w-full rounded-lg bg-braid py-3.5 text-sm font-bold text-ink transition-opacity disabled:opacity-40"
                             >
                                 Start exam

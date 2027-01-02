@@ -8,7 +8,7 @@ import ProtectedRoute from '@/components/ProtectedRoute';
 import api from '@/lib/api';
 import { useToast } from '@/context/ToastContext';
 import DuesAmounts from '@/components/DuesAmounts';
-import { ChurchDuesRow, DuesYear, formatDate, formatDateTime, isOverdue } from '@/lib/dues';
+import { ChurchDuesRow, DuesYear, formatDate, formatDateTime, isOverdue, paidEnoughForExams } from '@/lib/dues';
 import { apiMessage, money } from '@/lib/programmes';
 import { PageHead } from '@/components/dashboard/ui';
 
@@ -180,7 +180,7 @@ function YearDetail({ y }: { y: DuesYear }) {
                                                 Record payment
                                             </button>
                                         )}
-                                        {paidAmt > 0 && !paid && c.id && (
+                                        {paidAmt > 0 && !paid && c.id && !paidEnoughForExams(owed, paidAmt) && (
                                             <button
                                                 onClick={() => allow.mutate({ rowId: c.id!, allow: !c.examsAllowedAt })}
                                                 disabled={allow.isPending}

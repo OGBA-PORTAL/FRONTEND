@@ -6,6 +6,7 @@ import QueryProvider from '@/components/QueryProvider';
 import { ThemeProvider } from '@/components/ThemeProvider';
 import { ConfirmProvider } from '@/context/ConfirmContext';
 import { ToastProvider } from '@/context/ToastContext';
+import { PayMethodProvider } from '@/context/PayMethodContext';
 
 const inter = Inter({ subsets: ['latin'] });
 
@@ -22,7 +23,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                     <AuthProvider>
                         <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
                             <ToastProvider>
-                                <ConfirmProvider>{children}</ConfirmProvider>
+                                <ConfirmProvider>
+                                    <PayMethodProvider>{children}</PayMethodProvider>
+                                </ConfirmProvider>
                             </ToastProvider>
                         </ThemeProvider>
                     </AuthProvider>

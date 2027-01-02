@@ -2,6 +2,7 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import api from '@/lib/api';
 import { apiMessage } from '@/lib/errors';
 import { useToast } from '@/context/ToastContext';
+import { usePayMethod } from '@/context/PayMethodContext';
 
 export type PayKind = 'dues' | 'registrations' | 'teams';
 
@@ -29,6 +30,8 @@ export interface PaymentStatus {
     status: 'PENDING' | 'PAID' | 'EXPIRED' | 'REVIEW';
     purpose: 'DUES' | 'REGISTRATION' | 'TEAM' | 'EXAM_FEES' | 'ORG_EXAM';
     amount: number;
+    /** The gateway charge the payer added on top of the price. */
+    fee?: number;
     currency: string;
 }
 
@@ -38,12 +41,28 @@ export interface PaymentStatus {
  */
 export function usePayOnline() {
     const toast = useToast();
+    const choose = usePayMethod();
     return useMutation({
-        mutationFn: async ({ kind, id, instalment }: { kind: PayKind; id: string; instalment?: Instalment }) =>
-            (await api.post(`/payments/${kind}/${id}`, { instalment: instalment ?? 'FULL' })).data.data as {
-                checkoutUrl: string;
-            },
-        onSuccess: (d) => window.location.assign(d.checkoutUrl),
+        // `amount` is only for showing the payer the total; the server works out what is really charged
+        mutationFn: async ({
+            kind,
+            id,
+            instalment,
+            amount,
+        }: {
+            kind: PayKind;
+            id: string;
+            instalment?: Instalment;
+            amount?: number;
+        }) => {
+            const method = await choose({ amount });
+            if (!method) return null; // the payer closed the dialog
+            return (await api.post(`/payments/${kind}/${id}`, { instalment: instalment ?? 'FULL', method })).data
+                .data as { checkoutUrl: string };
+        },
+        onSuccess: (d) => {
+            if (d) window.location.assign(d.checkoutUrl);
+        },
         onError: (e) => toast.error('Could not start the payment', apiMessage(e, 'Please try again.')),
     });
 }
@@ -62,6 +81,9 @@ export interface Receipt {
     amount: number;
     currency: string;
     paidAt: string | null;
+    /** The gateway charge the payer added, and what they paid in all. */
+    fee?: number;
+    total?: number;
     chargeId: string | null;
     paidBy: string | null;
     church: string | null;
