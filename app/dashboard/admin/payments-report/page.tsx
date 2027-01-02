@@ -1,21 +1,24 @@
 'use client';
 
-import { useMemo, useState } from 'react';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
-import { AlertTriangle, Download, Loader2, Printer } from 'lucide-react';
+import { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { Download, Printer, SlidersHorizontal } from 'lucide-react';
 import Loader from '@/components/Loader';
 import ProtectedRoute from '@/components/ProtectedRoute';
 import { PageHead } from '@/components/dashboard/ui';
 import raLogo from '@/app/assets/ralogo.png';
 import { useAuth } from '@/context/AuthContext';
-import { useToast } from '@/context/ToastContext';
 import api from '@/lib/api';
 import { formatDateTime } from '@/lib/dues';
-import { apiMessage } from '@/lib/errors';
 import { Church } from '@/lib/types';
-import Withdrawals from './Withdrawals';
-import { exportWorkbook, FEE_LABEL, monthLabel, naira, PaymentReport, STREAM_LABEL } from '@/lib/paymentReport';
+import { exportWorkbook, naira, PaymentReport, STREAM_LABEL } from '@/lib/paymentReport';
+import Bank from './Bank';
+import Churches from './Churches';
+import Feed from './Feed';
+import Organisations from './Organisations';
+import Overview from './Overview';
+import OwingPanel from './Owing';
+import { label } from './ui';
 
 type Preset = 'month' | 'year' | 'all' | 'custom';
 const day = (d: Date) => new Date(d.getTime() - d.getTimezoneOffset() * 60_000).toISOString().slice(0, 10);
@@ -28,147 +31,12 @@ function range(preset: Preset, from: string, to: string) {
     return { from: undefined, to: undefined };
 }
 
-const label = 'font-label text-[10px] uppercase tracking-[0.18em] text-parade/55 dark:text-white/50';
-const card = 'rounded-2xl border border-parade/12 bg-white p-5 dark:border-white/10 dark:bg-white/[0.04]';
-const th =
-    'px-3 py-2 text-left font-label text-[10px] font-normal uppercase tracking-[0.14em] text-parade/55 dark:text-white/50';
-const td = 'px-3 py-2.5 align-top';
-
-function Figure({ name, value, note, tone }: { name: string; value: string; note?: string; tone?: 'braid' }) {
-    return (
-        <div className={`${card} ${tone === 'braid' ? 'border-braid/50 bg-braid/10' : ''}`}>
-            <p className={label}>{name}</p>
-            <p className="mt-1 font-display text-3xl font-extrabold leading-none">{value}</p>
-            {note && <p className="mt-1.5 text-xs text-parade/55 dark:text-white/45">{note}</p>}
-        </div>
-    );
-}
-
-/** Gateway charge settings, shown to the system admin: the estimate rule used until Bachs's real figures are entered. */
-function RuleEditor({ rule }: { rule: PaymentReport['rule'] }) {
-    const qc = useQueryClient();
-    const toast = useToast();
-    const [open, setOpen] = useState(false);
-    const [percent, setPercent] = useState(rule.percent?.toString() ?? '');
-    const [flat, setFlat] = useState(rule.flat?.toString() ?? '');
-    const [cap, setCap] = useState(rule.cap?.toString() ?? '');
-    const save = useMutation({
-        mutationFn: () => {
-            const n = (v: string) => (v.trim() === '' ? null : Number(v));
-            return api.put('/reports/payments/rule', { percent: n(percent), flat: n(flat), cap: n(cap) });
-        },
-        onSuccess: () => {
-            qc.invalidateQueries({ queryKey: ['payments-report'] });
-            toast.success('Rate saved', 'Estimated gateway charges now use it.');
-            setOpen(false);
-        },
-        onError: (e) => toast.error('Could not save', apiMessage(e, 'Check the numbers and try again.')),
-    });
-    const unset = rule.percent === null && rule.flat === null;
-    return (
-        <div className="no-print">
-            <button
-                onClick={() => setOpen((o) => !o)}
-                className="text-sm font-bold underline decoration-braid decoration-2 underline-offset-4"
-            >
-                {unset ? 'Set the Bachs rate' : 'Change the Bachs rate'}
-            </button>
-            {open && (
-                <form
-                    onSubmit={(e) => {
-                        e.preventDefault();
-                        save.mutate();
-                    }}
-                    className="mt-3 grid gap-3 rounded-xl bg-parade/[0.05] p-4 dark:bg-white/[0.05] sm:grid-cols-[1fr_1fr_1fr_auto] sm:items-end"
-                >
-                    {[
-                        ['Percentage (%)', percent, setPercent, '1.5'],
-                        ['Flat amount (₦)', flat, setFlat, '100'],
-                        ['Cap per payment (₦, optional)', cap, setCap, '2000'],
-                    ].map(([name, val, set, ph]) => (
-                        <div key={String(name)}>
-                            <label className={`${label} mb-1.5 block`}>{String(name)}</label>
-                            <input
-                                type="number"
-                                min={0}
-                                step="any"
-                                value={String(val)}
-                                onChange={(e) => (set as (v: string) => void)(e.target.value)}
-                                placeholder={String(ph)}
-                                className="h-11 w-full px-3 text-sm"
-                            />
-                        </div>
-                    ))}
-                    <button
-                        disabled={save.isPending}
-                        className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-parade px-5 text-sm font-bold text-white disabled:opacity-60 dark:bg-braid dark:text-ink"
-                    >
-                        {save.isPending && <Loader2 className="h-4 w-4 animate-spin" />} Save
-                    </button>
-                    <p className="text-xs text-parade/55 dark:text-white/45 sm:col-span-4">
-                        Use the figures from Bachs&apos;s pricing. Every online payment without a real charge is
-                        estimated with this, past ones included, and marked &ldquo;Estimated&rdquo;. Leave all empty to
-                        show charges as not set.
-                    </p>
-                </form>
-            )}
-        </div>
-    );
-}
-
-/** Where the system admin types in what Bachs really charged on one payment. */
-function FeeCell({ line, canEdit }: { line: PaymentReport['lines'][number]; canEdit: boolean }) {
-    const qc = useQueryClient();
-    const toast = useToast();
-    const [editing, setEditing] = useState(false);
-    const [value, setValue] = useState(line.gatewayFee?.toString() ?? '');
-    const save = useMutation({
-        mutationFn: () => api.patch(`/reports/payments/${line.id}/gateway-fee`, { gatewayFee: Number(value) }),
-        onSuccess: () => {
-            qc.invalidateQueries({ queryKey: ['payments-report'] });
-            toast.success('Charge saved');
-            setEditing(false);
-        },
-        onError: (e) => toast.error('Could not save', apiMessage(e, 'Enter a number of naira.')),
-    });
-    if (line.method === 'MANUAL') return <span className="text-parade/40 dark:text-white/35">—</span>;
-    if (editing)
-        return (
-            <form
-                onSubmit={(e) => {
-                    e.preventDefault();
-                    save.mutate();
-                }}
-                className="flex items-center gap-1.5"
-            >
-                <input
-                    type="number"
-                    min={0}
-                    step="any"
-                    value={value}
-                    onChange={(e) => setValue(e.target.value)}
-                    className="h-8 w-24 px-2 text-xs"
-                    autoFocus
-                />
-                <button disabled={save.isPending} className="text-xs font-bold underline">
-                    Save
-                </button>
-            </form>
-        );
-    return (
-        <div>
-            <p>{line.gatewayFee === null ? 'Not set' : naira(line.gatewayFee)}</p>
-            <p className="text-[10px] text-parade/50 dark:text-white/45">
-                {FEE_LABEL[line.gatewayFeeSource]}
-                {canEdit && (
-                    <button onClick={() => setEditing(true)} className="no-print ml-2 font-bold underline">
-                        Enter actual
-                    </button>
-                )}
-            </p>
-        </div>
-    );
-}
+const PRESETS: [Preset, string][] = [
+    ['month', 'This month'],
+    ['year', 'This year'],
+    ['all', 'All time'],
+    ['custom', 'Custom dates'],
+];
 
 export default function PaymentsReportPage() {
     const { user } = useAuth();
@@ -179,7 +47,8 @@ export default function PaymentsReportPage() {
     const [stream, setStream] = useState('');
     const [method, setMethod] = useState('');
     const [churchId, setChurchId] = useState('');
-    const [showAll, setShowAll] = useState(false);
+    const [filtersOpen, setFiltersOpen] = useState(false);
+    const [tab, setTab] = useState('overview');
     const r = range(preset, from, to);
 
     const churches = useQuery<Church[]>({
@@ -202,22 +71,36 @@ export default function PaymentsReportPage() {
             ).data.data,
     });
     const d = report.data;
-    const chart = useMemo(
-        () => (d?.summary.byMonth ?? []).map((m) => ({ month: monthLabel(m.month), Received: m.totals.gross })),
-        [d],
-    );
-    const periodText = `${r.from ?? 'the beginning'} to ${r.to ?? 'today'}`;
-    const shown = d ? (showAll ? d.lines : d.lines.slice(0, 50)) : [];
+    const nice = (iso?: string) =>
+        iso
+            ? new Date(`${iso}T12:00:00Z`).toLocaleDateString('en-GB', {
+                  day: 'numeric',
+                  month: 'short',
+                  year: 'numeric',
+              })
+            : null;
+    const periodText = `${nice(r.from) ?? 'the beginning'} to ${nice(r.to) ?? 'today'}`;
+    const activeFilters = [stream, method, churchId].filter(Boolean).length;
+    const owedTotal = d?.outstanding.reduce((s, o) => s + o.total, 0) ?? 0;
 
-    const chip = (p: Preset, text: string) => (
-        <button
-            key={p}
-            onClick={() => setPreset(p)}
-            className={`rounded-lg px-3.5 py-2 text-sm font-semibold ${preset === p ? 'bg-parade text-white dark:bg-braid dark:text-ink' : 'bg-parade/[0.06] dark:bg-white/[0.06]'}`}
-        >
-            {text}
-        </button>
-    );
+    const tabs: { id: string; name: string; badge?: string; show: boolean }[] = [
+        { id: 'overview', name: 'Overview', show: true },
+        { id: 'payments', name: 'Payments', badge: d ? String(d.lines.length) : undefined, show: true },
+        {
+            id: 'owing',
+            name: 'Who owes',
+            badge: owedTotal > 0 ? naira(owedTotal).replace(/\.00$/, '') : undefined,
+            show: true,
+        },
+        { id: 'churches', name: 'Churches', show: true },
+        {
+            id: 'orgs',
+            name: 'Organisations',
+            badge: d ? String(d.organisations.length) : undefined,
+            show: !!d && d.organisations.length > 0,
+        },
+        { id: 'bank', name: 'Bank & checks', show: true },
+    ];
 
     return (
         <ProtectedRoute allowedRoles={['SYSTEM_ADMIN', 'ASSOCIATION_OFFICER']}>
@@ -265,6 +148,37 @@ export default function PaymentsReportPage() {
                         color: #1e293b !important;
                         break-inside: avoid;
                     }
+                    .rpt-tab {
+                        display: block !important;
+                        margin-bottom: 14px;
+                    }
+                    .rpt-tab-title {
+                        display: block !important;
+                        font-size: 13px;
+                        font-weight: 800;
+                        text-transform: uppercase;
+                        letter-spacing: 0.08em;
+                        color: #1e3a8a;
+                        margin: 10px 0 6px;
+                    }
+                    .rpt-owing-body,
+                    .rpt-pay-detail {
+                        display: block !important;
+                    }
+                    .rpt-pay,
+                    .rpt-day {
+                        break-inside: avoid;
+                    }
+                    .rpt-pay-detail {
+                        background: #f8fafc !important;
+                    }
+                    .rpt-hero {
+                        background: #f1f5f9 !important;
+                    }
+                    .rpt-hero,
+                    .rpt-hero * {
+                        color: #1e293b !important;
+                    }
                     table {
                         font-size: 9px !important;
                     }
@@ -287,7 +201,7 @@ export default function PaymentsReportPage() {
                 </p>
             </div>
 
-            <div className="mx-auto max-w-6xl space-y-6 pb-12">
+            <div className="mx-auto max-w-5xl space-y-5 pb-16">
                 <div className="no-print">
                     <PageHead
                         eyebrow="Every naira, every stream"
@@ -303,13 +217,13 @@ export default function PaymentsReportPage() {
                                         onClick={() => exportWorkbook(d, `OGBA_Payments_${day(new Date())}.xlsx`)}
                                         className="inline-flex h-12 items-center gap-2 rounded-lg border border-parade/20 px-4 text-sm font-bold dark:border-white/20"
                                     >
-                                        <Download className="h-4 w-4" /> Excel
+                                        <Download className="h-4 w-4" aria-hidden /> Excel
                                     </button>
                                     <button
                                         onClick={() => window.print()}
                                         className="inline-flex h-12 items-center gap-2 rounded-lg bg-parade px-5 text-sm font-bold text-white dark:bg-braid dark:text-ink"
                                     >
-                                        <Printer className="h-4 w-4" /> Print report
+                                        <Printer className="h-4 w-4" aria-hidden /> Print
                                     </button>
                                 </div>
                             )
@@ -318,332 +232,148 @@ export default function PaymentsReportPage() {
                 </div>
 
                 <div className="no-print space-y-3">
-                    <div className="flex flex-wrap items-center gap-2">
-                        {chip('month', 'This month')}
-                        {chip('year', 'This year')}
-                        {chip('all', 'All time')}
-                        {chip('custom', 'Custom dates')}
-                        {preset === 'custom' && (
-                            <>
+                    <div className="-mx-4 flex items-center gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
+                        {PRESETS.map(([p, text]) => (
+                            <button
+                                key={p}
+                                onClick={() => setPreset(p)}
+                                aria-pressed={preset === p}
+                                className={`h-10 shrink-0 rounded-lg px-3.5 text-sm font-semibold ${preset === p ? 'bg-parade text-white dark:bg-braid dark:text-ink' : 'bg-parade/[0.06] dark:bg-white/[0.06]'}`}
+                            >
+                                {text}
+                            </button>
+                        ))}
+                        <button
+                            onClick={() => setFiltersOpen((o) => !o)}
+                            aria-expanded={filtersOpen}
+                            className="ml-auto inline-flex h-10 shrink-0 items-center gap-2 rounded-lg border border-parade/20 px-3.5 text-sm font-semibold dark:border-white/20"
+                        >
+                            <SlidersHorizontal className="h-4 w-4" aria-hidden />
+                            Filters{activeFilters > 0 ? ` · ${activeFilters}` : ''}
+                        </button>
+                    </div>
+                    {preset === 'custom' && (
+                        <div className="grid grid-cols-2 gap-3">
+                            <label className="block">
+                                <span className={`${label} mb-1 block`}>From</span>
                                 <input
                                     type="date"
                                     value={from}
                                     onChange={(e) => setFrom(e.target.value)}
-                                    className="h-10 px-3 text-sm"
-                                    aria-label="From"
+                                    className="h-11 w-full px-3 text-sm"
                                 />
+                            </label>
+                            <label className="block">
+                                <span className={`${label} mb-1 block`}>To</span>
                                 <input
                                     type="date"
                                     value={to}
                                     onChange={(e) => setTo(e.target.value)}
-                                    className="h-10 px-3 text-sm"
-                                    aria-label="To"
+                                    className="h-11 w-full px-3 text-sm"
                                 />
-                            </>
-                        )}
-                    </div>
-                    <div className="grid gap-3 sm:grid-cols-3">
-                        <select
-                            value={stream}
-                            onChange={(e) => setStream(e.target.value)}
-                            className="h-11 px-3 text-sm"
-                            aria-label="Type of payment"
-                        >
-                            <option value="">All payment types</option>
-                            {Object.entries(STREAM_LABEL).map(([k, v]) => (
-                                <option key={k} value={k}>
-                                    {v}
-                                </option>
-                            ))}
-                        </select>
-                        <select
-                            value={method}
-                            onChange={(e) => setMethod(e.target.value)}
-                            className="h-11 px-3 text-sm"
-                            aria-label="How it was paid"
-                        >
-                            <option value="">Online and recorded by hand</option>
-                            <option value="ONLINE">Online only</option>
-                            <option value="MANUAL">Recorded by hand only</option>
-                        </select>
-                        <select
-                            value={churchId}
-                            onChange={(e) => setChurchId(e.target.value)}
-                            className="h-11 px-3 text-sm"
-                            aria-label="Church"
-                        >
-                            <option value="">All churches</option>
-                            {(churches.data ?? []).map((c) => (
-                                <option key={c.id} value={c.id}>
-                                    {c.name}
-                                </option>
-                            ))}
-                        </select>
-                    </div>
+                            </label>
+                        </div>
+                    )}
+                    {filtersOpen && (
+                        <div className="grid gap-3 rounded-2xl bg-parade/[0.04] p-3 dark:bg-white/[0.05] sm:grid-cols-3">
+                            <select
+                                value={stream}
+                                onChange={(e) => setStream(e.target.value)}
+                                className="h-11 px-3 text-sm"
+                                aria-label="Type of payment"
+                            >
+                                <option value="">All payment types</option>
+                                {Object.entries(STREAM_LABEL).map(([k, v]) => (
+                                    <option key={k} value={k}>
+                                        {v}
+                                    </option>
+                                ))}
+                            </select>
+                            <select
+                                value={method}
+                                onChange={(e) => setMethod(e.target.value)}
+                                className="h-11 px-3 text-sm"
+                                aria-label="How it was paid"
+                            >
+                                <option value="">Online and recorded by hand</option>
+                                <option value="ONLINE">Online only</option>
+                                <option value="MANUAL">Recorded by hand only</option>
+                            </select>
+                            <select
+                                value={churchId}
+                                onChange={(e) => setChurchId(e.target.value)}
+                                className="h-11 px-3 text-sm"
+                                aria-label="Church"
+                            >
+                                <option value="">All churches</option>
+                                {(churches.data ?? []).map((c) => (
+                                    <option key={c.id} value={c.id}>
+                                        {c.name}
+                                    </option>
+                                ))}
+                            </select>
+                        </div>
+                    )}
                 </div>
 
                 {report.isLoading || !d ? (
                     <Loader />
                 ) : (
                     <>
-                        <div className="grid grid-cols-2 gap-4 lg:grid-cols-3">
-                            <Figure
-                                name="Total received"
-                                value={naira(d.summary.totals.gross)}
-                                note={`${d.summary.totals.count} payments`}
-                                tone="braid"
-                            />
-                            <Figure
-                                name="Gateway charges"
-                                value={naira(d.summary.gatewayFee.actual + d.summary.gatewayFee.estimated)}
-                                note={
-                                    d.summary.gatewayFee.notSetCount > 0
-                                        ? `${d.summary.gatewayFee.notSetCount} online payments have no charge set`
-                                        : `Actual ${naira(d.summary.gatewayFee.actual)} · estimated ${naira(d.summary.gatewayFee.estimated)}`
-                                }
-                            />
-                            <Figure
-                                name="Portal fees kept"
-                                value={naira(d.summary.totals.portalFee)}
-                                note="From organisation exams"
-                            />
-                            <Figure
-                                name="Owed to organisations"
-                                value={naira(d.summary.totals.owedToOrganisations)}
-                                note="Their share of what was paid"
-                            />
-                            <Figure
-                                name="Net to the association"
-                                value={naira(d.summary.totals.net)}
-                                note="After gateway charges, without organisation money"
-                            />
-                            <Figure
-                                name="Held for review"
-                                value={naira(d.held.reviewTotal)}
-                                note={`${d.held.pendingCount} unfinished checkouts, ${d.held.expiredCount} expired`}
-                            />
+                        <nav
+                            aria-label="Report sections"
+                            className="no-print sticky top-0 z-20 -mx-4 border-b border-parade/10 bg-chalk/95 px-4 backdrop-blur dark:border-white/10 dark:bg-ink/95 sm:mx-0 sm:rounded-xl sm:border sm:px-2"
+                        >
+                            <div role="tablist" className="flex gap-1 overflow-x-auto py-1.5">
+                                {tabs
+                                    .filter((t) => t.show)
+                                    .map((t) => (
+                                        <button
+                                            key={t.id}
+                                            role="tab"
+                                            aria-selected={tab === t.id}
+                                            onClick={() => setTab(t.id)}
+                                            className={`flex h-10 shrink-0 items-center gap-2 rounded-lg px-3.5 text-sm font-bold transition-colors ${tab === t.id ? 'bg-parade text-white dark:bg-braid dark:text-ink' : 'text-parade/70 hover:bg-parade/[0.06] dark:text-white/65 dark:hover:bg-white/[0.06]'}`}
+                                        >
+                                            {t.name}
+                                            {t.badge && (
+                                                <span
+                                                    className={`rounded-full px-1.5 py-0.5 text-[10px] font-semibold ${tab === t.id ? 'bg-white/20' : 'bg-parade/10 dark:bg-white/10'}`}
+                                                >
+                                                    {t.badge}
+                                                </span>
+                                            )}
+                                        </button>
+                                    ))}
+                            </div>
+                        </nav>
+
+                        <div role="tabpanel" hidden={tab !== 'overview'} className="rpt-tab">
+                            <h2 className="rpt-tab-title hidden">Overview</h2>
+                            <Overview d={d} periodText={periodText} go={setTab} />
                         </div>
-
-                        {d.rule.percent === null && d.rule.flat === null && (
-                            <p className="no-print rounded-xl border border-braid/50 bg-braid/10 p-4 text-sm">
-                                Gateway charges are <strong>not set</strong>. Totals above leave them out until the
-                                Bachs rate is entered.
-                            </p>
-                        )}
-                        {canEdit && <RuleEditor rule={d.rule} />}
-
-                        {d.reconciliation.unapplied.length > 0 && (
-                            <div className="flex gap-3 rounded-2xl border border-red-300 bg-red-50 p-4 text-sm text-red-800 dark:border-red-500/40 dark:bg-red-500/10 dark:text-red-200">
-                                <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0" aria-hidden />
-                                <p>
-                                    <strong>{d.reconciliation.unapplied.length} paid online</strong>{' '}
-                                    {d.reconciliation.unapplied.length === 1 ? 'payment has' : 'payments have'} no
-                                    matching record on its screen (
-                                    {naira(d.reconciliation.unapplied.reduce((s, u) => s + u.amount, 0))}). Check them
-                                    before relying on the totals.
-                                </p>
-                            </div>
-                        )}
-
-                        <section className={`${card} rpt-card`}>
-                            <p className={label}>Received, by month</p>
-                            <div className="mt-3 h-56">
-                                <ResponsiveContainer width="100%" height="100%">
-                                    <BarChart data={chart}>
-                                        <CartesianGrid strokeDasharray="3 3" vertical={false} />
-                                        <XAxis dataKey="month" tick={{ fontSize: 11 }} />
-                                        <YAxis
-                                            tick={{ fontSize: 11 }}
-                                            tickFormatter={(v) => `₦${Number(v).toLocaleString('en-NG')}`}
-                                            width={80}
-                                        />
-                                        <Tooltip formatter={(v) => naira(Number(v))} />
-                                        <Bar dataKey="Received" fill="#d4a93c" radius={[4, 4, 0, 0]} />
-                                    </BarChart>
-                                </ResponsiveContainer>
-                            </div>
-                        </section>
-
-                        <section className={`${card} rpt-card overflow-x-auto`}>
-                            <p className={label}>By type of payment</p>
-                            <table className="mt-3 w-full text-sm">
-                                <thead>
-                                    <tr>
-                                        <th className={th}>Type</th>
-                                        <th className={th}>Payments</th>
-                                        <th className={th}>Received</th>
-                                        <th className={th}>Gateway charges</th>
-                                        <th className={th}>Net</th>
-                                    </tr>
-                                </thead>
-                                <tbody className="divide-y divide-parade/10 dark:divide-white/10">
-                                    {Object.entries(d.summary.byStream).map(([k, v]) => (
-                                        <tr key={k}>
-                                            <td className={`${td} font-semibold`}>{STREAM_LABEL[k] ?? k}</td>
-                                            <td className={td}>{v.count}</td>
-                                            <td className={td}>{naira(v.gross)}</td>
-                                            <td className={td}>{naira(v.gatewayFee)}</td>
-                                            <td className={td}>{naira(v.net)}</td>
-                                        </tr>
-                                    ))}
-                                </tbody>
-                            </table>
-                        </section>
-
-                        <section className={`${card} rpt-card overflow-x-auto`}>
-                            <p className={label}>By church</p>
-                            <table className="mt-3 w-full text-sm">
-                                <thead>
-                                    <tr>
-                                        <th className={th}>Church</th>
-                                        <th className={th}>Received</th>
-                                        <th className={th}>Annual dues</th>
-                                        <th className={th}>Exam fees</th>
-                                        <th className={th}>Programmes</th>
-                                        <th className={th}>Still owed today</th>
-                                    </tr>
-                                </thead>
-                                <tbody className="divide-y divide-parade/10 dark:divide-white/10">
-                                    {d.summary.byChurch.map((c) => {
-                                        const owed = d.outstanding.find((o) => o.church === c.church)?.total ?? 0;
-                                        return (
-                                            <tr key={c.churchId ?? c.church}>
-                                                <td className={`${td} font-semibold`}>{c.church}</td>
-                                                <td className={td}>{naira(c.totals.gross)}</td>
-                                                <td className={td}>{naira(c.byStream.DUES ?? 0)}</td>
-                                                <td className={td}>{naira(c.byStream.EXAM_FEES ?? 0)}</td>
-                                                <td className={td}>
-                                                    {naira((c.byStream.PROGRAMME ?? 0) + (c.byStream.TEAM ?? 0))}
-                                                </td>
-                                                <td className={td}>{naira(owed)}</td>
-                                            </tr>
-                                        );
-                                    })}
-                                </tbody>
-                            </table>
-                        </section>
-
+                        <div role="tabpanel" hidden={tab !== 'payments'} className="rpt-tab">
+                            <h2 className="rpt-tab-title hidden">Every payment</h2>
+                            <Feed lines={d.lines} canEdit={canEdit} />
+                        </div>
+                        <div role="tabpanel" hidden={tab !== 'owing'} className="rpt-tab">
+                            <h2 className="rpt-tab-title hidden">Who still owes money</h2>
+                            <OwingPanel rows={d.outstanding} />
+                        </div>
+                        <div role="tabpanel" hidden={tab !== 'churches'} className="rpt-tab">
+                            <h2 className="rpt-tab-title hidden">By church</h2>
+                            <Churches d={d} />
+                        </div>
                         {d.organisations.length > 0 && (
-                            <section className={`${card} rpt-card overflow-x-auto`}>
-                                <p className={label}>Organisations</p>
-                                <table className="mt-3 w-full text-sm">
-                                    <thead>
-                                        <tr>
-                                            <th className={th}>Organisation</th>
-                                            <th className={th}>Payments</th>
-                                            <th className={th}>Paid in</th>
-                                            <th className={th}>Portal fee kept</th>
-                                            <th className={th}>Owed to them</th>
-                                            <th className={th}>Paid out so far</th>
-                                            <th className={th}>Balance now</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody className="divide-y divide-parade/10 dark:divide-white/10">
-                                        {d.organisations.map((o) => (
-                                            <tr key={o.id}>
-                                                <td className={`${td} font-semibold`}>{o.name}</td>
-                                                <td className={td}>{o.payments}</td>
-                                                <td className={td}>{naira(o.paidIn)}</td>
-                                                <td className={td}>{naira(o.portalFee)}</td>
-                                                <td className={td}>{naira(o.owed)}</td>
-                                                <td className={td}>{naira(o.paidOut)}</td>
-                                                <td className={`${td} font-bold`}>{naira(o.balance)}</td>
-                                            </tr>
-                                        ))}
-                                    </tbody>
-                                </table>
-                            </section>
+                            <div role="tabpanel" hidden={tab !== 'orgs'} className="rpt-tab">
+                                <h2 className="rpt-tab-title hidden">Organisations</h2>
+                                <Organisations rows={d.organisations} />
+                            </div>
                         )}
-
-                        <section className={`${card} rpt-card overflow-x-auto`}>
-                            <p className={label}>Every payment · {d.lines.length}</p>
-                            <table className="mt-3 w-full min-w-[56rem] text-sm">
-                                <thead>
-                                    <tr>
-                                        <th className={th}>Date and time</th>
-                                        <th className={th}>Payer</th>
-                                        <th className={th}>For</th>
-                                        <th className={th}>How</th>
-                                        <th className={th}>Received</th>
-                                        <th className={th}>Gateway charge</th>
-                                        <th className={th}>Reference</th>
-                                    </tr>
-                                </thead>
-                                <tbody className="divide-y divide-parade/10 dark:divide-white/10">
-                                    {shown.map((l) => (
-                                        <tr key={l.id}>
-                                            <td className={`${td} whitespace-nowrap`}>{formatDateTime(l.paidAt)}</td>
-                                            <td className={td}>
-                                                <p className="font-semibold">{l.payer || '—'}</p>
-                                                <p className="text-[11px] text-parade/50 dark:text-white/45">
-                                                    {l.church !== '—' ? l.church : ''}
-                                                </p>
-                                            </td>
-                                            <td className={td}>
-                                                {l.description}
-                                                {l.stream === 'ORG_EXAM' && (
-                                                    <p className="text-[11px] text-parade/50 dark:text-white/45">
-                                                        Portal fee {naira(l.portalFee)} · owed{' '}
-                                                        {naira(l.owedToOrganisation)}
-                                                    </p>
-                                                )}
-                                            </td>
-                                            <td className={td}>
-                                                {l.method === 'ONLINE' ? 'Online' : 'By hand'}
-                                                {l.recordedBy && (
-                                                    <p className="text-[11px] text-parade/50 dark:text-white/45">
-                                                        {l.recordedBy}
-                                                    </p>
-                                                )}
-                                            </td>
-                                            <td className={`${td} font-bold`}>{naira(l.gross)}</td>
-                                            <td className={td}>
-                                                <FeeCell line={l} canEdit={canEdit} />
-                                            </td>
-                                            <td className={`${td} max-w-[12rem] break-all font-label text-[11px]`}>
-                                                {l.reference}
-                                            </td>
-                                        </tr>
-                                    ))}
-                                </tbody>
-                            </table>
-                            {!showAll && d.lines.length > 50 && (
-                                <button
-                                    onClick={() => setShowAll(true)}
-                                    className="no-print mt-3 text-sm font-bold underline decoration-braid decoration-2 underline-offset-4"
-                                >
-                                    Show all {d.lines.length} payments
-                                </button>
-                            )}
-                            {d.lines.length === 0 && (
-                                <p className="py-6 text-center text-sm text-parade/55 dark:text-white/45">
-                                    No payments in this period.
-                                </p>
-                            )}
-                        </section>
-
-                        <Withdrawals data={d.withdrawals} canEdit={canEdit} />
-
-                        {d.held.review.length > 0 && (
-                            <section className={`${card} rpt-card overflow-x-auto`}>
-                                <p className={label}>Held for review (not counted as received)</p>
-                                <table className="mt-3 w-full text-sm">
-                                    <tbody className="divide-y divide-parade/10 dark:divide-white/10">
-                                        {d.held.review.map((h) => (
-                                            <tr key={h.id}>
-                                                <td className={`${td} whitespace-nowrap`}>
-                                                    {formatDateTime(h.createdAt)}
-                                                </td>
-                                                <td className={td}>{STREAM_LABEL[h.stream]}</td>
-                                                <td className={`${td} font-bold`}>{naira(h.amount)}</td>
-                                                <td className={td}>{h.reason}</td>
-                                                <td className={td}>{h.resolved ? 'Resolved' : 'Held'}</td>
-                                            </tr>
-                                        ))}
-                                    </tbody>
-                                </table>
-                            </section>
-                        )}
+                        <div role="tabpanel" hidden={tab !== 'bank'} className="rpt-tab">
+                            <h2 className="rpt-tab-title hidden">Bank and checks</h2>
+                            <Bank d={d} canEdit={canEdit} />
+                        </div>
                     </>
                 )}
             </div>

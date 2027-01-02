@@ -21,7 +21,7 @@ export default function ExamAccessNotice({ access }: { access: NonNullable<Exam[
             </div>
             {access.needs === 'ORG_EXAM' && access.examId && (
                 <button
-                    onClick={() => payOrg.mutate(access.examId!)}
+                    onClick={() => payOrg.mutate({ examId: access.examId!, amount: access.amount })}
                     disabled={payOrg.isPending}
                     className="flex w-full items-center justify-center gap-2 rounded-lg bg-parade py-3 text-sm font-bold text-white disabled:opacity-60 dark:bg-braid dark:text-ink"
                 >
@@ -34,7 +34,7 @@ export default function ExamAccessNotice({ access }: { access: NonNullable<Exam[
                     due={access.price ?? access.amount ?? 0}
                     paid={access.paid ?? 0}
                     busy={pay.isPending}
-                    onPay={(instalment) => pay.mutate({ userIds: [user.id], instalment })}
+                    onPay={(instalment, amount) => pay.mutate({ userIds: [user.id], instalment, amount })}
                     className="flex w-full items-center justify-center gap-2 rounded-lg bg-parade py-3 text-sm font-bold text-white disabled:opacity-60 dark:bg-braid dark:text-ink"
                 >
                     <Wallet className="w-4 h-4" aria-hidden />

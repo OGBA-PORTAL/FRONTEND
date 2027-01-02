@@ -5,7 +5,15 @@ import PayChoice from '@/components/PayChoice';
 import { useQuery } from '@tanstack/react-query';
 import ProtectedRoute from '@/components/ProtectedRoute';
 import api from '@/lib/api';
-import { DuesPayment, DuesYear, formatDate, formatDateTime, isOverdue } from '@/lib/dues';
+import {
+    DuesPayment,
+    DuesYear,
+    duesNeededForExams,
+    formatDate,
+    formatDateTime,
+    isOverdue,
+    paidEnoughForExams,
+} from '@/lib/dues';
 import { usePayOnline } from '@/lib/payments';
 import { money } from '@/lib/programmes';
 import { PageHead } from '@/components/dashboard/ui';
@@ -34,6 +42,7 @@ function YearCard({ y }: { y: DuesYear }) {
         );
     const paid = mine.paymentStatus === 'PAID';
     const owing = Math.max(Number(mine.amountDue) - Number(mine.amountPaid), 0);
+    const paidEnough = paidEnoughForExams(Number(mine.amountDue), Number(mine.amountPaid));
     const overdue = isOverdue(y, paid);
     return (
         <div className={shell}>
@@ -72,13 +81,15 @@ function YearCard({ y }: { y: DuesYear }) {
                     </div>
                 ))}
             </dl>
-            {!paid && Number(mine.amountPaid) > 0 && (
+            {!paid && (
                 <p
-                    className={`border-b px-5 py-3 text-sm ${mine.examsAllowedAt ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-800 dark:text-emerald-300' : 'border-braid/40 bg-braid/10'}`}
+                    className={`border-b px-5 py-3 text-sm ${mine.examsAllowedAt || paidEnough ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-800 dark:text-emerald-300' : 'border-braid/40 bg-braid/10'}`}
                 >
-                    {mine.examsAllowedAt
-                        ? 'The association has allowed your members to sit exams while the rest is outstanding.'
-                        : 'Your members cannot start exams until the rest is paid, or the association allows exams.'}
+                    {paidEnough
+                        ? 'You have paid at least half of the annual dues, so your members can sit exams. The rest is still due.'
+                        : mine.examsAllowedAt
+                          ? 'The association has allowed your members to sit exams while the rest is outstanding.'
+                          : `Your members can sit exams once at least half of the dues (${money(duesNeededForExams(Number(mine.amountDue)))}) is paid, or the association allows exams.`}
                 </p>
             )}
             {!paid && (
@@ -87,7 +98,9 @@ function YearCard({ y }: { y: DuesYear }) {
                         due={Number(mine.amountDue)}
                         paid={Number(mine.amountPaid)}
                         busy={payOnline.isPending}
-                        onPay={(instalment) => payOnline.mutate({ kind: 'dues', id: mine.id, instalment })}
+                        onPay={(instalment, amount) =>
+                            payOnline.mutate({ kind: 'dues', id: mine.id, instalment, amount })
+                        }
                         className="flex w-full items-center justify-center gap-2 rounded-lg bg-parade py-3 text-sm font-bold text-white transition-transform active:scale-[0.98] disabled:opacity-60 dark:bg-braid dark:text-ink"
                     >
                         Pay {money(owing)} online

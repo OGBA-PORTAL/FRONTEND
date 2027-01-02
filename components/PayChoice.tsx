@@ -24,14 +24,14 @@ export default function PayChoice({
     due: number;
     paid: number;
     busy?: boolean;
-    onPay: (instalment: Instalment) => void;
+    onPay: (instalment: Instalment, amount: number) => void;
     className?: string;
     children: ReactNode;
 }) {
     const [open, setOpen] = useState(false);
     const options = availableInstalments(due, paid);
     if (options.length === 0) return null;
-    const click = () => (options.length === 1 ? onPay('FULL') : setOpen(true));
+    const click = () => (options.length === 1 ? onPay('FULL', options[0].amount) : setOpen(true));
     return (
         <>
             <button type="button" onClick={click} disabled={busy} className={className}>
@@ -77,7 +77,7 @@ export default function PayChoice({
                                             type="button"
                                             onClick={() => {
                                                 setOpen(false);
-                                                onPay(o.code);
+                                                onPay(o.code, o.amount);
                                             }}
                                             className="flex w-full items-center justify-between rounded-lg border border-parade/15 px-4 py-3 text-left transition-colors hover:border-braid hover:bg-braid/10 dark:border-white/15"
                                         >
@@ -94,7 +94,8 @@ export default function PayChoice({
                                 ))}
                             </ul>
                             <p className="px-5 pb-5 text-xs text-parade/60 dark:text-white/50">
-                                Exams stay locked until everything is paid, unless the association allows them.
+                                The charge is what the payment gateway takes. It is added to your total and the
+                                association does not keep it.
                             </p>
                         </div>
                     </div>,

@@ -279,11 +279,12 @@ export default function ProgrammeManager({ id, scope }: { id: string; scope: 'as
                                                     due={Number(programme.fee)}
                                                     paid={Number(r.amountPaid)}
                                                     busy={payOnline.isPending}
-                                                    onPay={(instalment) =>
+                                                    onPay={(instalment, amount) =>
                                                         payOnline.mutate({
                                                             kind: 'registrations',
                                                             id: r.id,
                                                             instalment,
+                                                            amount,
                                                         })
                                                     }
                                                     className="mt-1 inline-flex items-center gap-1 text-xs font-bold underline decoration-braid decoration-2 underline-offset-4"

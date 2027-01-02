@@ -1,5 +1,6 @@
 import { useMutation } from '@tanstack/react-query';
 import { useToast } from '@/context/ToastContext';
+import { usePayMethod } from '@/context/PayMethodContext';
 import api from '@/lib/api';
 import { apiMessage } from '@/lib/programmes';
 
@@ -39,10 +40,16 @@ export interface OrgStatement {
 /** A candidate pays for an organisation's exam; the server works out the price and sends back the checkout page. */
 export function usePayOrgExam() {
     const toast = useToast();
+    const choose = usePayMethod();
     return useMutation({
-        mutationFn: async (examId: string) =>
-            (await api.post(`/exams/${examId}/pay`)).data.data as { checkoutUrl: string },
-        onSuccess: (d) => window.location.assign(d.checkoutUrl),
+        mutationFn: async ({ examId, amount }: { examId: string; amount?: number }) => {
+            const method = await choose({ amount });
+            if (!method) return null; // the payer closed the dialog
+            return (await api.post(`/exams/${examId}/pay`, { method })).data.data as { checkoutUrl: string };
+        },
+        onSuccess: (d) => {
+            if (d) window.location.assign(d.checkoutUrl);
+        },
         onError: (e) => toast.error('Could not start the payment', apiMessage(e, 'Please try again.')),
     });
 }

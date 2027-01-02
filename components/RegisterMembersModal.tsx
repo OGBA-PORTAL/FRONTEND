@@ -232,7 +232,9 @@ export default function RegisterMembersModal({
                                         . Print the slips first; you leave this screen to pay.
                                     </div>
                                     <button
-                                        onClick={() => payFees.mutate({ userIds: payNow.map((r) => r.userId!) })}
+                                        onClick={() =>
+                                            payFees.mutate({ userIds: payNow.map((r) => r.userId!), amount: payTotal })
+                                        }
                                         disabled={payFees.isPending}
                                         className="inline-flex items-center gap-2 rounded-lg bg-braid px-4 py-2.5 text-sm font-bold text-ink disabled:opacity-60"
                                     >

@@ -162,7 +162,9 @@ export default function ExamFeesTable({ churchId, canRecord }: { churchId?: stri
                                 due={chosenTotal}
                                 paid={chosenPaid}
                                 busy={pay.isPending}
-                                onPay={(instalment) => pay.mutate({ userIds: chosen.map((r) => r.id), instalment })}
+                                onPay={(instalment, amount) =>
+                                    pay.mutate({ userIds: chosen.map((r) => r.id), instalment, amount })
+                                }
                                 className="flex items-center gap-2 rounded-lg bg-parade px-4 py-2.5 text-sm font-bold text-white disabled:opacity-60 dark:bg-braid dark:text-ink"
                             >
                                 <Wallet className="h-4 w-4" aria-hidden />

@@ -81,3 +81,13 @@ export const formatDateTime = (d: string | null) =>
         : '';
 export const isOverdue = (y: Pick<DuesYear, 'dueDate'>, paid: boolean) =>
     !paid && !!y.dueDate && new Date(y.dueDate) < new Date(new Date().toDateString());
+
+/** A church's members may sit exams once it has paid this share of its annual dues (or the association allows them). */
+export const DUES_EXAM_SHARE = 0.5;
+/** The least a church must have paid for exams to open: half the amount due, to the kobo. */
+export const duesNeededForExams = (amountDue: number): number =>
+    Math.ceil(Math.round(amountDue * 100) * DUES_EXAM_SHARE) / 100;
+/** Has the church paid enough for its members to sit exams? (Without counting an association permission.) */
+export const paidEnoughForExams = (amountDue: number, amountPaid: number): boolean =>
+    Number(amountDue) <= 0 ||
+    Math.round(Number(amountPaid) * 100) >= Math.round(duesNeededForExams(Number(amountDue)) * 100);
